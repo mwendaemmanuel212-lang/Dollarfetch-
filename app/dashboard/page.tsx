@@ -325,6 +325,12 @@ export default function DashboardPage() {
   const [scratchError, setScratchError] = useState("");
 const [offerwallLoading, setOfferwallLoading] = useState(false);
 const [offerwallError, setOfferwallError] = useState("");
+  const [proxyPasses, setProxyPasses] = useState<any[]>([]);
+const [proxyLoading, setProxyLoading] = useState(false);
+const [selectedProxy, setSelectedProxy] = useState<number | null>(null);
+const [proxyPhone, setProxyPhone] = useState("");
+const [proxyBuying, setProxyBuying] = useState(false);
+const [proxyMessage, setProxyMessage] = useState("");
     useEffect(() => {
     if (screen !== "Scratch" || !user?.id) return;
 
@@ -494,7 +500,49 @@ const [completedWithdrawalKES, setCompletedWithdrawalKES] = useState(0);
     window.addEventListener("focus", loadWalletBalance);
     window.addEventListener("pageshow", loadWalletBalance);
     document.addEventListener("visibilitychange", refreshWhenVisible);
+useEffect(() => {
+  if (!user?.id) return;
 
+  let mounted = true;
+
+  async function loadProxyPasses() {
+    setProxyLoading(true);
+
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+
+      if (!token) throw new Error("Please log in again.");
+
+      const response = await fetch("/api/task-access/passes", {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Could not load proxy access.");
+      }
+
+      if (mounted) setProxyPasses(result.passes || []);
+    } catch (error) {
+      if (mounted) {
+        setProxyMessage(
+          error instanceof Error ? error.message : "Could not load proxy access."
+        );
+      }
+    } finally {
+      if (mounted) setProxyLoading(false);
+    }
+  }
+
+  loadProxyPasses();
+
+  return () => {
+    mounted = false;
+  };
+}, [user?.id]);
     return () => {
       mounted = false;
       window.removeEventListener("focus", loadWalletBalance);
