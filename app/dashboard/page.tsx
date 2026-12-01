@@ -1879,12 +1879,138 @@ p_destination_details: destination,
         onClick={openOfferwall}
       >
         {offerwallLoading ? "Opening tasks..." :
-          activationStatus === "active" ? "VIEW PARTNER TASKS →" :
-          "ACTIVATE ACCOUNT TO ACCESS"}
-      </button>
-      {offerwallError && <p style={{color:"#ffd1d1"}}>{offerwallError}</p>}
+{screen === "Earnings" && <>
+  <div className="pagehead">
+    <h1>Earnings</h1>
+  </div>
+
+  <section className="section">
+    <h2>Your earnings</h2>
+    <p className="muted">
+      Complete available tasks and eligible offers to earn rewards.
+    </p>
+
+    <div className="rowline">
+      <span>Available wallet balance</span>
+      <b>${walletBalance.toFixed(2)}</b>
     </div>
 
+    {proxyOnlyLoaded && !proxyOnlyMode && (
+      <>
+        <div style={{
+          marginTop: 22,
+          padding: 20,
+          borderRadius: 18,
+          background: "linear-gradient(135deg,#310052,#7200a8)",
+          color: "#fff"
+        }}>
+          <div style={{ fontSize: 38, textAlign: "center" }}>💰</div>
+
+          <h2 style={{ textAlign: "center", color: "#fff" }}>
+            Earn with Offerwall
+          </h2>
+
+          <p style={{ textAlign: "center", color: "#ead8ff" }}>
+            Discover tasks and offers. Complete eligible activities to earn
+            GigNest rewards.
+          </p>
+
+          <button
+            className="primary"
+            style={{
+              width: "100%",
+              marginTop: 12,
+              background: "#f5d36b",
+              color: "#321044",
+              fontWeight: 900
+            }}
+            disabled={offerwallLoading || activationStatus !== "active"}
+            onClick={openOfferwall}
+          >
+            {offerwallLoading
+              ? "Opening earning tasks..."
+              : activationStatus === "active"
+              ? "START EARNING →"
+              : "ACTIVATE ACCOUNT TO EARN"}
+          </button>
+
+          {offerwallError && (
+            <p style={{ color: "#ffd1d1", marginTop: 12 }}>
+              {offerwallError}
+            </p>
+          )}
+        </div>
+
+        <p className="muted" style={{ marginTop: 15 }}>
+          Rewards are credited after the offer provider confirms completion.
+        </p>
+      </>
+    )}
+
+    {proxyOnlyLoaded && proxyOnlyMode && (
+      <div className="notice" style={{ marginTop: 20 }}>
+        Proxy-only mode is enabled. Other earning methods are currently
+        unavailable.
+      </div>
+    )}
+  </section>
+</>}
+
+{screen === "Browse Tasks" && <>
+  <div className="pagehead">
+    <h1>Browse Available Tasks</h1>
+    <p className="muted">
+      Discover opportunities and earn with GigNest.
+    </p>
+  </div>
+
+  <section className="section">
+    {proxyOnlyLoaded && !proxyOnlyMode && (
+      <div style={{
+        padding: 20,
+        borderRadius: 18,
+        background: "linear-gradient(135deg,#310052,#7200a8)",
+        color: "#fff",
+        marginBottom: 20
+      }}>
+        <div style={{ fontSize: 34 }}>🇺🇸 💼</div>
+
+        <h2 style={{ color: "#fff", margin: "8px 0" }}>
+          Your next earning opportunity
+        </h2>
+
+        <p style={{ color: "#ead8ff" }}>
+          Explore partner tasks, surveys, testing opportunities and research work.
+        </p>
+
+        <button
+          className="primary"
+          style={{
+            width: "100%",
+            background: "#f5d36b",
+            color: "#321044",
+            fontWeight: 900
+          }}
+          disabled={offerwallLoading || activationStatus !== "active"}
+          onClick={openOfferwall}
+        >
+          {offerwallLoading
+            ? "Opening tasks..."
+            : activationStatus === "active"
+            ? "VIEW PARTNER TASKS →"
+            : "ACTIVATE ACCOUNT TO ACCESS"}
+        </button>
+
+        {offerwallError && (
+          <p style={{ color: "#ffd1d1" }}>{offerwallError}</p>
+        )}
+      </div>
+    )}
+
+    <h2>💼 GigNest Available Gigs</h2>
+    <p className="muted">
+      Complete tasks, submit your work and earn rewards after approval.
+    </p>
     <h2>💼 GigNest Available Gigs</h2>
 <p className="muted">
   Complete tasks, submit your work and earn rewards after approval.
