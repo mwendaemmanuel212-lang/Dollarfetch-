@@ -63,7 +63,7 @@ export default function Login() {
         forgot: "Forgot password?",
         login: "Login",
         signup: "Create Account",
-        noaccount: "New to DollarFetch?",
+        noaccount: "New to GigNest?",
         reset: "Send Reset Link",
         newpassword: "New Password",
         update: "Update Password"
@@ -179,7 +179,7 @@ export default function Login() {
             <small>$</small>
           </div>
           <div className="brand-text">
-            <strong>DollarFetch</strong>
+            <strong>GigNest</strong>
             <small>POWERED BY BWK SOLUTIONS</small>
           </div>
         </a>
@@ -336,7 +336,7 @@ export default function Login() {
       </section>
 
       <footer>
-        <span>© 2026 DollarFetch</span>
+        <span>© 2026 GigNest</span>
         <span>Powered by BWK Solutions</span>
       </footer>
 
