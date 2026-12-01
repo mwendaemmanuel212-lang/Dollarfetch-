@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "DollarFetch Admin",
-  applicationName: "DollarFetch Admin",
+  title: "GigNest Admin",
+  applicationName: "GigNest Admin",
 };
 
 export default function AdminLayout({
