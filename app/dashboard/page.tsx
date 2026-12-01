@@ -1382,42 +1382,53 @@ p_destination_details: destination,
             <button className="action" onClick={() => openScreen("Activation")}><Icon name="rocket" size={29} /><span>{activationStatus === "active" ? "Account Active" : "Activate Account"}</span></button>
             
             <button className="action" onClick={() => openScreen("Withdraw")}><Icon name="wallet" size={29} /><span>Withdraw</span></button>
-            <button className="action" onClick={() => openScreen("Rewards")}><Icon name="gift" size={29} /><span>Referral</span></button>
-          </section>{activationStatus === "active" && (
-  <a
-    href="/app/lucky-spin"
-    style={{
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      marginTop: 14,
-      padding: 18,
-      borderRadius: 18,
-      background: "linear-gradient(110deg,#102b68,#2563eb)",
-      color: "#fff",
-      textDecoration: "none",
-      fontWeight: 800
-    }}
-  >
-    <span>🎡 Lucky Spin<br />
-      <small>Spin daily for wallet rewards</small>
-    </span>
-    <span>PLAY →</span>
-  </a>
-)}
-          <button
-  className="referral"
-  style={{ width: "100%", textAlign: "left", marginTop: 16 }}
-  onClick={() => openScreen("Scratch")}
->
-  <div className="gift"><Icon name="gift" size={48} /></div>
-  <div>
-    <small>GIGNESTGAME</small>
-    <strong>Scratch & Win</strong>
-    <p>Refer verified members to unlock scratch cards!</p>
-  </div>
-  <span style={{ marginLeft: "auto", fontWeight: 900 }}>PLAY →</span>
-</button>
+                      </section>
+
+          {!proxyOnlyMode && (
+            <button className="action" onClick={() => openScreen("Rewards")}>
+              <Icon name="gift" size={29} />
+              <span>Referral</span>
+            </button>
+          )}
+
+          {activationStatus === "active" && !proxyOnlyMode && (
+            <a
+              href="/app/lucky-spin"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginTop: 14,
+                padding: 18,
+                borderRadius: 18,
+                background: "linear-gradient(110deg,#102b68,#2563eb)",
+                color: "#fff",
+                textDecoration: "none",
+                fontWeight: 800
+              }}
+            >
+              <span>🎡 Lucky Spin<br />
+                <small>Spin daily for wallet rewards</small>
+              </span>
+              <span>PLAY →</span>
+            </a>
+          )}
+
+          {!proxyOnlyMode && (
+            <button
+              className="referral"
+              style={{ width: "100%", textAlign: "left", marginTop: 16 }}
+              onClick={() => openScreen("Scratch")}
+            >
+              <div className="gift"><Icon name="gift" size={48} /></div>
+              <div>
+                <small>GIGNESTGAME</small>
+                <strong>Scratch & Win</strong>
+                <p>Refer verified members to unlock scratch cards!</p>
+              </div>
+              <span style={{ marginLeft: "auto", fontWeight: 900 }}>PLAY →</span>
+            </button>
+          )}
           <div className="activation-prompt">
             <div>
               <b>{activationStatus === "active" ? "Account Activated 鉁�" : activationStatus === "pending" ? "Activation Pending" : activationStatus === "unknown" ? "Checking account status" : activationStatus === "rejected" ? "Activation not approved" : "You’re one step away!"}</b>
