@@ -1447,52 +1447,7 @@ p_destination_details: destination,
           </section>
         </>}
 
-        {screen === "Deposit" && <>
-  <div className="pagehead">
-    <h1>Deposit</h1>
-    <button className="back" onClick={() => openScreen("Home")}>Back</button>
-  </div>
-
-  <section className="section">
-    <h2>Deposit to your wallet</h2>
-
-    <div style={{
-      border: "1px solid #dc2626",
-      borderRadius: "16px",
-      padding: "16px",
-      marginBottom: "18px"
-    }}>
-      <h3>📱 M-PESA STK Push</h3>
-      <p className="muted">Receive an M-PESA payment prompt on your phone.</p>
-
-      <div className="field">
-        <label>Amount (USD)</label>
-        <input type="number" min="1" value={depositAmount}
-          onChange={e => setDepositAmount(e.target.value)} />
-      </div>
-
-      <div className="field">
-        <label>M-PESA phone number</label>
-        <input value={depositPhone}
-          onChange={e => setDepositPhone(e.target.value)}
-          placeholder="+254712345678" inputMode="tel" />
-      </div>
-
-      <button className="primary" disabled={busy} onClick={submitDeposit}>
-        {busy ? "Processing..." : "Deposit with STK Push"}
-      </button>
-    </div>
-
-    
-
-    <div className="notice">
-      Deposits are credited to your wallet only after administrator verification.
-    </div>
-
-    {(message || copied) && (
-      <div className="message">{message || copied}</div>
-    )}
-  </section>
+        
 </>}
 
 
