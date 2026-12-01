@@ -24,13 +24,13 @@ export default function InstallPage() {
     const handlePrompt = (event: Event) => {
       event.preventDefault();
       setInstallPrompt(event as InstallPromptEvent);
-      setMessage("Ready to install DollarFetch.");
+      setMessage("Ready to install GigNest.");
     };
 
     const handleInstalled = () => {
       setInstalled(true);
       setInstallPrompt(null);
-      setMessage("DollarFetch has been installed successfully.");
+      setMessage("GigNest has been installed successfully.");
     };
 
     window.addEventListener("beforeinstallprompt", handlePrompt);
@@ -92,13 +92,13 @@ export default function InstallPage() {
         background: "linear-gradient(155deg,#124230,#051d15)",
         boxShadow: "0 24px 70px rgba(0,0,0,.4)"
       }}>
-        <img src="/icon-192.png" alt="DollarFetch lion coin"
+        <img src="/icon-192.png" alt="GigNest lion coin"
           width="112" height="112"
           style={{ borderRadius: 25, margin: "0 auto 22px", display: "block" }}
         />
 
         <div style={{ color: "#e7c66e", fontSize: 25, fontWeight: 900, letterSpacing: 2 }}>
-          DOLLARFETCH
+          GIGNEST
         </div>
 
         <div style={{ color: "#c8d8ce", fontSize: 10, letterSpacing: 3, marginTop: 7 }}>
@@ -110,7 +110,7 @@ export default function InstallPage() {
         </h1>
 
         <p style={{ color: "#e0e9e2", fontSize: 15, lineHeight: 1.7 }}>
-          Install DollarFetch on your phone for quick access from your home screen.
+          Install GigNest on your phone for quick access from your home screen.
         </p>
 
         <button type="button" onClick={installApp} disabled={installed}
@@ -125,7 +125,7 @@ export default function InstallPage() {
             fontWeight: 900,
             cursor: installed ? "default" : "pointer"
           }}>
-          {installed ? "DOLLARFETCH IS INSTALLED" : "INSTALL DOLLARFETCH"}
+          {installed ? "GIGNEST IS INSTALLED" : "INSTALL DOLLARFETCH"}
         </button>
 
         <p role="status" aria-live="polite"
@@ -157,7 +157,7 @@ export default function InstallPage() {
           fontWeight: 700,
           textDecoration: "none"
         }}>
-          Continue to DollarFetch →
+          Continue to GigNest →
         </Link>
       </section>
     </main>
