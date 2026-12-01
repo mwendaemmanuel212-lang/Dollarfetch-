@@ -270,7 +270,7 @@ async function changeActivationSetting(enabled: boolean) {
         background: "#0b1425",
         color: "white"
       }}>
-        <h2>BWK · DollarFetch Admin</h2>
+        <h2>BWK · GigNest Admin</h2>
         <p style={{ color: "#ffb4a9", overflowWrap: "anywhere" }}>{error}</p>
         <button onClick={loadMembers} style={button}>Try Again</button>
         <button onClick={logout} style={{ ...button, marginLeft: 10 }}>Log Out</button>
@@ -297,7 +297,7 @@ async function changeActivationSetting(enabled: boolean) {
       }}>
         <div>
           <div style={{ fontSize: 23, fontWeight: 900 }}>
-            BWK <span style={{ color: "#7db8ff" }}>·</span> DollarFetch
+            BWK <span style={{ color: "#7db8ff" }}>·</span> GigNest
                   <section style={{
         background: "#172641",
         border: "1px solid #344968",
