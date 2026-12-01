@@ -2284,7 +2284,7 @@ p_destination_details: destination,
         fontSize:11,
         fontWeight:800,
         textAlign:"center"
-      }}>DRAFT — AWAITING ADMIN PUBLICATION</div>
+      }}>TASK DETAILS</div>
     </div>
   ))}
 </div>
