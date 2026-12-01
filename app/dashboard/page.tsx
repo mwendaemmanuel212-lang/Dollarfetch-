@@ -325,7 +325,12 @@ export default function DashboardPage() {
   const [scratchError, setScratchError] = useState("");
 const [offerwallLoading, setOfferwallLoading] = useState(false);
 const [offerwallError, setOfferwallError] = useState("");
-  
+    useEffect(() => {
+    if (screen !== "Scratch" || !user?.id) return;
+
+    let mounted = true;
+
+    async function loadScratchCards() {
       setScratchLoading(true);
       setScratchError("");
 
