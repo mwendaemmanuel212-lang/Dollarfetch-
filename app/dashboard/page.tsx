@@ -1303,7 +1303,7 @@ p_destination_details: destination,
           </section>
           <section className="actions">
             <button className="action" onClick={() => openScreen("Activation")}><Icon name="rocket" size={29} /><span>{activationStatus === "active" ? "Account Active" : "Activate Account"}</span></button>
-            <button className="action" onClick={() => openScreen("Deposit")}><Icon name="card" size={29} /><span>Deposit</span></button>
+            
             <button className="action" onClick={() => openScreen("Withdraw")}><Icon name="wallet" size={29} /><span>Withdraw</span></button>
             <button className="action" onClick={() => openScreen("Rewards")}><Icon name="gift" size={29} /><span>Referral</span></button>
           </section>{activationStatus === "active" && (
