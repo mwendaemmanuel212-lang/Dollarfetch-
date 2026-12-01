@@ -203,7 +203,7 @@ export default function Register() {
             fontWeight: 800,
             letterSpacing: "0.3px"
           }}>
-            Join DollarFetch
+            Join GigNest
           </h1>
 
           <p style={{
