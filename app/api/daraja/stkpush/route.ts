@@ -180,11 +180,11 @@ export async function POST(request: NextRequest) {
       phone,
       amount,
       webhook_url: webhookUrl,
-      reference: "DollarFetch",
+      reference: "GigNest",
       description:
   purpose === "activation"
-    ? "DollarFetch activation"
-    : "DollarFetch deposit",
+    ? "GigNest activation"
+    : "GigNest deposit",
     };
 
     const response = await fetch(
