@@ -1,9 +1,9 @@
 
 {
   "id": "/",
-  "name": "DollarFetch",
-  "short_name": "DollarFetch",
-  "description": "DollarFetch by BWK Solutions",
+  "name": "GigNest",
+  "short_name": "GigNest",
+  "description": "GigNest by BWK Solutions",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
