@@ -174,7 +174,7 @@ export async function POST(request: NextRequest) {
     paymentId = payment.id;
 
     const webhookUrl =
-      "https://dollarfetch.bwk.workers.dev/api/fitypay/webhook";
+  "https://gignest.bwk.workers.dev/api/fitypay/webhook";
 
     const requestBody = {
       phone,
