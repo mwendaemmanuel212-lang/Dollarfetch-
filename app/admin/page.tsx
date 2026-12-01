@@ -124,6 +124,8 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
 const [activationEnabled, setActivationEnabled] = useState(true);
 const [activationSettingLoaded, setActivationSettingLoaded] = useState(false);
+const [proxyOnlyMode, setProxyOnlyMode] = useState(false);
+const [proxyOnlyLoaded, setProxyOnlyLoaded] = useState(false);
   async function loadMembers() {
     setLoading(true);
     setError("");
