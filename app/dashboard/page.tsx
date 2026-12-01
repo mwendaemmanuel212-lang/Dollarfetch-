@@ -1861,6 +1861,231 @@ p_destination_details: destination,
   Complete tasks, submit your work and earn rewards after approval.
 </p>
 
+{/* GIGNEST PROXY TASK ACCESS */}
+<div style={{
+  marginTop: 22,
+  padding: 18,
+  borderRadius: 18,
+  background: "#eff6ff",
+  border: "1px solid #bfdbfe"
+}}>
+  <h2 style={{color:"#1e40af"}}>🔵 GigNest Proxy Access</h2>
+  <p style={{color:"#475569",fontSize:13}}>
+    Choose an access package to unlock its matching task collection.
+    The package fee and purpose are shown before payment.
+  </p>
+
+  <div className="field" style={{marginTop:14}}>
+    <label>M-PESA phone number</label>
+    <input
+      value={proxyPhone}
+      onChange={e => setProxyPhone(e.target.value)}
+      placeholder="07XXXXXXXX"
+      inputMode="tel"
+    />
+  </div>
+
+  {proxyMessage && (
+    <div className="notice" style={{marginTop:12}}>
+      {proxyMessage}
+    </div>
+  )}
+
+  {proxyLoading && <p>Checking your active packages...</p>}
+
+  <div style={{display:"grid",gap:14,marginTop:16}}>
+    {[
+      {
+        amount:0.76,
+        tasks:[
+          "Short online survey",
+          "Business information verification",
+          "Short product review"
+        ]
+      },
+      {
+        amount:1,
+        tasks:[
+          "Website usability testing",
+          "Product research",
+          "Content feedback",
+          "Data verification"
+        ]
+      },
+      {
+        amount:1.5,
+        tasks:[
+          "Mobile app testing",
+          "Online research report",
+          "Website bug reporting",
+          "Product comparison",
+          "Customer experience review"
+        ]
+      },
+      {
+        amount:2,
+        tasks:[
+          "Advanced website testing",
+          "Mobile application review",
+          "Detailed market research",
+          "Data analysis",
+          "Software testing report",
+          "Detailed product research"
+        ]
+      }
+    ].map(pkg => {
+      const unlocked = proxyPasses.some(
+        p => Number(p.package_usd) === pkg.amount
+      );
+
+      return (
+        <div key={pkg.amount} style={{
+          padding:16,
+          borderRadius:16,
+          background:"linear-gradient(135deg,#1d4ed8,#2563eb)",
+          color:"#fff",
+          boxShadow:"0 5px 14px rgba(37,99,235,.15)"
+        }}>
+          <div style={{
+            display:"flex",
+            justifyContent:"space-between",
+            alignItems:"center"
+          }}>
+            <div>
+              <div style={{fontSize:12,color:"#dbeafe"}}>
+                GIGNEST PROXY PACKAGE
+              </div>
+              <div style={{fontSize:28,fontWeight:900}}>
+                ${pkg.amount.toFixed(2)}
+              </div>
+            </div>
+            <div style={{fontSize:25}}>
+              {unlocked ? "🔓" : "🔒"}
+            </div>
+          </div>
+
+          <div style={{marginTop:12,fontWeight:800}}>
+            Included task collection
+          </div>
+
+          {pkg.tasks.map(task => (
+            <div key={task} style={{
+              padding:"7px 0",
+              borderBottom:"1px solid rgba(255,255,255,.2)",
+              fontSize:13
+            }}>
+              ✓ {task}
+            </div>
+          ))}
+
+          <div style={{
+            marginTop:12,
+            padding:9,
+            borderRadius:9,
+            background:"rgba(255,255,255,.15)",
+            fontSize:12
+          }}>
+            {unlocked
+              ? "Access pass active"
+              : "Purchase this pass to unlock access"}
+          </div>
+
+          <button
+            className="primary"
+            style={{
+              width:"100%",
+              marginTop:12,
+              background:"#fff",
+              color:"#1d4ed8",
+              fontWeight:900
+            }}
+            disabled={
+              unlocked ||
+              proxyBuying ||
+              proxyLoading ||
+              activationStatus !== "active"
+            }
+            onClick={async () => {
+              setSelectedProxy(pkg.amount);
+              setProxyBuying(true);
+              setProxyMessage("");
+
+              try {
+                const {data: sessionData} =
+                  await supabase.auth.getSession();
+
+                const token =
+                  sessionData.session?.access_token;
+
+                if (!token) {
+                  throw new Error("Please log in again.");
+                }
+
+                if (!proxyPhone.trim()) {
+                  throw new Error("Enter your M-PESA number first.");
+                }
+
+                const response = await fetch(
+                  "/api/daraja/stkpush",
+                  {
+                    method:"POST",
+                    headers:{
+                      "Content-Type":"application/json",
+                      Authorization:`Bearer ${token}`
+                    },
+                    body:JSON.stringify({
+                      purpose:"task_access",
+                      package_usd:pkg.amount,
+                      phone:proxyPhone
+                    })
+                  }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                  throw new Error(
+                    result.error || "Could not initiate payment."
+                  );
+                }
+
+                setProxyMessage(
+                  `STK prompt requested for $${pkg.amount.toFixed(2)} (${result.amount} KES). ${result.message || "Check your phone."}`
+                );
+              } catch (error) {
+                setProxyMessage(
+                  error instanceof Error
+                    ? error.message
+                    : "Payment request failed."
+                );
+              } finally {
+                setProxyBuying(false);
+                setSelectedProxy(null);
+              }
+            }}
+          >
+            {unlocked
+              ? "PACKAGE UNLOCKED"
+              : proxyBuying && selectedProxy === pkg.amount
+              ? "SENDING STK..."
+              : `BUY $${pkg.amount.toFixed(2)} ACCESS`}
+          </button>
+        </div>
+      );
+    })}
+  </div>
+
+  <p style={{
+    fontSize:11,
+    color:"#475569",
+    marginTop:14
+  }}>
+    Task examples are drafts, not currently published or funded jobs.
+    Rewards are not guaranteed. Active access is confirmed only after
+    verified payment.
+  </p>
+</div>
+    
 <div style={{display:"grid",gap:14,marginTop:16}}>
   {[
     ["🌐","Website Usability Test","Test a website and submit feedback about navigation, design and user experience.","$10.00","15–25 min"],
