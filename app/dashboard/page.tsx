@@ -1808,73 +1808,65 @@ p_destination_details: destination,
       {offerwallError && <p style={{color:"#ffd1d1"}}>{offerwallError}</p>}
     </div>
 
-    <h2>Explore task categories</h2>
-    <p className="muted">
-      These categories are being prepared. Actual paid tasks will appear when a provider supplies them.
-    </p>
+    <h2>💼 GigNest Available Gigs</h2>
+<p className="muted">
+  Complete tasks, submit your work and earn rewards after approval.
+</p>
 
-    <div style={{
-      display:"grid",
-      gridTemplateColumns:"repeat(2,minmax(0,1fr))",
-      gap:12,
-      marginTop:16
-    }}>
-      {[
-        ["📝","Paid Surveys","Share opinions and complete research surveys."],
-        ["📱","App Testing","Test mobile applications and report feedback."],
-        ["💻","Website Testing","Review websites and report usability issues."],
-        ["🛍️","Product Research","Give feedback on products and services."],
-        ["🔎","Data Verification","Review and verify information."],
-        ["✍️","Micro Tasks","Complete short online assignments."]
-      ].map(([emoji,title,description]) => (
-        <div key={title} style={{
-          padding:14,
-          borderRadius:15,
-          background:"#f7f1ff",
-          border:"1px solid #e5d5fa",
-          color:"#321044"
-        }}>
-          <div style={{fontSize:27}}>{emoji}</div>
-          <b style={{display:"block",marginTop:7}}>{title}</b>
-          <p style={{fontSize:12,lineHeight:1.5,margin:"7px 0"}}>{description}</p>
-          <span style={{
-            display:"inline-block",
-            padding:"5px 9px",
-            borderRadius:20,
-            background:"#eadcfb",
-            fontSize:10,
-            fontWeight:800
-          }}>COMING SOON</span>
-        </div>
-      ))}
-    </div>
-
-    <div style={{
-      marginTop:20,
+<div style={{display:"grid",gap:14,marginTop:16}}>
+  {[
+    ["🌐","Website Usability Test","Test a website and submit feedback about navigation, design and user experience.","$10.00","15–25 min"],
+    ["📱","Mobile App Testing","Test an assigned mobile app and report bugs or usability problems.","$8.00","15–20 min"],
+    ["🛍️","Product Research","Research a listed product and submit a short report answering the task questions.","$5.00","10–15 min"],
+    ["🔎","Data Verification","Check a provided set of information and submit corrected, verified results.","$4.00","10 min"],
+    ["📚","Online Research Task","Find information from specified public sources and submit a concise summary.","$3.00","10 min"],
+    ["✍️","Content Feedback","Review supplied content and submit useful improvement suggestions.","$2.00","5–10 min"]
+  ].map(([emoji,title,description,reward,time]) => (
+    <div key={title} style={{
       padding:16,
-      borderRadius:14,
-      background:"#fff8e8",
-      color:"#664400"
+      borderRadius:16,
+      background:"#fff",
+      border:"1px solid #e5d5fa",
+      color:"#321044"
     }}>
-      <b>Important</b>
-      <p style={{fontSize:13,marginBottom:0}}>
-        Only tasks confirmed by a genuine provider will be published as available. Rewards are credited after provider verification.
-      </p>
+      <div style={{display:"flex",justifyContent:"space-between",gap:8}}>
+        <div>
+          <div style={{fontSize:25}}>{emoji}</div>
+          <b style={{display:"block",marginTop:7}}>{title}</b>
+        </div>
+        <div style={{textAlign:"right"}}>
+          <b style={{fontSize:20,color:"#16834a"}}>{reward}</b>
+          <div style={{fontSize:11,color:"#777"}}>Proposed reward</div>
+        </div>
+      </div>
+      <p style={{fontSize:13,lineHeight:1.5}}>{description}</p>
+      <div style={{fontSize:12,color:"#777"}}>⏱ {time}</div>
+      <div style={{
+        marginTop:12,
+        padding:8,
+        borderRadius:9,
+        background:"#fff3d7",
+        color:"#765000",
+        fontSize:11,
+        fontWeight:800,
+        textAlign:"center"
+      }}>DRAFT — AWAITING ADMIN PUBLICATION</div>
     </div>
-  </section>
-</>}
-{screen === "Scratch" && <>
-  <div className="pagehead">
-    <h1>🎁 Scratch & Win</h1>
-    <button className="back" onClick={() => openScreen("Home")}>Back</button>
-  </div>
+  ))}
+</div>
 
-  <section className="section">
-    <h2>Your Scratch Cards</h2>
-    <p className="muted">
-      Every new referral who completes activation and is verified by an admin
-      unlocks one additional scratch card.
-    </p>
+<div style={{
+  marginTop:18,
+  padding:15,
+  borderRadius:14,
+  background:"#f3eaff",
+  color:"#512078"
+}}>
+  <b>How GigNest payments work</b>
+  <p style={{fontSize:13,marginBottom:0}}>
+    Members complete a published gig, submit their work, and receive the displayed reward after admin review and approval.
+  </p>
+</div>
 
     {scratchLoading && <p>Loading your scratch cards...</p>}
 
