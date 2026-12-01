@@ -76,13 +76,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const purpose =
-      body.purpose === "deposit" ? "deposit" : "activation";
+        const purpose =
+      body.purpose === "deposit"
+        ? "deposit"
+        : body.purpose === "task_access"
+        ? "task_access"
+        : "activation";
 
     let usdAmount: number | null = null;
+    let packageUsd: number | null = null;
     let amount = 99;
     let depositRequestId: string | null = null;
-
+    let taskAccessPassId: string | null = null;
     admin = createClient(url, service, {
       auth: { persistSession: false },
     });
