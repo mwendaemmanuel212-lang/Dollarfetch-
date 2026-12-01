@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
@@ -8,7 +9,9 @@ export const dynamic = "force-dynamic";
 function normalizePhone(value: string) {
   const digits = value.replace(/\D/g, "");
 
-  if (digits.startsWith("254") && digits.length === 12) return digits;
+  if (digits.startsWith("254") && digits.length === 12) {
+    return digits;
+  }
 
   if (digits.startsWith("0") && digits.length === 10) {
     return "254" + digits.slice(1);
@@ -24,6 +27,7 @@ function normalizePhone(value: string) {
 export async function POST(request: NextRequest) {
   let admin: any = null;
   let paymentId: number | null = null;
+  let taskAccessPassId: string | null = null;
 
   try {
     const token = (request.headers.get("authorization") || "")
@@ -48,7 +52,10 @@ export async function POST(request: NextRequest) {
 
     if (!url || !anon || !service || !productToken) {
       return NextResponse.json(
-        { error: "FityPay or Supabase payment configuration is incomplete." },
+        {
+          error:
+            "FityPay or Supabase payment configuration is incomplete.",
+        },
         { status: 500 }
       );
     }
@@ -76,7 +83,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-        const purpose =
+    const purpose =
       body.purpose === "deposit"
         ? "deposit"
         : body.purpose === "task_access"
@@ -87,52 +94,67 @@ export async function POST(request: NextRequest) {
     let packageUsd: number | null = null;
     let amount = 99;
     let depositRequestId: string | null = null;
-    let taskAccessPassId: string | null = null;
+
     admin = createClient(url, service, {
       auth: { persistSession: false },
     });
 
-    // Deposits use the live USD-to-KES exchange rate.
-    // Activation always uses the fixed KES 99 fee.
-    if (purpose === "deposit") {
-      depositRequestId = String(body.deposit_request_id || "");
+    if (purpose === "deposit" || purpose === "task_access") {
+      if (purpose === "deposit") {
+        depositRequestId = String(body.deposit_request_id || "");
 
-      if (!depositRequestId) {
-        return NextResponse.json(
-          { error: "Deposit request ID is required." },
-          { status: 400 }
-        );
+        if (!depositRequestId) {
+          return NextResponse.json(
+            { error: "Deposit request ID is required." },
+            { status: 400 }
+          );
+        }
+
+        const { data: deposit, error: depositError } = await admin
+          .from("deposit_requests")
+          .select("id, amount, currency, method, status")
+          .eq("id", depositRequestId)
+          .eq("user_id", data.user.id)
+          .maybeSingle();
+
+        if (depositError) throw depositError;
+
+        if (
+          !deposit ||
+          deposit.status !== "pending" ||
+          deposit.currency !== "USD" ||
+          deposit.method !== "M-PESA"
+        ) {
+          return NextResponse.json(
+            {
+              error:
+                "Pending M-PESA deposit could not be verified.",
+            },
+            { status: 400 }
+          );
+        }
+
+        usdAmount = Number(deposit.amount);
+      } else {
+        packageUsd = Number(body.package_usd);
+
+        if (![0.76, 1, 1.5, 2].includes(packageUsd)) {
+          return NextResponse.json(
+            { error: "Invalid proxy amount selected." },
+            { status: 400 }
+          );
+        }
+
+        usdAmount = packageUsd;
       }
-
-      const { data: deposit, error: depositError } = await admin
-        .from("deposit_requests")
-        .select("id, amount, currency, method, status")
-        .eq("id", depositRequestId)
-        .eq("user_id", data.user.id)
-        .maybeSingle();
-
-      if (depositError) throw depositError;
 
       if (
-        !deposit ||
-        deposit.status !== "pending" ||
-        deposit.currency !== "USD" ||
-        deposit.method !== "M-PESA"
+        usdAmount === null ||
+        !Number.isFinite(usdAmount) ||
+        usdAmount <= 0
       ) {
         return NextResponse.json(
-          {
-            error:
-              "This pending M-PESA deposit request could not be verified.",
-          },
-          { status: 400 }
-        );
-      }
-
-      usdAmount = Number(deposit.amount);
-
-      if (!Number.isFinite(usdAmount) || usdAmount <= 0) {
-        return NextResponse.json(
-          { error: "Enter a valid deposit amount." },
+          { error: "Invalid USD amount." },
           { status: 400 }
         );
       }
@@ -155,6 +177,28 @@ export async function POST(request: NextRequest) {
       }
 
       amount = Math.ceil(usdAmount * rate);
+
+      if (purpose === "task_access") {
+        const { data: pass, error: passError } = await admin
+          .from("task_access_passes")
+          .insert({
+            user_id: data.user.id,
+            package_usd: packageUsd,
+            amount_kes: amount,
+            status: "pending",
+          })
+          .select("id")
+          .single();
+
+        if (passError || !pass) {
+          throw new Error(
+            passError?.message ||
+              "Proxy purchase could not be created."
+          );
+        }
+
+        taskAccessPassId = pass.id;
+      }
     }
 
     const { data: payment, error: insertError } = await admin
@@ -166,6 +210,7 @@ export async function POST(request: NextRequest) {
         status: "initiating",
         purpose,
         deposit_request_id: depositRequestId,
+        task_access_pass_id: taskAccessPassId,
       })
       .select("id")
       .single();
@@ -179,17 +224,21 @@ export async function POST(request: NextRequest) {
     paymentId = payment.id;
 
     const webhookUrl =
-  "https://gignest.bwk.workers.dev/api/fitypay/webhook";
+      "https://gignest.bwk.workers.dev/api/fitypay/webhook";
+
+    const description =
+      purpose === "activation"
+        ? "GigNest activation"
+        : purpose === "deposit"
+        ? "GigNest deposit"
+        : `GigNest proxy access $${packageUsd?.toFixed(2)}`;
 
     const requestBody = {
       phone,
       amount,
       webhook_url: webhookUrl,
       reference: "GigNest",
-      description:
-  purpose === "activation"
-    ? "GigNest activation"
-    : "GigNest deposit",
+      description,
     };
 
     const response = await fetch(
@@ -218,8 +267,8 @@ export async function POST(request: NextRequest) {
     ) {
       const message = String(
         result.message ||
-        result.error ||
-        "FityPay STK Push request failed."
+          result.error ||
+          "FityPay STK Push request failed."
       );
 
       await admin
@@ -230,6 +279,13 @@ export async function POST(request: NextRequest) {
           updated_at: new Date().toISOString(),
         })
         .eq("id", payment.id);
+
+      if (taskAccessPassId) {
+        await admin
+          .from("task_access_passes")
+          .update({ status: "failed" })
+          .eq("id", taskAccessPassId);
+      }
 
       return NextResponse.json(
         { error: message },
@@ -255,34 +311,38 @@ export async function POST(request: NextRequest) {
       amount,
       currency: "KES",
       usdAmount,
+      packageUsd,
       paymentId: checkoutRequestId,
       message:
         result.message ||
         "STK prompt sent. Check your phone and enter your M-PESA PIN.",
     });
   } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Payment error.";
+
     if (admin && paymentId !== null) {
       await admin
         .from("mpesa_stk_payments")
         .update({
           status: "failed",
-          result_description:
-            error instanceof Error
-              ? error.message
-              : "Payment error.",
+          result_description: errorMessage,
           updated_at: new Date().toISOString(),
         })
         .eq("id", paymentId);
     }
 
+    if (admin && taskAccessPassId) {
+      await admin
+        .from("task_access_passes")
+        .update({ status: "failed" })
+        .eq("id", taskAccessPassId);
+    }
+
     return NextResponse.json(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Payment error.",
-      },
+      { error: errorMessage },
       { status: 500 }
     );
   }
-}  
+}
+  
