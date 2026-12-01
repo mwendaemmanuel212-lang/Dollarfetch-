@@ -26,7 +26,7 @@ export default function InvitePage() {
     if (navigator.share) {
       await navigator.share({
         title: "Join DollarFetch",
-        text: "Join DollarFetch and discover ways to earn by completing available tasks and offers.",
+        text: "GigNest and discover ways to earn by completing available tasks and offers.",
         url: inviteUrl,
       });
     } else {
@@ -58,7 +58,7 @@ export default function InvitePage() {
       }}>
         <img
           src="/icon-512.png"
-          alt="DollarFetch logo"
+          alt="GigNest logo"
           style={{
             width: 105,
             height: 105,
@@ -74,7 +74,7 @@ export default function InvitePage() {
           fontWeight: 900,
           color: "#d9b4ff"
         }}>
-          DollarFetch
+          GigNest
         </h1>
 
         <p style={{ color: "#d8c5ed", marginTop: 4 }}>
@@ -88,7 +88,7 @@ export default function InvitePage() {
           marginTop: 22
         }}>
           <h2 style={{ fontSize: 23, margin: "0 0 12px" }}>
-            Welcome to DollarFetch!
+            Welcome to GigNest!
           </h2>
 
           <p style={{ lineHeight: 1.7, color: "#eee2ff", margin: 0 }}>
@@ -128,7 +128,7 @@ export default function InvitePage() {
           }}>
             <img
               src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(inviteUrl)}`}
-              alt="Scan to open DollarFetch invitation"
+              alt="Scan to open GigNest invitation"
               style={{
                 width: 210,
                 height: 210,
@@ -160,7 +160,7 @@ export default function InvitePage() {
             marginTop: 18
           }}
         >
-          JOIN DOLLARFETCH
+          JOIN GIGNEST
         </a>
 
         <button
