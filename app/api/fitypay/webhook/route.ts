@@ -27,7 +27,6 @@ export async function POST(request: NextRequest) {
   try {
     const payload = await request.json();
 
-    // Support FityPay's legacy POST verification as well.
     if (
       payload?.event === "webhook.verification" &&
       typeof payload?.verification_token === "string"
@@ -80,7 +79,6 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Prevent a repeated callback from processing the same payment twice.
     if (payment.status === "completed") {
       return NextResponse.json({
         ResultCode: 0,
@@ -101,23 +99,71 @@ export async function POST(request: NextRequest) {
     const callbackAmount = getItem("Amount");
     const callbackPhone = getItem("PhoneNumber");
 
-    if (resultCode === 0 && receipt) {
-  if (
-    callbackAmount === undefined ||
-    Number(callbackAmount) !== Number(payment.amount)
-  ) {
-    throw new Error("M-PESA payment amount could not be confirmed.");
-  }
+    if (resultCode === 0) {
+      if (!receipt) {
+        throw new Error("M-PESA receipt number is missing.");
+      }
 
-  if (
-    callbackPhone === undefined ||
-    String(callbackPhone).replace(/\D/g, "") !==
-      String(payment.phone).replace(/\D/g, "")
-  ) {
-    throw new Error("M-PESA payment phone could not be confirmed.");
-  }
+      if (
+        callbackAmount === undefined ||
+        Number(callbackAmount) !== Number(payment.amount)
+      ) {
+        throw new Error(
+          "M-PESA payment amount could not be confirmed."
+        );
+      }
 
-      if (payment.purpose === "deposit") {
+      if (
+        callbackPhone === undefined ||
+        String(callbackPhone).replace(/\D/g, "") !==
+          String(payment.phone).replace(/\D/g, "")
+      ) {
+        throw new Error(
+          "M-PESA payment phone could not be confirmed."
+        );
+      }
+
+      if (payment.purpose === "task_access") {
+        if (!payment.task_access_pass_id) {
+          throw new Error("Proxy access pass ID is missing.");
+        }
+
+        const { data: pass, error: passLookupError } = await admin
+          .from("task_access_passes")
+          .select("id, user_id, package_usd, amount_kes, status")
+          .eq("id", payment.task_access_pass_id)
+          .eq("user_id", payment.user_id)
+          .maybeSingle();
+
+        if (passLookupError) throw passLookupError;
+
+        if (!pass) {
+          throw new Error("Purchased proxy access pass was not found.");
+        }
+
+        if (
+          Number(pass.amount_kes) !== Number(payment.amount) ||
+          ![0.76, 1, 1.5, 2].includes(Number(pass.package_usd))
+        ) {
+          throw new Error("Proxy payment details do not match.");
+        }
+
+        if (pass.status === "failed") {
+          throw new Error("This proxy purchase has already failed.");
+        }
+
+        const { error: activateError } = await admin
+          .from("task_access_passes")
+          .update({
+            status: "active",
+            mpesa_receipt_number: String(receipt),
+            activated_at: new Date().toISOString(),
+          })
+          .eq("id", payment.task_access_pass_id)
+          .eq("user_id", payment.user_id);
+
+        if (activateError) throw activateError;
+      } else if (payment.purpose === "deposit") {
         if (!payment.deposit_request_id) {
           throw new Error("Deposit request ID is missing.");
         }
@@ -133,9 +179,7 @@ export async function POST(request: NextRequest) {
           .eq("user_id", payment.user_id);
 
         if (error) throw error;
-      } else {
-        // Payment is confirmed, but activation remains pending
-        // until an administrator verifies and approves it.
+      } else if (payment.purpose === "activation") {
         const { error } = await admin
           .from("activation_requests")
           .upsert(
@@ -149,6 +193,8 @@ export async function POST(request: NextRequest) {
           );
 
         if (error) throw error;
+      } else {
+        throw new Error("Unsupported payment purpose.");
       }
 
       const { error: updateError } = await admin
@@ -167,6 +213,17 @@ export async function POST(request: NextRequest) {
 
       if (updateError) throw updateError;
     } else {
+      if (payment.purpose === "task_access" && payment.task_access_pass_id) {
+        const { error: passError } = await admin
+          .from("task_access_passes")
+          .update({ status: "failed" })
+          .eq("id", payment.task_access_pass_id)
+          .eq("user_id", payment.user_id)
+          .eq("status", "pending");
+
+        if (passError) throw passError;
+      }
+
       const { error } = await admin
         .from("mpesa_stk_payments")
         .update({
