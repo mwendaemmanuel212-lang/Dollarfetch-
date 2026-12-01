@@ -149,7 +149,18 @@ if (settingError) {
   setLoading(false);
   return;
 }
+const { data: proxyMode, error: proxyModeError } = await supabase.rpc(
+  "admin_get_proxy_only_mode"
+);
 
+if (proxyModeError) {
+  setError("Could not load earning mode: " + proxyModeError.message);
+  setLoading(false);
+  return;
+}
+
+setProxyOnlyMode(Boolean(proxyMode));
+setProxyOnlyLoaded(true);
 setActivationEnabled(Boolean(activationSetting));
 setActivationSettingLoaded(true);
 
