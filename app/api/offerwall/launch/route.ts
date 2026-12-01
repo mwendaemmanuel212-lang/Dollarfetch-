@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
     if (!isActive) {
       return Response.json(
-        { error: "Activate your DollarFetch account before earning." },
+        { error: "Activate your GigNest account before earning." },
         { status: 403 }
       );
     }
