@@ -384,6 +384,45 @@ async function changeActivationSetting(enabled: boolean) {
           Reactivate Activation
         </button>
       </section>
+            <section style={{
+  background: "#172641",
+  border: "1px solid #344968",
+  borderRadius: 16,
+  padding: 18,
+  marginBottom: 20
+}}>
+  <h3 style={{ marginTop: 0 }}>Earning Methods Control</h3>
+
+  <p>
+    Status: <strong style={{
+      color: proxyOnlyMode ? "#4ade80" : "#fbbf24"
+    }}>
+      {proxyOnlyLoaded
+        ? proxyOnlyMode ? "PROXY-ONLY ON" : "ALL EARNING METHODS ON"
+        : "LOADING..."}
+    </strong>
+  </p>
+
+  <p style={{ color: "#aab8cc", fontSize: 12 }}>
+    When enabled, members can earn through GigNest Proxy task packages only.
+  </p>
+
+  <button
+    onClick={() => changeProxyOnlyMode(true)}
+    disabled={!proxyOnlyLoaded || proxyOnlyMode || working === "proxy-mode"}
+    style={{ padding: 12, marginRight: 10, marginBottom: 10 }}
+  >
+    Enable Proxy-only Mode
+  </button>
+
+  <button
+    onClick={() => changeProxyOnlyMode(false)}
+    disabled={!proxyOnlyLoaded || !proxyOnlyMode || working === "proxy-mode"}
+    style={{ padding: 12, marginBottom: 10 }}
+  >
+    Restore Other Earning Methods
+  </button>
+</section>
           </div>
           <div style={{
             color: "#8ebeff",
