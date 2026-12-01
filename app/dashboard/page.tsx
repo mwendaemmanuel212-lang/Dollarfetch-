@@ -1934,11 +1934,12 @@ p_destination_details: destination,
 </>}
 
       <nav className="bottom">
-        <button className={screen === "Home" ? "active" : ""} onClick={() => openScreen("Home")}><Icon name="wallet" size={22} />Home</button>
-        <button className={screen === "Earnings" ? "active" : ""} onClick={() => openScreen("Earnings")}><Icon name="chart" size={22} />Earnings</button>
-        <button className={screen === "Rewards" ? "active" : ""} onClick={() => openScreen("Rewards")}><Icon name="gift" size={22} />Rewards</button>
-        <button className={screen === "Settings" ? "active" : ""} onClick={() => openScreen("Settings")}><Icon name="settings" size={22} />Settings</button>
-                  </nav>
+  <button className={screen === "Home" ? "active" : ""} onClick={() => openScreen("Home")}><Icon name="wallet" size={22} />Home</button>
+  <button className={screen === "Earnings" ? "active" : ""} onClick={() => openScreen("Earnings")}><Icon name="chart" size={22} />Earnings</button>
+  <button className={screen === "Browse Tasks" ? "active" : ""} onClick={() => openScreen("Browse Tasks")}><Icon name="list" size={22} />Browse Tasks</button>
+  <button className={screen === "Rewards" ? "active" : ""} onClick={() => openScreen("Rewards")}><Icon name="gift" size={22} />Rewards</button>
+  <button className={screen === "Settings" ? "active" : ""} onClick={() => openScreen("Settings")}><Icon name="settings" size={22} />Settings</button>
+</nav>
       </div>
       <ActivationChat memberName={memberName} />
     </main>
