@@ -331,6 +331,8 @@ const [selectedProxy, setSelectedProxy] = useState<number | null>(null);
 const [proxyPhone, setProxyPhone] = useState("");
 const [proxyBuying, setProxyBuying] = useState(false);
 const [proxyMessage, setProxyMessage] = useState("");
+  const [proxyOnlyMode, setProxyOnlyMode] = useState(false);
+const [proxyOnlyLoaded, setProxyOnlyLoaded] = useState(false);
     useEffect(() => {
     if (screen !== "Scratch" || !user?.id) return;
 
@@ -359,7 +361,34 @@ const [proxyMessage, setProxyMessage] = useState("");
       mounted = false;
     };
   }, [screen, user?.id]);
-  
+  useEffect(() => {
+  let mounted = true;
+
+  async function loadProxyOnlyMode() {
+    setProxyOnlyLoaded(false);
+
+    const { data, error } = await supabase.rpc(
+      "get_proxy_only_earning_mode"
+    );
+
+    if (!mounted) return;
+
+    if (error) {
+      console.error("Could not load earning mode:", error.message);
+      setProxyOnlyMode(false);
+    } else {
+      setProxyOnlyMode(Boolean(data));
+    }
+
+    setProxyOnlyLoaded(true);
+  }
+
+  loadProxyOnlyMode();
+
+  return () => {
+    mounted = false;
+  };
+}, [user?.id]);
   const [method, setMethod] = useState("M-PESA");
   const [phone, setPhone] = useState("");
   const [reference, setReference] = useState("");
