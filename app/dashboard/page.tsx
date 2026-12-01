@@ -219,7 +219,7 @@ function LaunchCountdown() {
             fontWeight: 900,
             letterSpacing: 1.5
           }}>
-            ✨ DOLLARFETCH MEMBER UPDATE ✨
+            ✨ GIGNEST MEMBER UPDATE ✨
           </div>
 
           <h2 style={{
@@ -290,7 +290,7 @@ function LaunchCountdown() {
             THE COUNTDOWN IS OVER!
           </h2>
           <p>
-            The DollarFetch launch date has arrived.
+            The GigNest launch date has arrived.
             Watch this space for announcements about
             new earning opportunities and cash-out options.
           </p>
@@ -533,7 +533,7 @@ const [completedWithdrawalKES, setCompletedWithdrawalKES] = useState(0);
 
   async function openOfferwall() {
     if (activationStatus !== "active") {
-      setOfferwallError("Activate your DollarFetch account before earning.");
+      setOfferwallError("Activate your GigNest account before earning.");
       return;
     }
 
@@ -950,7 +950,7 @@ p_destination_details: destination,
             fontWeight: 900,
             marginBottom: 12
           }}>
-            Welcome to DollarFetch!
+            Welcome to GigNest!
           </h1>
 
           <div style={{
@@ -1066,7 +1066,7 @@ p_destination_details: destination,
               overflowY: "auto"
             }}>
               <h2 style={{ textAlign: "center", color: "#6b21a8" }}>
-                DOLLARFETCH MEMBER POLICIES
+              GIGNEST MEMBER POLICIES
               </h2>
               <p style={{ textAlign: "center" }}>Powered by BWK Solutions</p>
 
@@ -1074,7 +1074,7 @@ p_destination_details: destination,
               <p>Account activation costs $0.76 USD. Your account becomes active after your payment has been verified and approved. Always submit accurate payment details.</p>
 <h4>M-PESA STK Push Payment</h4>
 <p>
-  DollarFetch uses secure M-PESA STK Push for activation payments.
+  GigNest uses secure M-PESA STK Push for activation payments.
   Enter your Safaricom M-PESA phone number and submit your payment request.
 </p>
 <p>
@@ -1092,7 +1092,7 @@ p_destination_details: destination,
               <h3>2. Referral Policy</h3>
               <p>Earn $0.50 USD for each person who registers using your referral code and successfully activates their account. Registration alone does not qualify for a referral reward.</p>
 
-              <h3>3. Dollar Wheel Policy</h3>
+              <h3>3. GigNest Wheel Policy</h3>
               <p>Members may participate in the Dollar Wheel according to the platform's spin rules and fair-use requirements.</p>
 
               <h3>4. Scratch Card Policy</h3>
@@ -1105,7 +1105,7 @@ p_destination_details: destination,
               <p>Fake accounts, referral manipulation, payment fraud and attempts to exploit the platform are prohibited.</p>
 
               <h3>7. Policy Updates</h3>
-              <p>DollarFetch may update these policies when necessary. Members should review the latest version.</p>
+              <p>GigNest may update these policies when necessary. Members should review the latest version.</p>
 
               <div style={{
                 marginTop: 18,
@@ -1125,7 +1125,7 @@ p_destination_details: destination,
                     onChange={e => setPolicyAgreed(e.target.checked)}
                     style={{ width: 20, height: 20 }}
                   />
-                  I have read and agree to the DollarFetch Member Policies.
+                  I have read and agree to the GigNest Member Policies.
                 </label>
                 <p style={{ fontSize: 12 }}>
                   {policyAgreed ? "✓ Agreement confirmed." : "Please tick the box to agree."}
@@ -1276,7 +1276,7 @@ p_destination_details: destination,
 
       <div className="wrap">
         <header className="top">
-          <div className="brand"><div className="brandmark">BWK</div><div>DollarFetch<small>POWERED BY BWK SOLUTIONS</small></div></div>
+          <div className="brand"><div className="brandmark">BWK</div><div>GigNest<small>POWERED BY BWK SOLUTIONS</small></div></div>
           <div className="topicons">
             <button className="round" aria-label="Notifications"><Icon name="bell" /></button>
             <button className="round" aria-label="Profile" onClick={() => openScreen("Settings")}><Icon name="user" /></button>
@@ -1293,7 +1293,7 @@ p_destination_details: destination,
 {activationStatus === "active" && <LaunchCountdown />}
           <section className="announcement">
             <div className="announcement-track">
-              📢 SPECIAL ANNOUNCEMENT: TO OUR SPECIAL AND TRUSTED DOLLARFETCH MEMBERS, THE ACTIVATION FEE IS NOW AS LOW AS $0.76 USD (APPROXIMATELY KSH 99). • TRANSACT WISELY. • IN CASE OF ANY WITHDRAWAL DELAYS, PLEASE CONTACT OUR TEAM FOR ASSISTANCE. • THANK YOU FOR BEING PART OF DOLLARFETCH! 💜 •
+              📢 SPECIAL ANNOUNCEMENT: TO OUR SPECIAL AND TRUSTED GIGNEST MEMBERS, THE ACTIVATION FEE IS NOW AS LOW AS $0.76 USD (APPROXIMATELY KSH 99). • TRANSACT WISELY. • IN CASE OF ANY WITHDRAWAL DELAYS, PLEASE CONTACT OUR TEAM FOR ASSISTANCE. • THANK YOU FOR BEING PART OF DOLLARFETCH! 💜 •
             </div>
                     </section>
 <SampleWithdrawalActivity />
@@ -1335,7 +1335,7 @@ p_destination_details: destination,
 >
   <div className="gift"><Icon name="gift" size={48} /></div>
   <div>
-    <small>DOLLARFETCH GAME</small>
+    <small>GIGNESTGAME</small>
     <strong>Scratch & Win</strong>
     <p>Refer verified members to unlock scratch cards!</p>
   </div>
@@ -1787,7 +1787,7 @@ p_destination_details: destination,
 
       <p style={{ textAlign: "center", color: "#ead8ff" }}>
         Discover tasks and offers. Complete eligible activities to earn
-        DollarFetch rewards.
+        GigNest rewards.
       </p>
 
       <button
@@ -1866,7 +1866,7 @@ p_destination_details: destination,
         try {
           await navigator.share({
             title: "Join DollarFetch",
-            text: "Join me on DollarFetch!",
+            text: "Join me onGigNest!",
             url: referralLink
           });
         } catch {}
@@ -1925,7 +1925,7 @@ p_destination_details: destination,
 
   <img
     src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(referralLink)}`}
-    alt="DollarFetch referral QR code"
+    alt="GigNest referral QR code"
     style={{
       width: 220,
       height: 220,
@@ -1936,14 +1936,14 @@ p_destination_details: destination,
     }}
   />
 
-  <p>Can't scan? Open DollarFetch directly on this device.</p>
+  <p>Can't scan? Open GigNest directly on this device.</p>
 
   <button
     className="copy-action"
     type="button"
     onClick={() => window.location.href = referralLink}
   >
-    Open DollarFetch
+    Open GigNest
   </button>
 </div>
   <section className="section">
