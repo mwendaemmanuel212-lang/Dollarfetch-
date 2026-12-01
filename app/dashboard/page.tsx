@@ -1776,7 +1776,93 @@ p_destination_details: destination,
     </p>
   </section>
 </>}
-        
+        {screen === "Browse Tasks" && <>
+  <div className="pagehead">
+    <h1>Browse Available Tasks</h1>
+    <p className="muted">Discover opportunities and earn with GigNest.</p>
+  </div>
+
+  <section className="section">
+    <div style={{
+      padding: 20,
+      borderRadius: 18,
+      background: "linear-gradient(135deg,#310052,#7200a8)",
+      color: "#fff",
+      marginBottom: 20
+    }}>
+      <div style={{fontSize: 34}}>🇺🇸 💼</div>
+      <h2 style={{color:"#fff",margin:"8px 0"}}>Your next earning opportunity</h2>
+      <p style={{color:"#ead8ff"}}>
+        Explore partner tasks, surveys, testing opportunities and research work.
+      </p>
+      <button
+        className="primary"
+        style={{width:"100%",background:"#f5d36b",color:"#321044",fontWeight:900}}
+        disabled={offerwallLoading || activationStatus !== "active"}
+        onClick={openOfferwall}
+      >
+        {offerwallLoading ? "Opening tasks..." :
+          activationStatus === "active" ? "VIEW PARTNER TASKS →" :
+          "ACTIVATE ACCOUNT TO ACCESS"}
+      </button>
+      {offerwallError && <p style={{color:"#ffd1d1"}}>{offerwallError}</p>}
+    </div>
+
+    <h2>Explore task categories</h2>
+    <p className="muted">
+      These categories are being prepared. Actual paid tasks will appear when a provider supplies them.
+    </p>
+
+    <div style={{
+      display:"grid",
+      gridTemplateColumns:"repeat(2,minmax(0,1fr))",
+      gap:12,
+      marginTop:16
+    }}>
+      {[
+        ["📝","Paid Surveys","Share opinions and complete research surveys."],
+        ["📱","App Testing","Test mobile applications and report feedback."],
+        ["💻","Website Testing","Review websites and report usability issues."],
+        ["🛍️","Product Research","Give feedback on products and services."],
+        ["🔎","Data Verification","Review and verify information."],
+        ["✍️","Micro Tasks","Complete short online assignments."]
+      ].map(([emoji,title,description]) => (
+        <div key={title} style={{
+          padding:14,
+          borderRadius:15,
+          background:"#f7f1ff",
+          border:"1px solid #e5d5fa",
+          color:"#321044"
+        }}>
+          <div style={{fontSize:27}}>{emoji}</div>
+          <b style={{display:"block",marginTop:7}}>{title}</b>
+          <p style={{fontSize:12,lineHeight:1.5,margin:"7px 0"}}>{description}</p>
+          <span style={{
+            display:"inline-block",
+            padding:"5px 9px",
+            borderRadius:20,
+            background:"#eadcfb",
+            fontSize:10,
+            fontWeight:800
+          }}>COMING SOON</span>
+        </div>
+      ))}
+    </div>
+
+    <div style={{
+      marginTop:20,
+      padding:16,
+      borderRadius:14,
+      background:"#fff8e8",
+      color:"#664400"
+    }}>
+      <b>Important</b>
+      <p style={{fontSize:13,marginBottom:0}}>
+        Only tasks confirmed by a genuine provider will be published as available. Rewards are credited after provider verification.
+      </p>
+    </div>
+  </section>
+</>}
 {screen === "Scratch" && <>
   <div className="pagehead">
     <h1>🎁 Scratch & Win</h1>
