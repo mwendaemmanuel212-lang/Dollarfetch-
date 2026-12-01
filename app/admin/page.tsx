@@ -205,6 +205,30 @@ async function changeActivationSetting(enabled: boolean) {
 
   setWorking("");
 }
+  async function changeProxyOnlyMode(enabled: boolean) {
+  const action = enabled ? "ENABLE PROXY-ONLY MODE" : "RESTORE OTHER EARNING METHODS";
+
+  if (!confirm(`${action}?`)) return;
+
+  setWorking("proxy-mode");
+  setError("");
+
+  const { data, error } = await supabase.rpc(
+    "admin_set_proxy_only_mode",
+    { p_enabled: enabled }
+  );
+
+  if (error) {
+    setError(error.message);
+  } else {
+    setProxyOnlyMode(Boolean(data));
+    alert(enabled
+      ? "Proxy-only mode enabled."
+      : "Other earning methods restored.");
+  }
+
+  setWorking("");
+  }
   async function updateStatus(member: Member, status: string) {
     if (member.status !== "pending") {
       alert("This request is no longer pending.");
