@@ -1719,23 +1719,15 @@ p_destination_details: destination,
           Available balance: ${walletBalance.toFixed(2)}
         </p>
 <div className="notice">
-  {isAdminWithdrawalAccount ? (
-    "Admin account: task and minimum withdrawal requirements are waived."
-  ) : (
-    <>
-      Withdrawal requirements:
-      <br />• Minimum withdrawal: $10 USD
-      <br />• At least 5 approved tasks completed
-      <br />• At least 1,000 approved task points
-      <br />All three requirements must be met.
-    </>
-  )}
+  {isAdminWithdrawalAccount
+    ? "Admin account: minimum withdrawal requirements are waived."
+    : "Minimum withdrawal amount: $30 USD."}
 </div>
         <div className="field">
           <label>Amount (USD)</label>
           <input
             type="number"
-            min={isAdminWithdrawalAccount ? "0.01" : "10"}
+            min={isAdminWithdrawalAccount ? "0.01" : "30"}
             value={withdrawAmount}
             onChange={e => setWithdrawAmount(e.target.value)}
             placeholder="Enter amount"
