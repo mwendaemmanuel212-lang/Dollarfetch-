@@ -389,6 +389,49 @@ const [proxyOnlyLoaded, setProxyOnlyLoaded] = useState(false);
     mounted = false;
   };
 }, [user?.id]);
+    useEffect(() => {
+    if (!user?.id) return;
+
+    let mounted = true;
+
+    async function loadProxyPasses() {
+      setProxyLoading(true);
+
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData.session?.access_token;
+
+        if (!token) throw new Error("Please log in again.");
+
+        const response = await fetch("/api/task-access/passes", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Could not load proxy access.");
+        }
+
+        if (mounted) setProxyPasses(result.passes || []);
+      } catch (error) {
+        if (mounted) {
+          setProxyMessage(
+            error instanceof Error ? error.message : "Could not load proxy access."
+          );
+        }
+      } finally {
+        if (mounted) setProxyLoading(false);
+      }
+    }
+
+    loadProxyPasses();
+
+    return () => {
+      mounted = false;
+    };
+  }, [user?.id]);
   const [method, setMethod] = useState("M-PESA");
   const [phone, setPhone] = useState("");
   const [reference, setReference] = useState("");
@@ -578,49 +621,7 @@ const [completedWithdrawalKES, setCompletedWithdrawalKES] = useState(0);
     try {
       const { data: sessionData, error: sessionError } =
         await supabase.auth.getSession();
-useEffect(() => {
-  if (!user?.id) return;
 
-  let mounted = true;
-
-  async function loadProxyPasses() {
-    setProxyLoading(true);
-
-    try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData.session?.access_token;
-
-      if (!token) throw new Error("Please log in again.");
-
-      const response = await fetch("/api/task-access/passes", {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Could not load proxy access.");
-      }
-
-      if (mounted) setProxyPasses(result.passes || []);
-    } catch (error) {
-      if (mounted) {
-        setProxyMessage(
-          error instanceof Error ? error.message : "Could not load proxy access."
-        );
-      }
-    } finally {
-      if (mounted) setProxyLoading(false);
-    }
-  }
-
-  loadProxyPasses();
-
-  return () => {
-    mounted = false;
-  };
-}, [user?.id]);
       if (sessionError || !sessionData.session?.access_token) {
         throw new Error("Please sign in again.");
       }
