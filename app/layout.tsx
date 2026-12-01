@@ -3,13 +3,13 @@ import type { Metadata, Viewport } from "next";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "DollarFetch | BWK",
-  description: "DollarFetch by BWK Solutions",
-  applicationName: "DollarFetch",
+  title: "GigNest | BWK",
+  description: "GigNest by BWK Solutions",
+  applicationName: "GigNest",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "DollarFetch",
+    title: "GigNest",
     statusBarStyle: "black-translucent",
   },
   icons: {
