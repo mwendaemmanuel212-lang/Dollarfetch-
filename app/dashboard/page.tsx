@@ -917,9 +917,11 @@ async function submitWithdrawal() {
   setWithdrawalSuccess(false);
 
   const amount = Number(withdrawAmount);
+if (!amount || amount <= 0 || (!isAdminWithdrawalAccount && amount < 30)) {
+  setMessage(isAdminWithdrawalAccount ? "Enter a withdrawal amount greater than zero." : "Minimum withdrawal amount is $30 USD.");
+  return;
+}
 
-if (!amount || amount <= 0 || (!isAdminWithdrawalAccount && amount < 10)) {
-  setMessage(isAdminWithdrawalAccount ? "Enter a withdrawal amount greater than zero." : "Minimum withdrawal amount is $10 USD.");
   return;
 }
 
