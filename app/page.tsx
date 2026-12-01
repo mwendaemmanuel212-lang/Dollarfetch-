@@ -36,7 +36,7 @@ export default function HomePage() {
             color: "#F5D47A",
           }}
         >
-          DOLLARFETCH
+          GIGNEST
         </div>
 
         <div
@@ -99,7 +99,7 @@ export default function HomePage() {
           }}
         >
           Discover opportunities, complete tasks and earn rewards with
-          DollarFetch.
+          GigNest
         </p>
 
         <Link
@@ -126,7 +126,7 @@ export default function HomePage() {
             marginTop: 27,
           }}
         >
-          © 2026 DollarFetch. All rights reserved.
+          © 2026 GIGNEST. All rights reserved.
         </div>
       </div>
     </main>
