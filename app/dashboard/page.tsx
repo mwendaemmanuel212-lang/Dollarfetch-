@@ -1448,7 +1448,7 @@ p_destination_details: destination,
         </>}
 
         
-</>}
+
 
 
 {screen === "Withdraw" && <>
