@@ -2374,18 +2374,33 @@ p_destination_details: destination,
     ))}
   </section>
 </>}
-        {screen === "Rewards" && <>
-          <div className="pagehead"><h1>Referral Rewards</h1></div>
-          <section className="section"><h2>Invite friends and earn</h2><p className="muted">Earn $0.50 for each eligible referral, subject to the referral rules.</p>
-            <div className="rowline"><span>Reward per eligible referral</span><b>$0.50</b></div>
-            <div className="rowline"><span>Your referral code</span><b>{referralCode || "Preparing..."}</b></div>
-            <div className="referral-tools"><b>Your personal invitation code</b><div className="referral-value">{referralCode || "Preparing..."}</div>
-              <button className="copy-action" type="button" onClick={() => copyValue(referralCode, "Referral code")}><Icon name="copy" size={15} /> Copy code</button>
-              <div style={{ height: 13 }} /><b>Your personal referral link</b><div className="referral-value">{referralLink || "Preparing..."}</div>
-              <button className="copy-action" type="button" onClick={() => copyValue(referralLink, "Referral link")}><Icon name="copy" size={15} /> Copy link</button>
+        {!proxyOnlyMode && screen === "Rewards" && <>
+          <div className="pagehead">
+            <h1>Referral Rewards</h1>
+          </div>
+          <section className="section">
+            <h2>Invite friends</h2>
+            <p className="muted">
+              Share your personal invitation link with friends.
+            </p>
+            <div className="rowline">
+              <span>Your referral code</span>
+              <b>{referralCode || "Preparing..."}</b>
+            </div>
+            <div className="referral-tools">
+              <b>Your personal invitation code</b>
+              <div className="referral-value">{referralCode || "Preparing..."}</div>
+              <button className="copy-action" type="button" onClick={() => copyValue(referralCode, "Referral code")}>
+                <Icon name="copy" size={15} /> Copy code
+              </button>
+              <div style={{ height: 13 }} />
+              <b>Your personal referral link</b>
+              <div className="referral-value">{referralLink || "Preparing..."}</div>
+              <button className="copy-action" type="button" onClick={() => copyValue(referralLink, "Referral link")}>
+                <Icon name="copy" size={15} /> Copy link
+              </button>
               {copied && <div className="message">{copied}</div>}
             </div>
-            <div className="notice">Referral rewards are subject to eligibility checks. Referral tracking and payouts must be enabled in the database.</div>
           </section>
         </>}
 
