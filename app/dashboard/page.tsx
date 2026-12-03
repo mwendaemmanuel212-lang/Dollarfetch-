@@ -1370,7 +1370,7 @@ p_destination_details: destination,
           </div>
         </header>
 
-        {screen === "Home" && <>
+        {screen === "Home" && !proxyOnlyMode && <>
           <section className="hero">
             <div className="hero-tag">DASHBOARD</div>
             <h1>Bravo, {memberName}!</h1>
@@ -1801,7 +1801,7 @@ p_destination_details: destination,
   )}
 </>}
         
-{screen === "Earnings" && <>
+{screen === "Earnings" && !proxyOnlyMode && <>
   <div className="pagehead">
     <h1>Earnings</h1>
   </div>
