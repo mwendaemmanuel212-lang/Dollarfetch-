@@ -951,19 +951,33 @@ async function submitWithdrawal() {
     return;
   }
 
-  const destination = withdrawMethod === "PayPal"
-  ? withdrawPaypalEmail.trim()
-  : withdrawPhone.trim();
+    const destination = withdrawMethod === "PayPal"
+    ? withdrawPaypalEmail.trim()
+    : withdrawMethod === "Crypto"
+      ? `${withdrawCryptoNetwork} | ${withdrawCryptoAddress.trim()}`
+      : withdrawMethod === "Binance"
+        ? withdrawBinanceId.trim()
+        : withdrawPhone.trim();
 
-if (withdrawMethod === "PayPal") {
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destination)) {
-    setMessage("Enter a valid PayPal email address.");
+  if (withdrawMethod === "PayPal") {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destination)) {
+      setMessage("Enter a valid PayPal email address.");
+      return;
+    }
+  } else if (withdrawMethod === "M-PESA") {
+    if (!/^\+254\d{9}$/.test(destination)) {
+      setMessage("Enter your M-PESA number in format +2547XXXXXXXX.");
+      return;
+    }
+  } else if (withdrawMethod === "Crypto") {
+    if (withdrawCryptoAddress.trim().length < 12) {
+      setMessage("Enter a valid crypto wallet address.");
+      return;
+    }
+  } else if (withdrawMethod === "Binance" && destination.length < 3) {
+    setMessage("Enter your Binance Pay ID or Binance UID.");
     return;
   }
-} else if (!/^\+254\d{9}$/.test(destination)) {
-  setMessage("Enter your M-PESA number in format +2547XXXXXXXX.");
-  return;
-}
 
   if (!user?.id) {
     setMessage("Please log in again.");
