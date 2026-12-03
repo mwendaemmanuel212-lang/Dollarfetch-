@@ -1949,6 +1949,7 @@ p_destination_details: destination,
             <input value={proxyPhone} onChange={e=>setProxyPhone(e.target.value)} placeholder="07XXXXXXXX" inputMode="tel" style={{flex:1,minWidth:0,padding:13,border:"1px solid #ddd",borderRadius:10}}/>
           </div>
           <p style={{fontSize:12,color:"#64748b"}}>Enter your M-Pesa PIN only on your phone. Never share it.</p>
+          
           <button className="primary" type="button" disabled={proxyBuying||!proxyPhone.trim()} style={{width:"100%",background:"#2349ad"}} onClick={async()=>{
             setProxyBuying(true);
             setProxyMessage("");
@@ -1956,21 +1957,41 @@ p_destination_details: destination,
               const {data:sessionData}=await supabase.auth.getSession();
               const token=sessionData.session?.access_token;
               if(!token)throw new Error("Please log in again.");
+
               const response=await fetch("/api/daraja/stkpush",{
                 method:"POST",
                 headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
                 body:JSON.stringify({purpose:"task_access",package_usd:selectedProxy,phone:proxyPhone})
               });
-              const result=await response.json();
-              if(!response.ok||!result.success)throw new Error(result.error||"Payment request failed.");
-              setProxyMessage(`Payment prompt requested for $${selectedProxy.toFixed(2)} (${result.amount} KES). ${result.message||"Check your phone."}`);
-              setSelectedProxy(null);
+
+              const result=await response.json().catch(()=>({}));
+              if(!response.ok||!result.success){
+                throw new Error(`HTTP ${response.status}: ${result.error||result.message||"Payment request failed."}`);
+              }
+
+              setProxyMessage(`STK request accepted. Amount: KES ${result.amount}. ${result.message||"Check your phone for the M-PESA prompt."}`);
             }catch(error){
               setProxyMessage(error instanceof Error?error.message:"Payment request failed.");
             }finally{
               setProxyBuying(false);
             }
           }}>{proxyBuying?"SENDING PROMPT...":"PAY WITH M-PESA"}</button>
+
+          {proxyMessage && (
+            <div style={{
+              marginTop:14,
+              padding:13,
+              borderRadius:10,
+              background:"#f1f5f9",
+              color:"#111827",
+              fontSize:13,
+              lineHeight:1.6,
+              overflowWrap:"anywhere"
+            }}>
+              {proxyMessage}
+            </div>
+          )}
+          
         </div>
       </div>
     )}
