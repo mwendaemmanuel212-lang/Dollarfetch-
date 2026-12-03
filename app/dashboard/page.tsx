@@ -1751,15 +1751,16 @@ p_destination_details: destination,
         </div>
 
                 <div className="field">
-          <label>Withdrawal method</label>
-          <select
-            value={withdrawMethod}
-            onChange={e => setWithdrawMethod(e.target.value)}
-          >
-            <option value="M-PESA">M-PESA</option>
-            <option value="PayPal">PayPal</option>
-          </select>
-        </div>
+  <label>Withdrawal method</label>
+  <select
+    value={withdrawMethod}
+    onChange={e => setWithdrawMethod(e.target.value)}
+  >
+    <option value="M-PESA">M-PESA — Available</option>
+    <option value="Crypto" disabled>Crypto — Coming soon</option>
+    <option value="Binance" disabled>Binance — Coming soon</option>
+  </select>
+</div>
 
         {withdrawMethod === "PayPal" ? (
           <div className="field">
@@ -1878,7 +1879,49 @@ p_destination_details: destination,
     <h1>GigNest Proxy Plans</h1>
     <p className="muted">Choose your plan and activate task access.</p>
   </div>
+{proxyOnlyMode && (
+  <div style={{
+    background:"linear-gradient(135deg,#32105d,#6d28d9)",
+    color:"#fff",
+    padding:20,
+    borderRadius:18,
+    marginBottom:18
+  }}>
+    <p style={{fontSize:12,opacity:.85}}>AVAILABLE USD BALANCE</p>
+    <h1 style={{fontSize:34,margin:"8px 0 16px"}}>
+      ${walletBalance.toFixed(2)}
+    </h1>
 
+    <button
+      className="primary"
+      style={{width:"100%",background:"#fff",color:"#32105d"}}
+      onClick={()=>openScreen("Withdraw")}
+    >
+      <Icon name="wallet" size={18}/> WITHDRAW
+    </button>
+
+    <div style={{
+      display:"grid",
+      gridTemplateColumns:"repeat(3,1fr)",
+      gap:8,
+      marginTop:15,
+      textAlign:"center"
+    }}>
+      <div style={{background:"#ffffff20",padding:10,borderRadius:10}}>
+        <strong>M-PESA</strong>
+        <p style={{fontSize:10,margin:4}}>Available</p>
+      </div>
+      <div style={{background:"#ffffff20",padding:10,borderRadius:10}}>
+        <strong>Crypto</strong>
+        <p style={{fontSize:10,margin:4}}>Coming soon</p>
+      </div>
+      <div style={{background:"#ffffff20",padding:10,borderRadius:10}}>
+        <strong>Binance</strong>
+        <p style={{fontSize:10,margin:4}}>Coming soon</p>
+      </div>
+    </div>
+  </div>
+)}
   <section className="section">
     {proxyOnlyLoaded && !proxyOnlyMode && (
       <div style={{padding:18,borderRadius:16,background:"#310052",color:"#fff",marginBottom:18}}>
