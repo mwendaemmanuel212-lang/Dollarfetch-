@@ -1960,7 +1960,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
       textAlign:"center"
     }}>
       <div style={{background:"#ffffff20",padding:12,borderRadius:10}}>
-        <img src="https://cdn.simpleicons.org/mpesa/4CAF50" alt="M-PESA" style={{width:75,height:35,objectFit:"contain"}} />
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/M-PESA_LOGO-01.svg" alt="M-PESA" style={{width:75,height:35,objectFit:"contain"}} />
         <p style={{fontSize:12,margin:4}}>M-PESA</p>
         <p style={{fontSize:10,margin:4}}>Available</p>
       </div>
