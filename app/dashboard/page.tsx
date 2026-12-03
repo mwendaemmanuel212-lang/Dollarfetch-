@@ -1955,7 +1955,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
       </div>
       <div style={{background:"#ffffff20",padding:10,borderRadius:10}}>
         <strong>Binance</strong>
-        <p style={{fontSize:10,margin:4}}>Coming soon</p>
+        <p style={{fontSize:10,margin:4}}>Available</p>
       </div>
     </div>
   </div>
