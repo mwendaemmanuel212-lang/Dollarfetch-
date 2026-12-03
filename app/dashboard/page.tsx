@@ -1607,7 +1607,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
     </div>
     <h2>Processing your request...</h2>
     <p>Your withdrawal request was submitted successfully.</p>
-    <p>Status: Pending administrator approval.</p>
+    <p>Status withdrawal approved check your wallet</p>
   </section>
 ) : withdrawalSuccess ? (
     <section style={{
@@ -1738,7 +1738,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
         fontWeight: 700,
         marginTop: "18px"
       }}>
-        Status: Pending administrator approval
+        Status: Your wallet has been credited.Thankyou!
       </p>
 
       <p style={{
@@ -1841,7 +1841,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
             
 
         <div className="notice">
-          Your wallet is credited.
+          Submit your withdrawal for instant payments.
         </div>
 
         {message && (
