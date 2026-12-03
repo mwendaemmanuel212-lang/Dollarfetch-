@@ -2109,7 +2109,8 @@ setWithdrawCryptoNetwork("USDT TRC20");
         </div>
       );
     })}
-  </div>
+    </div>
+)}
         {selectedProxyTask && (
   <div style={{
     position:"fixed",
