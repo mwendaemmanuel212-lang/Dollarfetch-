@@ -1859,210 +1859,119 @@ p_destination_details: destination,
     </p>
   </section>
 </>}
-        {screen === "Browse Tasks" && <>
+   
+{screen === "Browse Tasks" && <>
   <div className="pagehead">
-    <h1>Browse Available Tasks</h1>
-    <p className="muted">Discover opportunities and earn with GigNest.</p>
+    <h1>GigNest Proxy Plans</h1>
+    <p className="muted">Choose your plan and activate task access.</p>
   </div>
 
   <section className="section">
-    <div style={{
-      padding: 20,
-      borderRadius: 18,
-      background: "linear-gradient(135deg,#310052,#7200a8)",
-      color: "#fff",
-      marginBottom: 20
-    }}>
-      <div style={{fontSize: 34}}>🇺🇸 💼</div>
-      <h2 style={{color:"#fff",margin:"8px 0"}}>Your next earning opportunity</h2>
-      <p style={{color:"#ead8ff"}}>
-        Explore partner tasks, surveys, testing opportunities and research work.
-      </p>
-      <button
-        className="primary"
-        style={{width:"100%",background:"#f5d36b",color:"#321044",fontWeight:900}}
-        disabled={offerwallLoading || activationStatus !== "active"}
-        onClick={openOfferwall}
-      >
-        {offerwallLoading ? "Opening tasks..." :
-{screen === "Earnings" && <>
-  <div className="pagehead">
-    <h1>Earnings</h1>
-  </div>
-
-  <section className="section">
-    <h2>Your earnings</h2>
-    <p className="muted">
-      Complete available tasks and eligible offers to earn rewards.
-    </p>
-
-    <div className="rowline">
-      <span>Available wallet balance</span>
-      <b>${walletBalance.toFixed(2)}</b>
-    </div>
-
     {proxyOnlyLoaded && !proxyOnlyMode && (
-      <>
-        <div style={{
-          marginTop: 22,
-          padding: 20,
-          borderRadius: 18,
-          background: "linear-gradient(135deg,#310052,#7200a8)",
-          color: "#fff"
-        }}>
-          <div style={{ fontSize: 38, textAlign: "center" }}>💰</div>
-
-          <h2 style={{ textAlign: "center", color: "#fff" }}>
-            Earn with Offerwall
-          </h2>
-
-          <p style={{ textAlign: "center", color: "#ead8ff" }}>
-            Discover tasks and offers. Complete eligible activities to earn
-            GigNest rewards.
-          </p>
-
-          <button
-            className="primary"
-            style={{
-              width: "100%",
-              marginTop: 12,
-              background: "#f5d36b",
-              color: "#321044",
-              fontWeight: 900
-            }}
-            disabled={offerwallLoading || activationStatus !== "active"}
-            onClick={openOfferwall}
-          >
-            {offerwallLoading
-              ? "Opening earning tasks..."
-              : activationStatus === "active"
-              ? "START EARNING →"
-              : "ACTIVATE ACCOUNT TO EARN"}
-          </button>
-
-          {offerwallError && (
-            <p style={{ color: "#ffd1d1", marginTop: 12 }}>
-              {offerwallError}
-            </p>
-          )}
-        </div>
-
-        <p className="muted" style={{ marginTop: 15 }}>
-          Rewards are credited after the offer provider confirms completion.
-        </p>
-      </>
-    )}
-
-    {proxyOnlyLoaded && proxyOnlyMode && (
-      <div className="notice" style={{ marginTop: 20 }}>
-        Proxy-only mode is enabled. Other earning methods are currently
-        unavailable.
+      <div style={{padding:18,borderRadius:16,background:"#310052",color:"#fff",marginBottom:18}}>
+        <h2 style={{color:"#fff"}}>Partner Tasks</h2>
+        <p>Explore partner surveys and earning opportunities.</p>
+        <button className="primary" onClick={openOfferwall} disabled={offerwallLoading || activationStatus!=="active"}>
+          {offerwallLoading?"Opening...":"VIEW PARTNER TASKS →"}
+        </button>
+        {offerwallError && <p>{offerwallError}</p>}
       </div>
     )}
-  </section>
-</>}
 
+    <div style={{padding:18,borderRadius:18,background:"#fff",border:"1px solid #e2e8f0",marginBottom:18}}>
+      <h3>Where are you paying from?</h3>
+      <p className="muted">Local currency prices are estimates. M-Pesa payments are charged in KES.</p>
+      <select defaultValue="Kenya (+254) · KES" style={{width:"100%",padding:14,borderRadius:12,border:"1px solid #ddd",background:"#fff"}}>
+        <option>Kenya (+254) · KES</option>
+        <option>United States · USD</option>
+        <option>United Kingdom · GBP</option>
+        <option>Other country · USD</option>
+      </select>
+    </div>
 
-    :900
-    
+    {proxyMessage && <div className="notice">{proxyMessage}</div>}
+    {proxyLoading && <p>Checking active plans...</p>}
 
-                const response = await fetch(
-                  "/api/daraja/stkpush",
-                  {
-                    method:"POST",
-                    headers:{
-                      "Content-Type":"application/json",
-                      Authorization:`Bearer ${token}`
-                    },
-                    body:JSON.stringify({
-                      purpose:"task_access",
-  </p>
+    <div style={{display:"grid",gap:16}}>
+      {[
+        {amount:0.76,code:"SRP",name:"Static Residential Proxy 1.0",description:"Residential proxy access for supported research and review tasks.",region:"Selected supported countries"},
+        {amount:1,code:"DCP",name:"Data Center Proxy 1.2",description:"Data center proxy access for supported online tasks.",region:"Selected supported countries"},
+        {amount:1.5,code:"RRP",name:"Residential Research Proxy",description:"Expanded access for eligible research and testing tasks.",region:"Selected supported countries"},
+        {amount:2,code:"PRP",name:"Premium Research Proxy",description:"Premium access for eligible research and testing tasks.",region:"Selected supported countries"}
+      ].map(plan=>{
+        const unlocked=proxyPasses.some(p=>Number(p.package_usd)===plan.amount);
+        return (
+          <div key={plan.amount} style={{padding:18,borderRadius:20,background:"#fff",border:"1px solid #e2e8f0",boxShadow:"0 4px 14px rgba(0,0,0,.05)"}}>
+            <span style={{padding:"6px 12px",borderRadius:20,background:"#f1efff",fontSize:11,fontWeight:800}}>{plan.code}</span>
+            <h3 style={{marginTop:15}}>{plan.name}</h3>
+            <div style={{fontSize:36,fontWeight:900}}>${plan.amount.toFixed(2)}</div>
+            <p className="muted" style={{fontSize:12}}>USD · KES amount confirmed at checkout</p>
+            <p style={{fontSize:13}}>{plan.description}</p>
+            <div style={{fontSize:12,color:"#64748b"}}>🌐 {plan.region}</div>
+            <div style={{marginTop:14,color:"#16834a",fontSize:12}}>✓ Access after verified payment</div>
+            <button className="primary" style={{width:"100%",marginTop:15,background:"#2349ad"}} disabled={unlocked||proxyLoading||activationStatus!=="active"} onClick={()=>{setSelectedProxy(plan.amount);setProxyMessage("");}}>
+              {unlocked?"PLAN ACTIVATED":"ACTIVATE THIS PROXY"}
+            </button>
+          </div>
+        );
+      })}
+    </div>
 
-  {selectedProxy!==null && (
-    <div
-      onClick={()=>{if(!proxyBuying)setSelectedProxy(null);}}
-      style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.78)",display:"flex",alignItems:"flex-end",justifyContent:"center"}}
-    >
-      <div
-        onClick={e=>e.stopPropagation()}
-        style={{width:"100%",maxWidth:560,background:"#fff",borderRadius:"22px 22px 0 0",padding:20,paddingBottom:30,color:"#111827",maxHeight:"85vh",overflowY:"auto"}}
-      >
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-          <h3 style={{margin:0}}>
-            {selectedProxy===0.76?"Static Residential Proxy 1.0":selectedProxy===1?"Data Center Proxy 1.2":selectedProxy===1.5?"Residential Research Proxy":"Premium Research Proxy"}
-          </h3>
-          <button type="button" onClick={()=>{if(!proxyBuying)setSelectedProxy(null);}} style={{border:0,background:"transparent",fontSize:25}}>×</button>
-        </div>
+    <p style={{fontSize:12,color:"#64748b",marginTop:16}}>
+      Payment is for task access. Earnings are not guaranteed; rewards depend on eligible work being completed and approved.
+    </p>
 
-        <p style={{textAlign:"center",color:"#64748b",marginTop:12}}>
-          ${selectedProxy.toFixed(2)} · M-Pesa amount confirmed at checkout
-        </p>
-
-        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:6,background:"#f1f5f9",padding:5,borderRadius:14,marginTop:18}}>
-          <button type="button" style={{padding:12,border:0,borderRadius:10,background:"#fff",fontWeight:800}}>M-Pesa</button>
-          <button type="button" disabled style={{padding:12,border:0,background:"transparent",color:"#94a3b8"}}>BluePay</button>
-          <button type="button" disabled style={{padding:12,border:0,background:"transparent",color:"#94a3b8"}}>Crypto</button>
-        </div>
-
-        <label style={{display:"block",fontWeight:700,fontSize:13,marginTop:22,marginBottom:8}}>M-Pesa number</label>
-        <div style={{display:"flex",gap:8}}>
-          <div style={{padding:"13px 12px",border:"1px solid #e2e8f0",borderRadius:12}}>+254</div>
-          <input
-            value={proxyPhone}
-            onChange={e=>setProxyPhone(e.target.value)}
-            placeholder="07XXXXXXXX"
-            inputMode="tel"
-            style={{flex:1,minWidth:0,padding:13,border:"1px solid #cbd5e1",borderRadius:12}}
-          />
-        </div>
-
-        <p style={{fontSize:12,color:"#64748b",lineHeight:1.6}}>
-          An M-Pesa prompt will appear on your phone. Enter your PIN on your phone only. Never share your PIN.
-        </p>
-
-        <button
-          className="primary"
-          type="button"
-          disabled={proxyBuying||!proxyPhone.trim()}
-          style={{width:"100%",marginTop:12,background:"#2349ad",borderRadius:12}}
-          onClick={async()=>{
+    {selectedProxy!==null && (
+      <div onClick={()=>{if(!proxyBuying)setSelectedProxy(null);}} style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.75)",display:"flex",alignItems:"flex-end",justifyContent:"center"}}>
+        <div onClick={e=>e.stopPropagation()} style={{width:"100%",maxWidth:560,background:"#fff",borderRadius:"22px 22px 0 0",padding:20,paddingBottom:30,color:"#111827"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <h3>Proxy checkout</h3>
+            <button type="button" onClick={()=>{if(!proxyBuying)setSelectedProxy(null);}}>×</button>
+          </div>
+          <p style={{textAlign:"center",color:"#64748b"}}>${selectedProxy.toFixed(2)} USD · M-Pesa</p>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:6,background:"#f1f5f9",padding:5,borderRadius:12}}>
+            <button type="button">M-Pesa</button>
+            <button type="button" disabled>BluePay</button>
+            <button type="button" disabled>Crypto</button>
+          </div>
+          <label style={{display:"block",marginTop:20,marginBottom:8}}>M-Pesa number</label>
+          <div style={{display:"flex",gap:8}}>
+            <span style={{padding:13,border:"1px solid #ddd",borderRadius:10}}>+254</span>
+            <input value={proxyPhone} onChange={e=>setProxyPhone(e.target.value)} placeholder="07XXXXXXXX" inputMode="tel" style={{flex:1,minWidth:0,padding:13,border:"1px solid #ddd",borderRadius:10}}/>
+          </div>
+          <p style={{fontSize:12,color:"#64748b"}}>Enter your M-Pesa PIN only on your phone. Never share it.</p>
+          <button className="primary" type="button" disabled={proxyBuying||!proxyPhone.trim()} style={{width:"100%",background:"#2349ad"}} onClick={async()=>{
             setProxyBuying(true);
             setProxyMessage("");
             try{
               const {data:sessionData}=await supabase.auth.getSession();
               const token=sessionData.session?.access_token;
-
-  
+              if(!token)throw new Error("Please log in again.");
+              const response=await fetch("/api/daraja/stkpush",{
+                method:"POST",
+                headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
+                body:JSON.stringify({purpose:"task_access",package_usd:selectedProxy,phone:proxyPhone})
+              });
+              const result=await response.json();
+              if(!response.ok||!result.success)throw new Error(result.error||"Payment request failed.");
+              setProxyMessage(`Payment prompt requested for $${selectedProxy.toFixed(2)} (${result.amount} KES). ${result.message||"Check your phone."}`);
+              setSelectedProxy(null);
+            }catch(error){
+              setProxyMessage(error instanceof Error?error.message:"Payment request failed.");
+            }finally{
+              setProxyBuying(false);
+            }
+          }}>{proxyBuying?"SENDING PROMPT...":"PAY WITH M-PESA"}</button>
+        </div>
+      </div>
+    )}
+  </section>
 </>}
-        {!proxyOnlyMode && screen === "Rewards" && <>
-          <div className="pagehead">
-            <h1>Referral Rewards</h1>
-          </div>
-          <section className="section">
-            <h2>Invite friends</h2>
-            <p className="muted">
-              Share your personal invitation link with friends.
-            </p>
-            <div className="rowline">
-              <span>Your referral code</span>
-              <b>{referralCode || "Preparing..."}</b>
-            </div>
-            <div className="referral-tools">
-              <b>Your personal invitation code</b>
-              <div className="referral-value">{referralCode || "Preparing..."}</div>
-              <button className="copy-action" type="button" onClick={() => copyValue(referralCode, "Referral code")}>
-                <Icon name="copy" size={15} /> Copy code
-              </button>
-              <div style={{ height: 13 }} />
-              <b>Your personal referral link</b>
-              <div className="referral-value">{referralLink || "Preparing..."}</div>
-              <button className="copy-action" type="button" onClick={() => copyValue(referralLink, "Referral link")}>
-                <Icon name="copy" size={15} /> Copy link
-              </button>
-              {copied && <div className="message">{copied}</div>}
-            </div>
-          </section>
-        </>}
+                                                                                                                                   
+        
+
+        
+        
 
         {screen === "Settings" && <>
   <div className="pagehead"><h1>Settings</h1></div>
