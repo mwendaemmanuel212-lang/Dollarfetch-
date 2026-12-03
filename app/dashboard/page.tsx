@@ -1761,9 +1761,10 @@ p_destination_details: destination,
     onChange={e => setWithdrawMethod(e.target.value)}
   >
     <option value="M-PESA">M-PESA — Available</option>
-    <option value="Crypto" disabled>Crypto — Coming soon</option>
-    <option value="Binance" disabled>Binance — Coming soon</option>
-  </select>
+<option value="PayPal">PayPal — Available</option>
+<option value="Crypto">Crypto — Available</option>
+<option value="Binance">Binance — Available</option>
+    </select>
 </div>
 
         {withdrawMethod === "PayPal" ? (
