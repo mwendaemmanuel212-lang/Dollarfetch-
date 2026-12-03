@@ -1828,10 +1828,15 @@ setWithdrawCryptoNetwork("USDT TRC20");
             <input value={withdrawBinanceId} onChange={e => setWithdrawBinanceId(e.target.value)} placeholder="Enter your Binance Pay ID / UID" />
           </div>
         ) : (
-          <div className="field">
-            <label>M-PESA phone number</label>
-            <input value={withdrawPhone} onChange={e => setWithdrawPhone(e.target.value)} placeholder="+254712345678" inputMode="tel" />
-          </div>
+       <div className="field">
+  <img
+    src="https://cdn.simpleicons.org/mpesa/4CAF50"
+    alt="M-PESA"
+    style={{ width: "110px", height: "40px", objectFit: "contain" }}
+  />
+  <label>M-PESA phone number</label>
+  <input value={withdrawPhone} onChange={e => setWithdrawPhone(e.target.value)} placeholder="+254712345678" inputMode="tel" />
+</div>
         )}
             
 
