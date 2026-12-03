@@ -2214,7 +2214,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
     </div>
   </div>
 )}
-)}
+
     <p style={{fontSize:12,color:"#64748b",marginTop:16}}>
       Payment is for task access. Earnings are not guaranteed; rewards depend on eligible work being completed and approved.
     </p>
