@@ -1767,62 +1767,54 @@ p_destination_details: destination,
             min={isAdminWithdrawalAccount ? "0.01" : "30"}
             value={withdrawAmount}
             onChange={e => setWithdrawAmount(e.target.value)}
-            {withdrawMethod === "PayPal" ? (
-  <div className="field">
-    <img
-      src="https://cdn.simpleicons.org/paypal/003087"
-      alt="PayPal"
-      style={{ width: "110px", height: "40px", objectFit: "contain" }}
-    />
-    <label>PayPal email address</label>
-    <input
-      type="email"
-      value={withdrawPaypalEmail}
-      onChange={e => setWithdrawPaypalEmail(e.target.value)}
-      placeholder="Enter your PayPal email"
-    />
-  </div>
-) : withdrawMethod === "Crypto" ? (
-  <div className="field">
-    <label>Crypto network</label>
-    <select
-      value={withdrawCryptoNetwork}
-      onChange={e => setWithdrawCryptoNetwork(e.target.value)}
-    >
-      <option>USDT TRC20</option>
-      <option>USDT ERC20</option>
-      <option>USDT BEP20</option>
-      <option>Bitcoin (BTC)</option>
-      <option>Ethereum (ETH)</option>
-      <option>Solana (SOL)</option>
-    </select>
-    <label>Wallet address</label>
-    <input
-      value={withdrawCryptoAddress}
-      onChange={e => setWithdrawCryptoAddress(e.target.value)}
-      placeholder="Enter your wallet address"
-    />
-  </div>
-) : withdrawMethod === "Binance" ? (
-  <div className="field">
-    <label>Binance Pay ID or Binance UID</label>
-    <input
-      value={withdrawBinanceId}
-      onChange={e => setWithdrawBinanceId(e.target.value)}
-      placeholder="Enter your Binance Pay ID / UID"
-    />
-  </div>
-) : (
-  <div className="field">
-    <label>M-PESA phone number</label>
-    <input
-      value={withdrawPhone}
-      onChange={e => setWithdrawPhone(e.target.value)}
-      placeholder="+254712345678"
-      inputMode="tel"
-    />
-  </div>
-)}
+            placeholder="Enter withdrawal amount"
+          />
+        </div>
+
+        <div className="field">
+          <label>Withdrawal method</label>
+          <select
+            value={withdrawMethod}
+            onChange={e => setWithdrawMethod(e.target.value)}
+          >
+            <option value="M-PESA">M-PESA — Available</option>
+            <option value="PayPal">PayPal — Available</option>
+            <option value="Crypto">Crypto — Available</option>
+            <option value="Binance">Binance — Available</option>
+          </select>
+        </div>
+
+        {withdrawMethod === "PayPal" ? (
+          <div className="field">
+            <img src="https://cdn.simpleicons.org/paypal/003087" alt="PayPal" style={{ width: "110px", height: "40px", objectFit: "contain" }} />
+            <label>PayPal email address</label>
+            <input type="email" value={withdrawPaypalEmail} onChange={e => setWithdrawPaypalEmail(e.target.value)} placeholder="Enter your PayPal email" />
+          </div>
+        ) : withdrawMethod === "Crypto" ? (
+          <div className="field">
+            <label>Crypto network</label>
+            <select value={withdrawCryptoNetwork} onChange={e => setWithdrawCryptoNetwork(e.target.value)}>
+              <option>USDT TRC20</option>
+              <option>USDT ERC20</option>
+              <option>USDT BEP20</option>
+              <option>Bitcoin (BTC)</option>
+              <option>Ethereum (ETH)</option>
+              <option>Solana (SOL)</option>
+            </select>
+            <label>Wallet address</label>
+            <input value={withdrawCryptoAddress} onChange={e => setWithdrawCryptoAddress(e.target.value)} placeholder="Enter your wallet address" />
+          </div>
+        ) : withdrawMethod === "Binance" ? (
+          <div className="field">
+            <label>Binance Pay ID or Binance UID</label>
+            <input value={withdrawBinanceId} onChange={e => setWithdrawBinanceId(e.target.value)} placeholder="Enter your Binance Pay ID / UID" />
+          </div>
+        ) : (
+          <div className="field">
+            <label>M-PESA phone number</label>
+            <input value={withdrawPhone} onChange={e => setWithdrawPhone(e.target.value)} placeholder="+254712345678" inputMode="tel" />
+          </div>
+        )}
             <input
               type="email"
               value={withdrawPaypalEmail}
@@ -1891,7 +1883,7 @@ p_destination_details: destination,
       </h2>
 
       <p style={{ textAlign: "center", color: "#ead8ff" }}>
-        Discover tasks and offers. Complete eligible activities to earn
+        Discover tasks and offers. Complete eligible activities proxy and confirm your location to earn
         GigNest rewards.
       </p>
 
