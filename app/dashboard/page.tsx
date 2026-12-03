@@ -2013,72 +2013,7 @@ p_destination_details: destination,
       </div>
     )}
 
-    <h2>💼 GigNest Available Gigs</h2>
-    <p className="muted">
-      Complete tasks, submit your work and earn rewards after approval.
-    </p>
-    <h2>💼 GigNest Available Gigs</h2>
-<p className="muted">
-  Complete tasks, submit your work and earn rewards after approval.
-</p>
-
-{/* GIGNEST PROXY TASK ACCESS */}
-<div style={{
-  marginTop: 22,
-  padding: 18,
-  borderRadius: 18,
-  background: "#eff6ff",
-  border: "1px solid #bfdbfe"
-}}>
-  <h2 style={{color:"#1e40af"}}>🔵 GigNest Proxy Access</h2>
-  <p style={{color:"#475569",fontSize:13}}>
-    Choose an access package to unlock its matching task collection.
-    The package fee and purpose are shown before payment.
-  </p>
-
-  <div className="field" style={{marginTop:14}}>
-    <label>M-PESA phone number</label>
-    <input
-      value={proxyPhone}
-      onChange={e => setProxyPhone(e.target.value)}
-      placeholder="07XXXXXXXX"
-      inputMode="tel"
-    />
-  </div>
-
-  {proxyMessage && (
-    <div className="notice" style={{marginTop:12}}>
-      {proxyMessage}
-    </div>
-  )}
-
-  {proxyLoading && <p>Checking your active packages...</p>}
-
-  <div style={{display:"grid",gap:14,marginTop:16}}>
-    {[
-      {
-        amount:0.76,
-        tasks:[
-          "Short online survey",
-          "Business information verification",
-          "Short product review"
-        ]
-      },
-      {
-        amount:1,
-        tasks:[
-          "Website usability testing",
-          "Product research",
-          "Content feedback",
-          "Data verification"
-        ]
-      },
-      {
-        amount:1.5,
-        tasks:[
-          "Mobile app testing",
-          "Online research report",
-          "Website bug reporting",
+    "Website bug reporting",
           "Product comparison",
           "Customer experience review"
         ]
@@ -2253,121 +2188,154 @@ p_destination_details: destination,
     ["📱","Mobile App Testing","Test an assigned mobile app and report bugs or usability problems.","$8.00","15–20 min"],
     ["🛍️","Product Research","Research a listed product and submit a short report answering the task questions.","$5.00","10–15 min"],
     ["🔎","Data Verification","Check a provided set of information and submit corrected, verified results.","$4.00","10 min"],
-    ["📚","Online Research Task","Find information from specified public sources and submit a concise summary.","$3.00","10 min"],
-    ["✍️","Content Feedback","Review supplied content and submit useful improvement suggestions.","$2.00","5–10 min"]
-  ].map(([emoji,title,description,reward,time]) => (
-    <div key={title} style={{
-      padding:16,
-      borderRadius:16,
-      background:"#fff",
-      border:"1px solid #e5d5fa",
-      color:"#321044"
-    }}>
-      <div style={{display:"flex",justifyContent:"space-between",gap:8}}>
-        <div>
-          <div style={{fontSize:25}}>{emoji}</div>
-          <b style={{display:"block",marginTop:7}}>{title}</b>
-        </div>
-        <div style={{textAlign:"right"}}>
-          <b style={{fontSize:20,color:"#16834a"}}>{reward}</b>
-          <div style={{fontSize:11,color:"#777"}}>Proposed reward</div>
-        </div>
-      </div>
-      <p style={{fontSize:13,lineHeight:1.5}}>{description}</p>
-      <div style={{fontSize:12,color:"#777"}}>⏱ {time}</div>
-      <div style={{
-        marginTop:12,
-        padding:8,
-        borderRadius:9,
-        background:"#fff3d7",
-        color:"#765000",
-        fontSize:11,
-        fontWeight:800,
-        textAlign:"center"
-      }}>TASK DETAILS</div>
+        
+<div style={{marginTop:20}}>
+  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+    <div>
+      <h2 style={{margin:0}}>GigNest Proxy</h2>
+      <p className="muted" style={{fontSize:13}}>Choose a proxy access plan.</p>
     </div>
-  ))}
-</div>
+    <span style={{fontSize:28}}>🌐</span>
+  </div>
 
-<div style={{
-  marginTop:18,
-  padding:15,
-  borderRadius:14,
-  background:"#f3eaff",
-  color:"#512078"
-}}>
-  <b>How GigNest payments work</b>
-  <p style={{fontSize:13,marginBottom:0}}>
-    Members complete a published gig, submit their work, and receive the displayed reward after admin review and approval.
+  <div style={{padding:18,borderRadius:20,background:"#fff",border:"1px solid #e2e8f0",marginBottom:20}}>
+    <h3 style={{marginTop:0}}>Where are you paying from?</h3>
+    <p className="muted" style={{fontSize:13}}>Local currency prices are estimates. M-Pesa checkout is charged in KES.</p>
+    <select defaultValue="Kenya (+254) · KES" style={{width:"100%",padding:14,borderRadius:12,border:"1px solid #ddd",background:"#fff"}}>
+      <option>Kenya (+254) · KES</option>
+      <option>United States · USD</option>
+      <option>United Kingdom · GBP</option>
+      <option>Other country · USD</option>
+    </select>
+  </div>
+
+  {proxyMessage && <div className="notice">{proxyMessage}</div>}
+  {proxyLoading && <p>Checking your active plans...</p>}
+
+  <div style={{display:"grid",gap:16}}>
+    {[
+      {amount:0.76,code:"SRP",name:"Static Residential Proxy 1.0",description:"Residential proxy access for supported research and review tasks.",regions:"Selected supported countries",icon:"🏠"},
+      {amount:1,code:"DCP",name:"Data Center Proxy 1.2",description:"Data center proxy access for supported online tasks.",regions:"Selected supported countries",icon:"🖥️"},
+      {amount:1.5,code:"RRP",name:"Residential Research Proxy",description:"Expanded access for eligible research and testing tasks.",regions:"Selected supported countries",icon:"🌍"},
+      {amount:2,code:"PRP",name:"Premium Research Proxy",description:"Premium access for eligible research and testing tasks.",regions:"Selected supported countries",icon:"🚀"}
+    ].map(plan=>{
+      const unlocked=proxyPasses.some(p=>Number(p.package_usd)===plan.amount);
+
+      return (
+        <div key={plan.amount} style={{padding:18,borderRadius:20,background:"#fff",border:"1px solid #e2e8f0",boxShadow:"0 4px 14px rgba(0,0,0,.05)"}}>
+          <span style={{padding:"6px 12px",borderRadius:20,background:"#f1efff",fontSize:11,fontWeight:800}}>{plan.code}</span>
+          <h3 style={{marginTop:16}}>{plan.name}</h3>
+          <div style={{fontSize:36,fontWeight:900,color:"#111827"}}>${plan.amount.toFixed(2)}</div>
+          <p className="muted" style={{fontSize:13}}>USD · KES amount confirmed before payment</p>
+          <p style={{fontSize:13,lineHeight:1.6}}>{plan.description}</p>
+          <div style={{fontSize:13,color:"#64748b"}}>🌐 {plan.regions}</div>
+          <div style={{marginTop:14,fontSize:12,color:"#16834a"}}>✓ Access after verified payment</div>
+          <button
+            className="primary"
+            style={{width:"100%",marginTop:16,background:"#2349ad",borderRadius:12}}
+            disabled={unlocked||proxyLoading||activationStatus!=="active"}
+            onClick={()=>{setSelectedProxy(plan.amount);setProxyMessage("");}}
+          >
+            {unlocked?"PLAN ACTIVATED":"ACTIVATE THIS PROXY"}
+          </button>
+        </div>
+      );
+    })}
+  </div>
+
+  <p style={{fontSize:12,color:"#64748b",marginTop:16,lineHeight:1.6}}>
+    Payment purchases task-access only. Earnings are not guaranteed. Rewards depend on eligible work being completed and approved.
   </p>
-</div>
 
-    {scratchLoading && <p>Loading your scratch cards...</p>}
+  {selectedProxy!==null && (
+    <div
+      onClick={()=>{if(!proxyBuying)setSelectedProxy(null);}}
+      style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.78)",display:"flex",alignItems:"flex-end",justifyContent:"center"}}
+    >
+      <div
+        onClick={e=>e.stopPropagation()}
+        style={{width:"100%",maxWidth:560,background:"#fff",borderRadius:"22px 22px 0 0",padding:20,paddingBottom:30,color:"#111827",maxHeight:"85vh",overflowY:"auto"}}
+      >
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <h3 style={{margin:0}}>
+            {selectedProxy===0.76?"Static Residential Proxy 1.0":selectedProxy===1?"Data Center Proxy 1.2":selectedProxy===1.5?"Residential Research Proxy":"Premium Research Proxy"}
+          </h3>
+          <button type="button" onClick={()=>{if(!proxyBuying)setSelectedProxy(null);}} style={{border:0,background:"transparent",fontSize:25}}>×</button>
+        </div>
 
-    {scratchError && (
-      <div className="notice">Could not load cards: {scratchError}</div>
-    )}
+        <p style={{textAlign:"center",color:"#64748b",marginTop:12}}>
+          ${selectedProxy.toFixed(2)} · M-Pesa amount confirmed at checkout
+        </p>
 
-    {!scratchLoading && !scratchError && scratchCards.length === 0 && (
-      <div className="notice">
-        🎟️ No scratch cards yet. Refer a member and ensure they complete activation and get verified by an admin to unlock a card.
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:6,background:"#f1f5f9",padding:5,borderRadius:14,marginTop:18}}>
+          <button type="button" style={{padding:12,border:0,borderRadius:10,background:"#fff",fontWeight:800}}>M-Pesa</button>
+          <button type="button" disabled style={{padding:12,border:0,background:"transparent",color:"#94a3b8"}}>BluePay</button>
+          <button type="button" disabled style={{padding:12,border:0,background:"transparent",color:"#94a3b8"}}>Crypto</button>
+        </div>
+
+        <label style={{display:"block",fontWeight:700,fontSize:13,marginTop:22,marginBottom:8}}>M-Pesa number</label>
+        <div style={{display:"flex",gap:8}}>
+          <div style={{padding:"13px 12px",border:"1px solid #e2e8f0",borderRadius:12}}>+254</div>
+          <input
+            value={proxyPhone}
+            onChange={e=>setProxyPhone(e.target.value)}
+            placeholder="07XXXXXXXX"
+            inputMode="tel"
+            style={{flex:1,minWidth:0,padding:13,border:"1px solid #cbd5e1",borderRadius:12}}
+          />
+        </div>
+
+        <p style={{fontSize:12,color:"#64748b",lineHeight:1.6}}>
+          An M-Pesa prompt will appear on your phone. Enter your PIN on your phone only. Never share your PIN.
+        </p>
+
+        <button
+          className="primary"
+          type="button"
+          disabled={proxyBuying||!proxyPhone.trim()}
+          style={{width:"100%",marginTop:12,background:"#2349ad",borderRadius:12}}
+          onClick={async()=>{
+            setProxyBuying(true);
+            setProxyMessage("");
+            try{
+              const {data:sessionData}=await supabase.auth.getSession();
+              const token=sessionData.session?.access_token;
+              if(!token)throw new Error("Please log in again.");
+
+              const response=await fetch("/api/daraja/stkpush",{
+                method:"POST",
+                headers:{
+                  "Content-Type":"application/json",
+                  Authorization:`Bearer ${token}`
+                },
+                body:JSON.stringify({
+                  purpose:"task_access",
+                  package_usd:selectedProxy,
+                  phone:proxyPhone
+                })
+              });
+
+              const result=await response.json();
+              if(!response.ok||!result.success){
+                throw new Error(result.error||"Could not initiate payment.");
+              }
+
+              setProxyMessage(`Payment prompt requested for $${selectedProxy.toFixed(2)} (${result.amount} KES). ${result.message||"Check your phone."}`);
+              setSelectedProxy(null);
+            }catch(error){
+              setProxyMessage(error instanceof Error?error.message:"Payment request failed.");
+            }finally{
+              setProxyBuying(false);
+            }
+          }}
+        >
+          {proxyBuying?"SENDING PAYMENT PROMPT...":"PAY WITH M-PESA"}
+        </button>
       </div>
-    )}
-<div style={{
-  marginTop: 18,
-  padding: 18,
-  borderRadius: 16,
-  background: "linear-gradient(135deg,#f3e8ff,#e9d5ff)",
-  textAlign: "center"
-}}>
-  <div style={{ fontSize: 35 }}>🎁</div>
-  <h3 style={{ color: "#581c87" }}>Invite a Member</h3>
-  <p style={{ color: "#6b4b83" }}>
-    Invite friends to DollarFetch. When they activate and an admin verifies them, you unlock another scratch card!
-  </p>
-  <button
-    className="copy-action"
-    type="button"
-    onClick={async () => {
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: "Join DollarFetch",
-            text: "Join me onGigNest!",
-            url: referralLink
-          });
-        } catch {}
-      } else {
-        await copyValue(referralLink, "Invitation link");
-      }
-    }}
-  >
-    🎁 Invite a Member
-  </button>
-  <button
-    className="copy-action"
-    type="button"
-    onClick={() => copyValue(referralLink, "Invitation link")}
-  >
-    Copy Invitation Link
-  </button>
-  {copied && <p className="message">{copied}</p>}
+    </div>
+  )}
 </div>
-    {scratchCards.map(card => (
-      <div key={card.card_id} style={{
-        padding: 18,
-        marginBottom: 12,
-        borderRadius: 14,
-        background: "linear-gradient(135deg,#3b0764,#7e22ce)",
-        color: "#fff"
-      }}>
-        <div style={{ fontSize: 32 }}>🎁</div>
-        <strong>Scratch Card</strong>
-        <p>Status: {card.card_status.toUpperCase()}</p>
-        <small>{new Date(card.created_at).toLocaleDateString()}</small>
-      </div>
-    ))}
-  </section>
+  
 </>}
         {!proxyOnlyMode && screen === "Rewards" && <>
           <div className="pagehead">
