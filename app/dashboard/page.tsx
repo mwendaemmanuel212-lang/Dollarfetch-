@@ -326,6 +326,10 @@ export default function DashboardPage() {
 const [offerwallLoading, setOfferwallLoading] = useState(false);
 const [offerwallError, setOfferwallError] = useState("");
   const [proxyPasses, setProxyPasses] = useState<any[]>([]);
+  const [selectedTaskPlan, setSelectedTaskPlan] = useState<number | null>(null);
+const [proxyTasks, setProxyTasks] = useState<any[]>([]);
+const [proxyTasksLoading, setProxyTasksLoading] = useState(false);
+const [proxyTasksError, setProxyTasksError] = useState("");
 const [proxyLoading, setProxyLoading] = useState(false);
 const [selectedProxy, setSelectedProxy] = useState<number | null>(null);
 const [proxyPhone, setProxyPhone] = useState("");
@@ -1918,14 +1922,103 @@ p_destination_details: destination,
             <p style={{fontSize:13}}>{plan.description}</p>
             <div style={{fontSize:12,color:"#64748b"}}>🌐 {plan.region}</div>
             <div style={{marginTop:14,color:"#16834a",fontSize:12}}>✓ Access after verified payment</div>
-            <button className="primary" style={{width:"100%",marginTop:15,background:"#2349ad"}} disabled={unlocked||proxyLoading||activationStatus!=="active"} onClick={()=>{setSelectedProxy(plan.amount);setProxyMessage("");}}>
-              {unlocked?"PLAN ACTIVATED":"ACTIVATE THIS PROXY"}
-            </button>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9,marginTop:15}}>
+  <button
+    className="primary"
+    style={{background:"#16834a"}}
+    onClick={async()=>{
+      setSelectedTaskPlan(plan.amount);
+      setProxyTasks([]);
+      setProxyTasksError("");
+      setProxyTasksLoading(true);
+
+      const {data,error}=await supabase
+        .from("survey_offers")
+        .select("id,title,description,survey_url,reward_amount,estimated_minutes,country,package_usd")
+        .eq("package_usd",plan.amount)
+        .eq("status","active")
+        .order("created_at",{ascending:false});
+
+      if(error) setProxyTasksError(error.message);
+      else setProxyTasks(data||[]);
+
+      setProxyTasksLoading(false);
+    }}
+  >
+    VIEW TASKS
+  </button>
+
+  <button
+    className="primary"
+    style={{background:"#2349ad"}}
+    disabled={unlocked||proxyLoading||activationStatus!=="active"}
+    onClick={()=>{setSelectedProxy(plan.amount);setProxyMessage("");}}
+  >
+    {unlocked?"PLAN ACTIVATED":"ACTIVATE THIS PROXY"}
+  </button>
+</div>
           </div>
         );
       })}
     </div>
+{selectedTaskPlan !== null && (
+  <div style={{
+    marginTop:20,
+    padding:18,
+    borderRadius:16,
+    background:"#fff",
+    border:"1px solid #e2e8f0"
+  }}>
+    <h2>Available Tasks — ${selectedTaskPlan.toFixed(2)} Plan</h2>
 
+    <button onClick={()=>setSelectedTaskPlan(null)}>
+      CLOSE TASKS
+    </button>
+
+    {proxyTasksLoading && <p>Loading tasks...</p>}
+
+    {proxyTasksError && <p style={{color:"red"}}>{proxyTasksError}</p>}
+
+    {!proxyTasksLoading && proxyTasks.length===0 && (
+      <p>No published tasks are available for this plan yet.</p>
+    )}
+
+    {proxyTasks.map(task=>{
+      const unlocked=proxyPasses.some(
+        p=>Number(p.package_usd)===selectedTaskPlan
+      );
+
+      return (
+        <div key={task.id} style={{
+          padding:14,
+          marginTop:12,
+          border:"1px solid #ddd",
+          borderRadius:12
+        }}>
+          <h3>{task.title}</h3>
+          <p>{task.description}</p>
+          <p>Reward: ${Number(task.reward_amount).toFixed(2)}</p>
+          <p>Estimated time: {task.estimated_minutes} minutes</p>
+
+          <button
+            className="primary"
+            style={{width:"100%"}}
+            onClick={()=>{
+              if(!unlocked){
+                setSelectedProxy(selectedTaskPlan);
+                setProxyMessage("");
+                return;
+              }
+              window.open(task.survey_url,"_blank","noopener,noreferrer");
+            }}
+          >
+            {unlocked?"START TASK":"ACTIVATE PLAN TO START"}
+          </button>
+        </div>
+      );
+    })}
+  </div>
+)}
     <p style={{fontSize:12,color:"#64748b",marginTop:16}}>
       Payment is for task access. Earnings are not guaranteed; rewards depend on eligible work being completed and approved.
     </p>
