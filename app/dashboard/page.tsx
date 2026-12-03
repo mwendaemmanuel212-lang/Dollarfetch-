@@ -1663,7 +1663,13 @@ p_destination_details: destination,
 </div>
 
 <p style={{ fontWeight: 700, marginTop: "12px" }}>
-  {withdrawMethod === "PayPal" ? "PayPal email:" : "M-PESA number:"}
+    {withdrawMethod === "PayPal"
+    ? "PayPal email:"
+    : withdrawMethod === "Crypto"
+      ? "Crypto wallet:"
+      : withdrawMethod === "Binance"
+        ? "Binance Pay ID / UID:"
+        : "M-PESA number:"}
 </p>
 
 <p style={{ fontSize: "18px", color: "#6d28d9", fontWeight: 800 }}>
