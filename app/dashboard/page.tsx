@@ -1830,7 +1830,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
         ) : (
        <div className="field">
   <img
-    src="https://commons.wikimedia.org/wiki/Special:FilePath/M-PESA_LOGO-01.svg"
+    src="https://commons.wikimedia.org/wiki/Special:FilePath/M-PESA.png"
     alt="M-PESA"
     style={{ width: "110px", height: "40px", objectFit: "contain" }}
   />
