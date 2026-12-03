@@ -1940,23 +1940,32 @@ setWithdrawCryptoNetwork("USDT TRC20");
 
     <div style={{
       display:"grid",
-      gridTemplateColumns:"repeat(3,1fr)",
-      gap:8,
+      gridTemplateColumns:"repeat(2,1fr)",
+      gap:10,
       marginTop:15,
       textAlign:"center"
     }}>
-      <div style={{background:"#ffffff20",padding:10,borderRadius:10}}>
-        <strong>M-PESA</strong>
+      <div style={{background:"#ffffff20",padding:12,borderRadius:10}}>
+        <img src="https://cdn.simpleicons.org/mpesa/4CAF50" alt="M-PESA" style={{width:75,height:35,objectFit:"contain"}} />
+        <p style={{fontSize:12,margin:4}}>M-PESA</p>
         <p style={{fontSize:10,margin:4}}>Available</p>
       </div>
-      <div style={{background:"#ffffff20",padding:10,borderRadius:10}}>
-        <strong>Crypto</strong>
+      <div style={{background:"#ffffff20",padding:12,borderRadius:10}}>
+        <img src="https://cdn.simpleicons.org/paypal/003087" alt="PayPal" style={{width:75,height:35,objectFit:"contain"}} />
+        <p style={{fontSize:12,margin:4}}>PayPal</p>
         <p style={{fontSize:10,margin:4}}>Available</p>
       </div>
-      <div style={{background:"#ffffff20",padding:10,borderRadius:10}}>
-        <strong>Binance</strong>
+      <div style={{background:"#ffffff20",padding:12,borderRadius:10}}>
+        <img src="https://cdn.simpleicons.org/bitcoin/F7931A" alt="Crypto" style={{width:75,height:35,objectFit:"contain"}} />
+        <p style={{fontSize:12,margin:4}}>Crypto</p>
         <p style={{fontSize:10,margin:4}}>Available</p>
       </div>
+      <div style={{background:"#ffffff20",padding:12,borderRadius:10}}>
+        <img src="https://cdn.simpleicons.org/binance/F0B90B" alt="Binance" style={{width:75,height:35,objectFit:"contain"}} />
+        <p style={{fontSize:12,margin:4}}>Binance</p>
+        <p style={{fontSize:10,margin:4}}>Available</p>
+      </div>
+    </div>
     </div>
   </div>
 )}
