@@ -996,10 +996,19 @@ p_destination_details: destination,
     if (error) throw error;
     if (!data) throw new Error("Withdrawal request was not created.");
 
-    setWalletBalance(currentBalance =>
-      Math.max(0, currentBalance - amount)
-    );
+        const { data: updatedWallet, error: walletRefreshError } = await supabase
+      .from("member_wallets")
+      .select("balance")
+      .eq("user_id", user.id)
+      .maybeSingle();
 
+    if (!walletRefreshError && updatedWallet) {
+      setWalletBalance(Number(updatedWallet.balance) || 0);
+    } else {
+      setWalletBalance(currentBalance =>
+        Math.max(0, currentBalance - amount)
+      );
+    }
     setWithdrawalTransactionId(String(data));
     setCompletedWithdrawalAmount(amount);
     setCompletedWithdrawalPhone(destination);
