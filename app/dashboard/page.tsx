@@ -1009,6 +1009,9 @@ p_destination_details: destination,
     setWithdrawPhone("");
     setWithdrawalCountdown(5);
     setWithdrawPaypalEmail("");
+    setWithdrawCryptoAddress("");
+setWithdrawBinanceId("");
+setWithdrawCryptoNetwork("USDT TRC20");
   } catch (error) {
     setMessage(
       error instanceof Error ? error.message : "Withdrawal request failed."
