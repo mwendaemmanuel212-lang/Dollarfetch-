@@ -1704,6 +1704,30 @@ setWithdrawCryptoNetwork("USDT TRC20");
   
 
   <p style={{ fontSize: "13px", marginTop: "15px" }}>
+    <div style={{
+  marginTop: "18px",
+  padding: "12px",
+  background: "#f1f5f9",
+  borderRadius: "10px"
+}}>
+  <p style={{ fontSize: "13px", fontWeight: 800, margin: 0 }}>
+    Withdrawal Date & Time
+  </p>
+  <p style={{ fontSize: "14px", marginTop: "6px", color: "#32105d", fontWeight: 700 }}>
+    {completedWithdrawalAt
+      ? completedWithdrawalAt.toLocaleString("en-KE", {
+          timeZone: "Africa/Nairobi",
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true
+        }) + " EAT"
+      : ""}
+  </p>
+</div>
     Transaction ID
   </p>
 
