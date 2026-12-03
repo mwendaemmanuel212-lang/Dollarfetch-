@@ -1815,24 +1815,8 @@ p_destination_details: destination,
             <input value={withdrawPhone} onChange={e => setWithdrawPhone(e.target.value)} placeholder="+254712345678" inputMode="tel" />
           </div>
         )}
-            <input
-              type="email"
-              value={withdrawPaypalEmail}
-              onChange={e => setWithdrawPaypalEmail(e.target.value)}
-              placeholder="Enter your PayPal email"
-            />
-          </div>
-        ) : (
-          <div className="field">
-            <label>M-PESA phone number</label>
-            <input
-              value={withdrawPhone}
-              onChange={e => setWithdrawPhone(e.target.value)}
-              placeholder="+254712345678"
-              inputMode="tel"
-            />
-          </div>
-        )}
+            
+
         <div className="notice">
           Your wallet is credited.
         </div>
