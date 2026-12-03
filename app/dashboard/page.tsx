@@ -2068,6 +2068,109 @@ p_destination_details: destination,
       );
     })}
   </div>
+        {selectedProxyTask && (
+  <div style={{
+    position:"fixed",
+    inset:0,
+    zIndex:10000,
+    background:"rgba(0,0,0,.75)",
+    display:"flex",
+    alignItems:"center",
+    justifyContent:"center",
+    padding:16
+  }}>
+    <div style={{
+      width:"100%",
+      maxWidth:520,
+      maxHeight:"90vh",
+      overflowY:"auto",
+      background:"#fff",
+      color:"#111827",
+      borderRadius:18,
+      padding:20
+    }}>
+      <h2>{selectedProxyTask.title}</h2>
+
+      <p>{selectedProxyTask.description}</p>
+
+      <p>
+        **Reward:** ${Number(selectedProxyTask.reward_amount).toFixed(2)}
+      </p>
+
+      <label style={{display:"block",fontWeight:700,marginTop:18}}>
+        Describe the work you completed and provide your proof
+      </label>
+
+      <textarea
+        value={taskProof}
+        onChange={e=>setTaskProof(e.target.value)}
+        placeholder="Enter your completed task details..."
+        rows={6}
+        style={{
+          width:"100%",
+          padding:12,
+          marginTop:8,
+          border:"1px solid #ddd",
+          borderRadius:10
+        }}
+      />
+
+      {taskSubmitMessage && (
+        <p style={{marginTop:12}}>{taskSubmitMessage}</p>
+      )}
+
+      <button
+        className="primary"
+        style={{width:"100%",marginTop:15}}
+        disabled={taskSubmitting || taskProof.trim().length<10}
+        onClick={async()=>{
+          setTaskSubmitting(true);
+          setTaskSubmitMessage("");
+
+          try {
+            const {data,error}=await supabase.rpc("submit_gignest_task",{
+              p_survey_id:selectedProxyTask.id,
+              p_proof_details:taskProof.trim()
+            });
+
+            if(error) throw error;
+
+            setTaskSubmitMessage("Task approved successfully. Reward credited.");
+
+            const {data:balanceData,error:balanceError}=await supabase
+              .from("member_wallets")
+              .select("balance")
+              .eq("user_id",user.id)
+              .single();
+
+            if(!balanceError && balanceData) {
+              setWalletBalance(Number(balanceData.balance)||0);
+            }
+
+            setSelectedProxyTask(null);
+            setTaskProof("");
+          } catch(error) {
+            setTaskSubmitMessage(
+              error instanceof Error ? error.message : "Submission failed."
+            );
+          } finally {
+            setTaskSubmitting(false);
+          }
+        }}
+      >
+        {taskSubmitting?"SUBMITTING...":"SUBMIT COMPLETED TASK"}
+      </button>
+
+      <button
+        type="button"
+        style={{width:"100%",marginTop:10}}
+        onClick={()=>setSelectedProxyTask(null)}
+      >
+        CLOSE
+      </button>
+    </div>
+  </div>
+)}
 )}
     <p style={{fontSize:12,color:"#64748b",marginTop:16}}>
       Payment is for task access. Earnings are not guaranteed; rewards depend on eligible work being completed and approved.
