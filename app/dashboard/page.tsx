@@ -2048,20 +2048,23 @@ p_destination_details: destination,
           <p>Estimated time: {task.estimated_minutes} minutes</p>
 
           <button
-            className="primary"
-            style={{width:"100%"}}
-            onClick={()=>{
-              if(!unlocked){
-                setSelectedProxy(selectedTaskPlan);
-                setProxyMessage("");
-                return;
-              }
-              window.open(task.survey_url,"_blank","noopener,noreferrer");
-            }}
-          >
-            {unlocked?"START TASK":"ACTIVATE PLAN TO START"}
-          </button>
-        </div>
+  className="primary"
+  style={{width:"100%"}}
+  onClick={() => {
+    if (!unlocked) {
+      setProxyMessage("Activate your Proxy to complete this task.");
+      setSelectedProxy(selectedTaskPlan);
+      return;
+    }
+
+    setSelectedProxyTask(task);
+    setTaskProof("");
+    setTaskSubmitMessage("");
+  }}
+>
+  {unlocked ? "START TASK" : "ACTIVATE PLAN TO START"}
+</button>
+    
       );
     })}
   </div>
