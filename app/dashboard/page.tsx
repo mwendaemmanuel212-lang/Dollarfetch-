@@ -1966,7 +1966,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
         <p style={{fontSize:10,margin:4}}>Available</p>
           </div>
   </div>
-  </div>
+  
 )}
   <section className="section">
     {proxyOnlyLoaded && !proxyOnlyMode && (
