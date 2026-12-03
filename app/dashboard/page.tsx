@@ -1964,9 +1964,8 @@ setWithdrawCryptoNetwork("USDT TRC20");
         <img src="https://cdn.simpleicons.org/binance/F0B90B" alt="Binance" style={{width:75,height:35,objectFit:"contain"}} />
         <p style={{fontSize:12,margin:4}}>Binance</p>
         <p style={{fontSize:10,margin:4}}>Available</p>
-      </div>
-    </div>
-    </div>
+          </div>
+  </div>
   </div>
 )}
   <section className="section">
