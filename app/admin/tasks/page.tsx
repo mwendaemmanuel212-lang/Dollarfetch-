@@ -92,14 +92,32 @@ export default function AdminTasksPage() {
         <label>Task title</label>
         <input required style={field} value={title}
           onChange={e=>setTitle(e.target.value)} />
+        <label>Full task instructions (required)</label>
+        <textarea
+          required
+          minLength={40}
+          rows={9}
+          style={field}
+          value={description}
+          onChange={e=>setDescription(e.target.value)}
+          placeholder={`Explain exactly what the member must do.
 
-        <label>Description</label>
-        <textarea style={field} value={description}
-          onChange={e=>setDescription(e.target.value)} />
+STEP 1: Open the task website.
+STEP 2: Explain what to inspect, research or complete.
+STEP 3: List the questions they must answer.
+STEP 4: Explain what evidence or screenshots to provide.
+STEP 5: Explain the required submission format.`}
+        />
 
-        <label>Task URL (HTTPS)</label>
-        <input required type="url" style={field} value={url}
-          onChange={e=>setUrl(e.target.value)} />
+        <label>Actual task website or assignment URL</label>
+        <input
+          required
+          type="url"
+          style={field}
+          value={url}
+          onChange={e=>setUrl(e.target.value)}
+          placeholder="https://example.com/actual-task"
+        />
 
         <label>Reward in USD</label>
         <input required type="number" min="0.01" step="0.01"
