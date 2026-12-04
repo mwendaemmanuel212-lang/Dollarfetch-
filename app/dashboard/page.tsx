@@ -2426,22 +2426,29 @@ setWithdrawCryptoNetwork("USDT TRC20");
 
           const response=await fetch("/api/blupay/invoice",{
             method:"POST",
-            headers:{
-              "Content-Type":"application/json",
-              Authorization:`Bearer ${token}`
+          
+          const response = await fetch("/api/blupay/invoice", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
             },
-            body:JSON.stringify({
-              package_usd:selectedProxy
-            })
+            body: JSON.stringify({
+              package_usd: selectedProxy
+            }),
+            signal: AbortSignal.timeout(30000)
           });
 
-          const result=await response.json().catch(()=>({}));
+          const result = await response.json().catch(() => ({}));
 
-          if(!response.ok||!result.success||!result.paymentUrl){
-            throw new Error(result.error||"Could not create crypto payment.");
+          if (!response.ok || !result.success || !result.paymentUrl) {
+            throw new Error(
+              result.error || `Payment creation failed (HTTP ${response.status}).`
+            );
           }
 
-          window.location.assign(result.paymentUrl);
+          window.location.href = result.paymentUrl;
+          
         }catch(error){
           setProxyMessage(
             error instanceof Error?error.message:"Crypto payment failed."
