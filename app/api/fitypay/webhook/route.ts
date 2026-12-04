@@ -143,7 +143,7 @@ export async function POST(request: NextRequest) {
 
         if (
           Number(pass.amount_kes) !== Number(payment.amount) ||
-          ![0.76, 1, 1.5, 2].includes(Number(pass.package_usd))
+          ![0.76, 1, 1.5, 2, 5, 7].includes(Number(pass.package_usd))
         ) {
           throw new Error("Proxy payment details do not match.");
         }
