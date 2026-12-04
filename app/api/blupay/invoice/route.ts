@@ -1,0 +1,182 @@
+
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+
+export const runtime = "nodejs";
+
+const allowedPackages = [0.76, 1.00, 1.50, 2.00];
+
+export async function POST(request: NextRequest) {
+  try {
+    const authorization = request.headers.get("authorization");
+    const token = authorization?.startsWith("Bearer ")
+      ? authorization.slice(7)
+      : "";
+
+    if (!token) {
+      return NextResponse.json(
+        { success: false, error: "Please log in again." },
+        { status: 401 }
+      );
+    }
+
+    const body = await request.json();
+    const amount = Number(body.package_usd);
+
+    if (!allowedPackages.includes(amount)) {
+      return NextResponse.json(
+        { success: false, error: "Invalid proxy package." },
+        { status: 400 }
+      );
+    }
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+
+    if (!supabaseUrl || !anonKey || !serviceKey) {
+      throw new Error("Supabase server configuration is missing.");
+    }
+
+    const authClient = createClient(supabaseUrl, anonKey);
+    const { data: authData, error: authError } =
+      await authClient.auth.getUser(token);
+
+    if (authError || !authData.user) {
+      return NextResponse.json(
+        { success: false, error: "Invalid login session." },
+        { status: 401 }
+      );
+    }
+
+    const admin = createClient(supabaseUrl, serviceKey);
+
+    const { env } = await getCloudflareContext();
+    const apiKey = env.BLUPAY_API_KEY;
+    const shopId = env.BLUPAY_SHOP_ID;
+
+    if (!apiKey || !shopId) {
+      throw new Error("BluPay configuration is missing.");
+    }
+
+    // amount_kes must be positive because of the existing database constraint.
+    // This value is a bookkeeping equivalent, not an M-PESA charge.
+    const amountKes = Math.max(1, Math.round(amount * 130));
+
+    const { data: pass, error: passError } = await admin
+      .from("task_access_passes")
+      .insert({
+        user_id: authData.user.id,
+        package_usd: amount,
+        amount_kes: amountKes,
+        status: "pending"
+      })
+      .select("id")
+      .single();
+
+    if (passError || !pass) {
+      throw new Error(passError?.message || "Could not create proxy order.");
+    }
+
+    const { error: orderError } = await admin
+      .from("blupay_proxy_orders")
+      .insert({
+        user_id: authData.user.id,
+        task_access_pass_id: pass.id,
+        package_usd: amount,
+        currency_amount: amount.toFixed(2),
+        currency_symbol: "USD",
+        status: "pending"
+      });
+
+    if (orderError) {
+      await admin
+        .from("task_access_passes")
+        .delete()
+        .eq("id", pass.id);
+      throw new Error(orderError.message);
+    }
+
+    const invoiceResponse = await fetch(
+      "https://blupay.me/api/v1/invoices/",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-API-Key": apiKey,
+          "Idempotency-Key": pass.id
+        },
+        body: JSON.stringify({
+          currencyAmount: amount.toFixed(2),
+          currencySymbol: "USD",
+          shopId,
+          orderId: pass.id,
+          orderDescription: `GigNest Proxy Plan $${amount.toFixed(2)}`,
+          customerEmail: authData.user.email,
+          redirectUrl: "https://gignest.bwk.workers.dev/dashboard",
+          webhookUrl: "https://gignest.bwk.workers.dev/api/blupay/webhook",
+          timeForPayment: 60
+        })
+      }
+    );
+
+    const invoiceResult = await invoiceResponse.json();
+
+    if (
+      !invoiceResponse.ok ||
+      invoiceResult.error ||
+      !invoiceResult.message?.link ||
+      !invoiceResult.message?.paymentUrl
+    ) {
+      await admin
+        .from("blupay_proxy_orders")
+        .update({ status: "failed" })
+        .eq("task_access_pass_id", pass.id);
+
+      await admin
+        .from("task_access_passes")
+        .update({ status: "failed" })
+        .eq("id", pass.id);
+
+      throw new Error(
+        invoiceResult.message?.message ||
+        invoiceResult.message ||
+        "BluPay invoice creation failed."
+      );
+    }
+
+    const invoice = invoiceResult.message;
+
+    const { error: updateError } = await admin
+      .from("blupay_proxy_orders")
+      .update({
+        invoice_link: invoice.link,
+        payment_url: invoice.paymentUrl
+      })
+      .eq("task_access_pass_id", pass.id);
+
+    if (updateError) {
+      throw new Error(updateError.message);
+    }
+
+    return NextResponse.json({
+      success: true,
+      paymentUrl: invoice.paymentUrl,
+      invoiceLink: invoice.link
+    });
+
+  } catch (error) {
+    console.error("BluPay invoice error:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        error: error instanceof Error
+          ? error.message
+          : "Could not create BluPay invoice."
+      },
+      { status: 500 }
+    );
+  }
+      }
