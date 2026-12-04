@@ -56,7 +56,7 @@ export default function Login() {
       }
     : {
         welcome: "Welcome Back",
-        subtitle: "Login to your account.",
+        subtitle: "Your next opportunity starts here.",
         email: "Email Address",
         password: "Password",
         remember: "Remember me",
@@ -82,20 +82,19 @@ export default function Login() {
     setLoading(false);
 
     if (error) {
-  const text = error.message.toLowerCase();
+      const text = error.message.toLowerCase();
 
-  setMessage(
-    text.includes("banned") || text.includes("ban")
-      ? "Unable to login"
-      : error.message
-  );
-
-  return;
+      setMessage(
+        text.includes("banned") || text.includes("ban")
+          ? "Unable to login"
+          : error.message
+      );
+      return;
     }
 
     if (data.user) {
-  await supabase.rpc("record_member_login");
-  window.location.assign("/dashboard");
+      await supabase.rpc("record_member_login");
+      window.location.assign("/dashboard");
     }
   }
 
@@ -152,31 +151,16 @@ export default function Login() {
     window.history.replaceState({}, "", "/app/login");
   }
 
-  async function googleLogin() {
-    setLoading(true);
-    setMessage("");
-
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/dashboard`
-      }
-    });
-
-    if (error) {
-      setLoading(false);
-      setMessage(error.message);
-    }
-  }
-
   return (
     <main className="page">
+      <div className="glow glow-one"/>
+      <div className="glow glow-two"/>
 
       <header className="topbar">
         <a href="/" className="brand">
           <div className="logo">
-            <span>D</span>
-            <small>$</small>
+            <span>G</span>
+            <small>N</small>
           </div>
           <div className="brand-text">
             <strong>GigNest</strong>
@@ -196,23 +180,26 @@ export default function Login() {
       </header>
 
       <section className="login-area">
-
         <div className="welcome">
           <div className="welcome-mark">
-            <span>D</span><small>$</small>
+            <span>G</span>
+            <small>N</small>
           </div>
+
+          <div className="eyebrow">WELCOME TO GIGNEST</div>
 
           <h1>
             {mode === "reset" ? "Reset Password" : words.welcome}
           </h1>
 
-          <p>{mode === "reset"
-            ? "Choose a new password."
-            : words.subtitle}</p>
+          <p>
+            {mode === "reset"
+              ? "Choose a new password."
+              : words.subtitle}
+          </p>
         </div>
 
         <div className="card">
-
           {mode === "reset" ? (
             <form onSubmit={updatePassword}>
               <label className="field">
@@ -224,16 +211,17 @@ export default function Login() {
                   value={newPassword}
                   onChange={e => setNewPassword(e.target.value)}
                   placeholder={words.newpassword}
+                  autoComplete="new-password"
                 />
               </label>
 
               <button className="login-button" disabled={loading}>
                 {loading ? "Updating..." : words.update}
+                <Icon name="arrow"/>
               </button>
             </form>
           ) : (
             <form onSubmit={login}>
-
               <label className="field">
                 <Icon name="mail"/>
                 <input
@@ -303,20 +291,10 @@ export default function Login() {
           )}
 
           {mode === "login" && (
-            <>
-              <div className="divider">
-                <span/> OR <span/>
-              </div>
-
-              
-
-              <div className="register">
-                <span>{words.noaccount}</span>
-                <a href="/register">
-                  {words.signup}
-                </a>
-              </div>
-            </>
+            <div className="register">
+              <span>{words.noaccount}</span>
+              <a href="/register">{words.signup}</a>
+            </div>
           )}
 
           {mode === "reset" && (
@@ -331,7 +309,10 @@ export default function Login() {
               Back to Login
             </button>
           )}
+        </div>
 
+        <div className="secure-note">
+          <span className="secure-dot"/> Secure sign-in · Your account is protected
         </div>
       </section>
 
@@ -340,370 +321,381 @@ export default function Login() {
         <span>Powered by BWK Solutions</span>
       </footer>
 
-<style jsx>{`
-  * {
-    box-sizing: border-box;
-  }
+      <style jsx>{`
+        * {
+          box-sizing: border-box;
+        }
 
-  .page {
-    min-height: 100vh;
-    min-height: 100dvh;
-    background: #071F18;
-    color: #FFFFFF;
-    font-family: Arial, Helvetica, sans-serif;
-    padding: 25px 20px;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    overflow: hidden;
-  }
+        .page {
+          min-height: 100vh;
+          min-height: 100dvh;
+          background: #17102F;
+          color: #FFFFFF;
+          font-family: Arial, Helvetica, sans-serif;
+          padding: 25px 20px;
+          display: flex;
+          flex-direction: column;
+          position: relative;
+          overflow: hidden;
+          isolation: isolate;
+        }
 
-  .page::before {
-    content: "";
-    position: absolute;
-    width: 320px;
-    height: 320px;
-    background: #16A765;
-    opacity: .16;
-    filter: blur(110px);
-    border-radius: 50%;
-    top: 12%;
-    left: 50%;
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
+        .glow {
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(100px);
+          pointer-events: none;
+          z-index: -1;
+        }
 
-  .topbar {
-    width: 100%;
-    max-width: 950px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: relative;
-    z-index: 1;
-  }
+        .glow-one {
+          width: 340px;
+          height: 340px;
+          background: #8B5CF6;
+          opacity: .24;
+          top: 8%;
+          left: 50%;
+          transform: translateX(-50%);
+        }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    text-decoration: none;
-    color: white;
-  }
+        .glow-two {
+          width: 240px;
+          height: 240px;
+          background: #6D28D9;
+          opacity: .18;
+          bottom: 5%;
+          right: -100px;
+        }
 
-  .logo {
-    width: 43px;
-    height: 43px;
-    border: 1.5px solid #D6B45F;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    color: #E8C76C;
-    font-size: 28px;
-    font-weight: 900;
-    background: #12432F;
-  }
+        .topbar {
+          width: 100%;
+          max-width: 950px;
+          margin: 0 auto;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          position: relative;
+          z-index: 1;
+        }
 
-  .logo small {
-    position: absolute;
-    color: #F1D17B;
-    font-size: 12px;
-    right: 3px;
-    top: 2px;
-  }
+        .brand {
+          display: flex;
+          align-items: center;
+          gap: 11px;
+          text-decoration: none;
+          color: white;
+        }
 
-  .brand-text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
+        .logo {
+          width: 45px;
+          height: 45px;
+          border-radius: 14px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: relative;
+          color: white;
+          font-size: 27px;
+          font-weight: 900;
+          background: linear-gradient(135deg, #A78BFA, #6D28D9);
+          box-shadow: 0 5px 20px rgba(139,92,246,.3);
+        }
 
-  .brand-text strong {
-    font-size: 19px;
-    letter-spacing: -.5px;
-  }
+        .logo small {
+          position: absolute;
+          color: #DDD6FE;
+          font-size: 11px;
+          right: 5px;
+          top: 3px;
+        }
 
-  .brand-text small {
-    color: #D6B45F;
-    font-size: 8px;
-    letter-spacing: 1.3px;
-  }
+        .brand-text {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
 
-  .language {
-    background: #0D2B20;
-    color: white;
-    border: 1px solid #52745D;
-    border-radius: 9px;
-    padding: 9px 11px;
-    outline: none;
-  }
+        .brand-text strong {
+          font-size: 20px;
+          letter-spacing: -.5px;
+        }
 
-  .login-area {
-    width: 100%;
-    max-width: 420px;
-    margin: auto;
-    position: relative;
-    z-index: 1;
-  }
+        .brand-text small {
+          color: #C4B5FD;
+          font-size: 8px;
+          letter-spacing: 1.3px;
+        }
 
-  .welcome {
-    text-align: center;
-    margin-bottom: 30px;
-  }
+        .language {
+          background: #211638;
+          color: white;
+          border: 1px solid #594477;
+          border-radius: 10px;
+          padding: 9px 11px;
+          outline: none;
+        }
 
-  .welcome-mark {
-    width: 70px;
-    height: 70px;
-    border-radius: 20px;
-    margin: 0 auto 23px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #12432F;
-    border: 2px solid #D6B45F;
-    color: #E8C76C;
-    font-size: 39px;
-    font-weight: 900;
-    position: relative;
-    box-shadow: 0 0 28px rgba(214,180,95,.12);
-  }
+        .login-area {
+          width: 100%;
+          max-width: 420px;
+          margin: auto;
+          position: relative;
+          z-index: 1;
+        }
 
-  .welcome-mark small {
-    position: absolute;
-    color: #F1D17B;
-    font-size: 15px;
-    top: 5px;
-    right: 8px;
-  }
+        .welcome {
+          text-align: center;
+          margin-bottom: 28px;
+        }
 
-  .welcome h1 {
-    margin: 0 0 9px;
-    font-size: 29px;
-    font-weight: 700;
-    letter-spacing: -.7px;
-  }
+        .welcome-mark {
+          width: 76px;
+          height: 76px;
+          border-radius: 23px;
+          margin: 0 auto 20px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: linear-gradient(145deg, #8B5CF6, #6D28D9);
+          color: white;
+          font-size: 40px;
+          font-weight: 900;
+          position: relative;
+          box-shadow: 0 12px 35px rgba(139,92,246,.3);
+        }
 
-  .welcome p {
-    margin: 0;
-    color: #B7CDBF;
-    font-size: 14px;
-  }
+        .welcome-mark small {
+          position: absolute;
+          color: #DDD6FE;
+          font-size: 14px;
+          top: 6px;
+          right: 9px;
+        }
 
-  .card {
-    padding: 27px 22px;
-    background: #0D2B20;
-    border: 1px solid #38634A;
-    border-radius: 17px;
-    box-shadow: 0 18px 45px rgba(0,0,0,.28);
-  }
+        .eyebrow {
+          color: #C4B5FD;
+          font-size: 10px;
+          font-weight: 800;
+          letter-spacing: 2.5px;
+          margin-bottom: 10px;
+        }
 
-  .field {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 55px;
-    padding: 0 14px;
-    border: 1px solid #52745D;
-    background: #071F18;
-    border-radius: 10px;
-    margin-bottom: 15px;
-    color: #D6B45F;
-  }
+        .welcome h1 {
+          margin: 0 0 9px;
+          font-size: 30px;
+          font-weight: 800;
+          letter-spacing: -.8px;
+        }
 
-  .field:focus-within {
-    border-color: #D6B45F;
-    box-shadow: 0 0 0 2px rgba(214,180,95,.10);
-  }
+        .welcome p {
+          margin: 0;
+          color: #D6CBEA;
+          font-size: 14px;
+        }
 
-  .field input {
-    flex: 1;
-    min-width: 0;
-    background: transparent;
-    border: 0;
-    outline: 0;
-    color: white;
-    font-size: 14px;
-  }
+        .card {
+          padding: 28px 23px;
+          background: rgba(33,22,56,.94);
+          border: 1px solid #594477;
+          border-radius: 20px;
+          box-shadow: 0 22px 60px rgba(0,0,0,.3);
+          backdrop-filter: blur(16px);
+        }
 
-  .field input::placeholder {
-    color: #9BB5A4;
-  }
+        .field {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-height: 57px;
+          padding: 0 15px;
+          border: 1px solid #594477;
+          background: #17102F;
+          border-radius: 12px;
+          margin-bottom: 15px;
+          color: #A78BFA;
+          transition: border-color .2s, box-shadow .2s;
+        }
 
-  .eye {
-    display: flex;
-    background: none;
-    border: none;
-    color: #B7CDBF;
-    cursor: pointer;
-    padding: 3px;
-  }
+        .field:focus-within {
+          border-color: #A78BFA;
+          box-shadow: 0 0 0 3px rgba(139,92,246,.15);
+        }
 
-  .options {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin: 5px 0 23px;
-  }
+        .field input {
+          flex: 1;
+          min-width: 0;
+          background: transparent;
+          border: 0;
+          outline: 0;
+          color: white;
+          font-size: 14px;
+        }
 
-  .remember {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 12px;
-    color: #B7CDBF;
-  }
+        .field input::placeholder {
+          color: #B8A9D1;
+        }
 
-  .remember input {
-    accent-color: #D6B45F;
-    width: 15px;
-    height: 15px;
-  }
+        .eye {
+          display: flex;
+          background: none;
+          border: none;
+          color: #C4B5FD;
+          cursor: pointer;
+          padding: 4px;
+        }
 
-  .forgot {
-    border: 0;
-    background: none;
-    color: #E8C76C;
-    font-size: 12px;
-    cursor: pointer;
-  }
+        .options {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          margin: 7px 0 23px;
+        }
 
-  .login-button {
-    width: 100%;
-    min-height: 54px;
-    border: 0;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #E8C76C, #C49A3A);
-    color: #10271C;
-    font-size: 16px;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    cursor: pointer;
-    box-shadow: 0 7px 18px rgba(214,180,95,.16);
-  }
+        .remember {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          font-size: 12px;
+          color: #D6CBEA;
+        }
 
-  .login-button:active {
-    background: #C49A3A;
-  }
+        .remember input {
+          accent-color: #8B5CF6;
+          width: 15px;
+          height: 15px;
+        }
 
-  button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-  }
+        .forgot {
+          border: 0;
+          background: none;
+          color: #C4B5FD;
+          font-size: 12px;
+          cursor: pointer;
+        }
 
-  .divider {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: #9BB5A4;
-    font-size: 11px;
-    margin: 23px 0;
-  }
+        .login-button {
+          width: 100%;
+          min-height: 56px;
+          border: 0;
+          border-radius: 12px;
+          background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+          color: #FFFFFF;
+          font-size: 16px;
+          font-weight: 800;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          cursor: pointer;
+          box-shadow: 0 8px 24px rgba(109,40,217,.3);
+          transition: transform .2s, box-shadow .2s;
+        }
 
-  .divider span {
-    flex: 1;
-    height: 1px;
-    background: #38634A;
-  }
+        .login-button:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 12px 28px rgba(139,92,246,.35);
+        }
 
-  .google-button {
-    width: 100%;
-    height: 50px;
-    border: 1px solid #52745D;
-    border-radius: 10px;
-    background: #102F23;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 11px;
-    font-size: 14px;
-    cursor: pointer;
-  }
+        .login-button:active {
+          transform: scale(.99);
+        }
 
-  .google-button b {
-    background: white;
-    color: #4285f4;
-    width: 23px;
-    height: 23px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    font-size: 15px;
-  }
+        button:disabled {
+          opacity: .6;
+          cursor: not-allowed;
+        }
 
-  .register {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 24px;
-    font-size: 13px;
-    color: #B7CDBF;
-  }
+        .register {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-top: 24px;
+          font-size: 13px;
+          color: #D6CBEA;
+        }
 
-  .register a {
-    color: #E8C76C;
-    font-weight: 700;
-    text-decoration: none;
-  }
+        .register a {
+          color: #C4B5FD;
+          font-weight: 800;
+          text-decoration: none;
+        }
 
-  .message {
-    padding: 12px;
-    margin-top: 15px;
-    border-radius: 8px;
-    background: #173D2B;
-    color: #D8F2E1;
-    font-size: 13px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-  }
+        .register a:hover,
+        .forgot:hover {
+          color: white;
+          text-decoration: underline;
+        }
 
-  .back {
-    display: block;
-    margin: 18px auto 0;
-    background: none;
-    border: 0;
-    color: #E8C76C;
-    cursor: pointer;
-  }
+        .message {
+          padding: 12px;
+          margin-top: 15px;
+          border-radius: 10px;
+          background: #352454;
+          border: 1px solid #7055A0;
+          color: #E9DFFF;
+          font-size: 13px;
+          line-height: 1.5;
+          overflow-wrap: anywhere;
+        }
 
-  footer {
-    width: 100%;
-    max-width: 950px;
-    margin: 35px auto 0;
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    color: #9BB5A4;
-    font-size: 10px;
-    position: relative;
-    z-index: 1;
-  }
+        .back {
+          display: block;
+          margin: 18px auto 0;
+          background: none;
+          border: 0;
+          color: #C4B5FD;
+          cursor: pointer;
+        }
 
-  @media(max-width: 380px) {
-    .page {
-      padding: 20px 14px;
-    }
+        .secure-note {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          margin-top: 20px;
+          color: #B8A9D1;
+          font-size: 11px;
+        }
 
-    .card {
-      padding: 23px 16px;
-    }
+        .secure-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #A78BFA;
+          box-shadow: 0 0 10px #8B5CF6;
+        }
 
-    .welcome h1 {
-      font-size: 26px;
-    }
-  }
-`}</style>
-      
+        footer {
+          width: 100%;
+          max-width: 950px;
+          margin: 30px auto 0;
+          display: flex;
+          justify-content: space-between;
+          gap: 10px;
+          color: #B8A9D1;
+          font-size: 10px;
+          position: relative;
+          z-index: 1;
+        }
 
+        @media(max-width: 380px) {
+          .page {
+            padding: 20px 14px;
+          }
+
+          .card {
+            padding: 23px 16px;
+          }
+
+          .welcome h1 {
+            font-size: 26px;
+          }
+        }
+      `}</style>
     </main>
   );
-                                                }
+               }
+        
