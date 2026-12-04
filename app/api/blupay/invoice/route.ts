@@ -8,6 +8,9 @@ export const runtime = "nodejs";
 const allowedPackages = [0.76, 1.00, 1.50, 2.00];
 
 export async function POST(request: NextRequest) {
+  let admin: ReturnType<typeof createClient> | null = null;
+  let passId: string | null = null;
+
   try {
     const authorization = request.headers.get("authorization");
     const token = authorization?.startsWith("Bearer ")
@@ -31,9 +34,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     if (!supabaseUrl || !anonKey || !serviceKey) {
       throw new Error("Supabase server configuration is missing.");
@@ -50,7 +53,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const admin = createClient(supabaseUrl, serviceKey);
+    admin = createClient(supabaseUrl, serviceKey);
 
     const { env } = await getCloudflareContext();
     const apiKey = env.BLUPAY_API_KEY;
@@ -60,16 +63,14 @@ export async function POST(request: NextRequest) {
       throw new Error("BluPay configuration is missing.");
     }
 
-    // amount_kes must be positive because of the existing database constraint.
-    // This value is a bookkeeping equivalent, not an M-PESA charge.
-    const amountKes = Math.max(1, Math.round(amount * 130));
-
+    // Create the pending proxy access pass.
+    // Crypto payments do not have an M-PESA KES amount.
     const { data: pass, error: passError } = await admin
       .from("task_access_passes")
       .insert({
         user_id: authData.user.id,
         package_usd: amount,
-        amount_kes: amountKes,
+        amount_kes: null,
         status: "pending"
       })
       .select("id")
@@ -78,6 +79,8 @@ export async function POST(request: NextRequest) {
     if (passError || !pass) {
       throw new Error(passError?.message || "Could not create proxy order.");
     }
+
+    passId = pass.id;
 
     const { error: orderError } = await admin
       .from("blupay_proxy_orders")
@@ -91,10 +94,6 @@ export async function POST(request: NextRequest) {
       });
 
     if (orderError) {
-      await admin
-        .from("task_access_passes")
-        .delete()
-        .eq("id", pass.id);
       throw new Error(orderError.message);
     }
 
@@ -117,7 +116,8 @@ export async function POST(request: NextRequest) {
           redirectUrl: "https://gignest.bwk.workers.dev/dashboard",
           webhookUrl: "https://gignest.bwk.workers.dev/api/blupay/webhook",
           timeForPayment: 60
-        })
+        }),
+        cache: "no-store"
       }
     );
 
@@ -129,20 +129,10 @@ export async function POST(request: NextRequest) {
       !invoiceResult.message?.link ||
       !invoiceResult.message?.paymentUrl
     ) {
-      await admin
-        .from("blupay_proxy_orders")
-        .update({ status: "failed" })
-        .eq("task_access_pass_id", pass.id);
-
-      await admin
-        .from("task_access_passes")
-        .update({ status: "failed" })
-        .eq("id", pass.id);
-
       throw new Error(
-        invoiceResult.message?.message ||
-        invoiceResult.message ||
-        "BluPay invoice creation failed."
+        typeof invoiceResult.message === "string"
+          ? invoiceResult.message
+          : invoiceResult.message?.message || "BluPay invoice creation failed."
       );
     }
 
@@ -169,6 +159,20 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("BluPay invoice error:", error);
 
+    if (admin && passId) {
+      await admin
+        .from("blupay_proxy_orders")
+        .update({ status: "failed" })
+        .eq("task_access_pass_id", passId)
+        .eq("status", "pending");
+
+      await admin
+        .from("task_access_passes")
+        .update({ status: "failed" })
+        .eq("id", passId)
+        .eq("status", "pending");
+    }
+
     return NextResponse.json(
       {
         success: false,
@@ -179,4 +183,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-      }
+}
