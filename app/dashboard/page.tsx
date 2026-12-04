@@ -2405,26 +2405,39 @@ setWithdrawCryptoNetwork("USDT TRC20");
       />
       <h3>Pay securely with Crypto</h3>
       <p style={{fontSize:13,color:"#64748b"}}>
-        Continue to BluPay to choose an available cryptocurrency and complete payment.
-      </p>
-    </div>
+        
+    {proxyMessage && (
+      <div style={{
+        marginTop: 12,
+        padding: 12,
+        borderRadius: 10,
+        background: "#fee2e2",
+        color: "#991b1b",
+        fontSize: 13,
+        overflowWrap: "anywhere"
+      }}>
+        {proxyMessage}
+      </div>
+    )}
 
     <button
       className="primary"
       type="button"
       disabled={proxyBuying}
       style={{width:"100%",background:"#2349ad",marginTop:15}}
-      onClick={async()=>{
+      onClick={async () => {
         setProxyBuying(true);
         setProxyMessage("");
 
-        try{
-          const {data:sessionData}=await supabase.auth.getSession();
-          const token=sessionData.session?.access_token;
+        try {
+          const { data: sessionData, error: sessionError } =
+            await supabase.auth.getSession();
 
-          if(!token) throw new Error("Please log in again.");
+          if (sessionError) throw sessionError;
 
-          
+          const token = sessionData.session?.access_token;
+          if (!token) throw new Error("Please log in again.");
+
           const response = await fetch("/api/blupay/invoice", {
             method: "POST",
             headers: {
@@ -2439,28 +2452,34 @@ setWithdrawCryptoNetwork("USDT TRC20");
 
           const result = await response.json().catch(() => ({}));
 
-          if (!response.ok || !result.success || !result.paymentUrl) {
+          if (!response.ok || !result.success) {
             throw new Error(
-              result.error || `Payment creation failed (HTTP ${response.status}).`
+              result.error || `Invoice creation failed (HTTP ${response.status}).`
             );
           }
 
-          window.location.href = result.paymentUrl;
-          
-        }catch(error){
+          if (
+            typeof result.paymentUrl !== "string" ||
+            !result.paymentUrl.startsWith("https://")
+          ) {
+            throw new Error("BluPay did not return a valid checkout URL.");
+          }
+
+          window.location.assign(result.paymentUrl);
+
+        } catch (error) {
           setProxyMessage(
-            error instanceof Error?error.message:"Crypto payment failed."
+            error instanceof Error
+              ? error.message
+              : "BluPay checkout could not be opened."
           );
           setProxyBuying(false);
         }
       }}
     >
-      {proxyBuying?"CREATING PAYMENT...":"CONTINUE TO BLUPAY"}
+      {proxyBuying ? "CREATING PAYMENT..." : "CONTINUE TO BLUPAY"}
     </button>
-  </>
-)}
-               </div>
-      </div>
+        
     )}   </section>
 </>}
         {screen === "Settings" && <>
