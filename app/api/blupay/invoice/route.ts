@@ -5,7 +5,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const runtime = "nodejs";
 
-const allowedPackages = [0.76, 1.00, 1.50, 2.00];
+const allowedPackages = [0.76, 1.00, 1.50, 2.00, 5.00, 7.00];
 
 export async function POST(request: NextRequest) {
   let admin: any = null;
