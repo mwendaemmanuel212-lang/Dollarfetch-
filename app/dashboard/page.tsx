@@ -2484,7 +2484,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
 )}
         </div>
       </div>
-  </>}
+      )}
         {screen === "Settings" && <>
   <div className="pagehead"><h1>Settings</h1></div>
           <div style={{ marginTop: 18, textAlign: "center" }}>
