@@ -27,9 +27,9 @@ const sections = [
   { icon: "history", title: "Admin History", note: "Administrator actions", color: "#cbd5e1" },
   { icon: "lock", title: "Security", note: "Admin protection", color: "#fca5a5" },
   { icon: "users", title: "Active Admins", note: "Administrator contact directory", color: "#a78bfa" },
-  { icon: "gift", title: "Scratch Verification", note: "Approve member scratch cards", color: "#f0abfc" },
+    { icon: "gift", title: "Scratch Verification", note: "Approve member scratch cards", color: "#f0abfc" },
+  { icon: "receipt", title: "Task Verification", note: "Review GigNest task submissions", color: "#a7f3d0" },
 ];
-{ icon: "receipt", title: "Task Verification", note: "Review GigNest task submissions", color: "#a7f3d0" },
 const paths: Record<string, string> = {
   Members: "members",
   Deposits: "deposits",
@@ -42,9 +42,9 @@ const paths: Record<string, string> = {
   "Admin History": "history",
   "Active Admins": "admins",
   Security: "security",
-  "Scratch Verification": "scratch-verification",
+ "Scratch Verification": "scratch-verification",
+  "Task Verification": "task-verification",
 };
-"Task Verification": "task-verification",
 function PanelIcon({ name, color }: { name: string; color: string }) {
   const common = {
     fill: "none",
