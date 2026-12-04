@@ -2424,8 +2424,6 @@ setWithdrawCryptoNetwork("USDT TRC20");
 
           if(!token) throw new Error("Please log in again.");
 
-          const response=await fetch("/api/blupay/invoice",{
-            method:"POST",
           
           const response = await fetch("/api/blupay/invoice", {
             method: "POST",
