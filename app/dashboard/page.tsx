@@ -2382,52 +2382,8 @@ setWithdrawCryptoNetwork("USDT TRC20");
             error instanceof Error?error.message:"Payment request failed."
           );
         }finally{
-          setProxyBuying(false);
-        }
-      }}
-    >
-      {proxyBuying?"SENDING PROMPT...":"PAY WITH M-PESA"}
-    </button>
-  </>
-) : (
-  <>
+            <>
     <div style={{
-      marginTop:20,
-      padding:15,
-      background:"#f1f5f9",
-      borderRadius:12,
-      textAlign:"center"
-    }}>
-      <img
-        src="https://blupay.me/favicon.ico"
-        alt="BluPay"
-        style={{width:42,height:42,objectFit:"contain"}}
-      />
-      <h3>Pay securely with Crypto</h3>
-      <p style={{fontSize:13,color:"#64748b"}}>
-        
-    {proxyMessage && (
-      <div style={{
-        marginTop: 12,
-        padding: 12,
-        borderRadius: 10,
-        background: "#fee2e2",
-        color: "#991b1b",
-        fontSize: 13,
-        overflowWrap: "anywhere"
-      }}>
-        {proxyMessage}
-      </div>
-    )}
-
-    <button
-      className="primary"
-      type="button"
-      disabled={proxyBuying}
-      style={{width:"100%",background:"#2349ad",marginTop:15}}
-      onClick={async () => {
-        setProxyBuying(true);
-            <div style={{
       marginTop:20,
       padding:15,
       background:"#f1f5f9",
@@ -2517,7 +2473,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
     </div>
   </>
 )}
-</>}
+
         {screen === "Settings" && <>
   <div className="pagehead"><h1>Settings</h1></div>
           <div style={{ marginTop: 18, textAlign: "center" }}>
