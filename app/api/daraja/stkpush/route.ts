@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
       } else {
         packageUsd = Number(body.package_usd);
 
-        if (![0.76, 1, 1.5, 2].includes(packageUsd)) {
+        if (![0.76, 1, 1.5, 2, 5, 7].includes(packageUsd)) {
           return NextResponse.json(
             { error: "Invalid proxy amount selected." },
             { status: 400 }
