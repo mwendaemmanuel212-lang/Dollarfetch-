@@ -362,92 +362,6 @@ async function changeActivationSetting(enabled: boolean) {
       </header>
 
       <section style={{
-        border: "1px solid rgba(245,190,80,.35)",
-        background: "linear-gradient(110deg,rgba(245,190,80,.13),rgba(255,255,255,.025))",
-        borderRadius: 17,
-        padding: "17px 12px",
-        textAlign: "center",
-        marginBottom: 19
-      }}>
-        <div style={{
-          color: "#f7c96c",
-          fontSize: 23,
-          fontWeight: 900,
-          fontStyle: "italic",
-          letterSpacing: .5,
-          textShadow: "0 2px 14px rgba(247,201,108,.2)"
-        }}>
-          Niaje bossie
-        </div>
-
-        <div style={{
-          color: "#aebed3",
-          fontSize: 10,
-          letterSpacing: 1.8,
-          fontWeight: 800,
-          marginTop: 7
-        }}>
-          BWK ADMIN CONTROL CENTRE
-        </div>
-      </section>
-
-      <div style={{
-        borderTop: "1px solid #30415b",
-        paddingTop: 17,
-        marginBottom: 16
-      }}>
-        <h1 style={{ fontSize: 25, margin: "0 0 5px" }}>
-          Admin Dashboard
-        </h1>
-
-        <p style={{
-          color: "#aab8cc",
-          fontSize: 12,
-          margin: 0,
-          overflowWrap: "anywhere"
-        }}>
-          Welcome, Administrator · {email}
-        </p>
-      </div>
-
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(2,minmax(0,1fr))",
-        gap: 10
-      }}>
-        {[
-          { label: "Activation requests", value: members.length, color: "#60a5fa", icon: "users" },
-          { label: "Pending requests", value: pending, color: "#fbbf24", icon: "history" },
-          { label: "Activated", value: active, color: "#34d399", icon: "shield" },
-          { label: "Rejected", value: rejected, color: "#fb7185", icon: "lock" },
-        ].map(item => (
-          <div key={item.label} style={panel}>
-            <PanelIcon name={item.icon} color={item.color} />
-            <div style={{ fontSize: 27, fontWeight: 900, marginTop: 10 }}>
-              {item.value}
-            </div>
-            <div style={{ color: "#b9c5d5", fontSize: 11, marginTop: 4 }}>
-              {item.label}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <section style={{
-        ...panel,
-        marginTop: 13,
-        background: "linear-gradient(135deg,#203653,#192943)"
-      }}>
-        <div style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 8,
-          flexWrap: "wrap"
-        }}>
-          <strong>Financial overview</strong>
-
-      <section style={{
         background: "#172641",
         border: "1px solid #344968",
         borderRadius: 16,
@@ -536,26 +450,93 @@ async function changeActivationSetting(enabled: boolean) {
           Restore Other Earning Methods
         </button>
       </section>
-          
-          <span style={{
-            color: "#f2c66d",
-            fontSize: 9,
-            border: "1px solid #8d7846",
-            borderRadius: 20,
-            padding: "5px 8px"
-          }}>
-            AWAITING VERIFIED DATA
-          </span>
+      
+      <section style={{
+        border: "1px solid rgba(245,190,80,.35)",
+        background: "linear-gradient(110deg,rgba(245,190,80,.13),rgba(255,255,255,.025))",
+        borderRadius: 17,
+        padding: "17px 12px",
+        textAlign: "center",
+        marginBottom: 19
+      }}>
+        <div style={{
+          color: "#f7c96c",
+          fontSize: 23,
+          fontWeight: 900,
+          fontStyle: "italic",
+          letterSpacing: .5,
+          textShadow: "0 2px 14px rgba(247,201,108,.2)"
+        }}>
+          Niaje bossie
         </div>
 
         <div style={{
-          fontSize: 13,
-          color: "#c7d2e1",
-          marginTop: 11,
-          lineHeight: 1.6
+          color: "#aebed3",
+          fontSize: 10,
+          letterSpacing: 1.8,
+          fontWeight: 800,
+          marginTop: 7
         }}>
-          Financial totals will appear here when verified deposit and withdrawal records are connected.
+          BWK ADMIN CONTROL CENTRE
         </div>
+      </section>
+
+      <div style={{
+        borderTop: "1px solid #30415b",
+        paddingTop: 17,
+        marginBottom: 16
+      }}>
+        <h1 style={{ fontSize: 25, margin: "0 0 5px" }}>
+          Admin Dashboard
+        </h1>
+
+        <p style={{
+          color: "#aab8cc",
+          fontSize: 12,
+          margin: 0,
+          overflowWrap: "anywhere"
+        }}>
+          Welcome, Administrator · {email}
+        </p>
+      </div>
+
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+        gap: 10
+      }}>
+        {[
+          { label: "Activation requests", value: members.length, color: "#60a5fa", icon: "users" },
+          { label: "Pending requests", value: pending, color: "#fbbf24", icon: "history" },
+          { label: "Activated", value: active, color: "#34d399", icon: "shield" },
+          { label: "Rejected", value: rejected, color: "#fb7185", icon: "lock" },
+        ].map(item => (
+          <div key={item.label} style={panel}>
+            <PanelIcon name={item.icon} color={item.color} />
+            <div style={{ fontSize: 27, fontWeight: 900, marginTop: 10 }}>
+              {item.value}
+            </div>
+            <div style={{ color: "#b9c5d5", fontSize: 11, marginTop: 4 }}>
+              {item.label}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <section style={{
+        ...panel,
+        marginTop: 13,
+        background: "linear-gradient(135deg,#203653,#192943)"
+      }}>
+        <div style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 8,
+          flexWrap: "wrap"
+        }}>
+          <strong>Financial overview</strong>
+
       </section>
 
       <section style={{ marginTop: 23 }}>
