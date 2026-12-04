@@ -2452,7 +2452,9 @@ setWithdrawCryptoNetwork("USDT TRC20");
     </button>
   </>
 )}
-          </section>
+               </div>
+      </div>
+    )}   </section>
 </>}
         {screen === "Settings" && <>
   <div className="pagehead"><h1>Settings</h1></div>
