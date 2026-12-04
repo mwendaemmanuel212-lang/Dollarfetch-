@@ -2083,10 +2083,10 @@ setWithdrawCryptoNetwork("USDT TRC20");
   <button
     className="primary"
     style={{background:"#2349ad"}}
-    disabled={unlocked||proxyLoading||activationStatus!=="active"}
+disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading||activationStatus!=="active"}
     onClick={()=>{setSelectedProxy(plan.amount);setProxyMessage("");}}
   >
-    {unlocked?"PLAN ACTIVATED":"ACTIVATE THIS PROXY"}
+  {proxyPasses.some(p=>Number(p.package_usd)===plan.amount)?"PLAN ACTIVATED":"ACTIVATE THIS PROXY"}
   </button>
 </div>
           </div>
