@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 const allowedPackages = [0.76, 1.00, 1.50, 2.00];
 
 export async function POST(request: NextRequest) {
-  let admin: ReturnType<typeof createClient> | null = null;
+  let admin: any = null;
   let passId: string | null = null;
 
   try {
@@ -53,9 +53,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    admin = createClient(supabaseUrl, serviceKey);
+    admin = createClient<any>(supabaseUrl, serviceKey);
 
-    const { env } = await getCloudflareContext();
+    const env = (await getCloudflareContext()).env as unknown as {
+      BLUPAY_API_KEY: string;
+      BLUPAY_SHOP_ID: string;
+    };
+
     const apiKey = env.BLUPAY_API_KEY;
     const shopId = env.BLUPAY_SHOP_ID;
 
@@ -63,8 +67,6 @@ export async function POST(request: NextRequest) {
       throw new Error("BluPay configuration is missing.");
     }
 
-    // Create the pending proxy access pass.
-    // Crypto payments do not have an M-PESA KES amount.
     const { data: pass, error: passError } = await admin
       .from("task_access_passes")
       .insert({
