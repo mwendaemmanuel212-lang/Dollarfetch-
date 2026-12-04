@@ -2175,21 +2175,64 @@ setWithdrawCryptoNetwork("USDT TRC20");
       padding:20
     }}>
       <h2>{selectedProxyTask.title}</h2>
+      <h2>{selectedProxyTask.title}</h2>
 
-      <p>{selectedProxyTask.description}</p>
+      <div style={{
+        marginTop:12,
+        padding:14,
+        background:"#f0fdf4",
+        border:"1px solid #bbf7d0",
+        borderRadius:12
+      }}>
+        <h3 style={{marginTop:0,color:"#166534"}}>
+          WHAT YOU MUST DO
+        </h3>
+
+        <p style={{
+          whiteSpace:"pre-line",
+          lineHeight:1.7,
+          fontSize:14
+        }}>
+          {selectedProxyTask.description}
+        </p>
+      </div>
+
+      <a
+        href={selectedProxyTask.survey_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          display:"block",
+          textAlign:"center",
+          padding:14,
+          marginTop:14,
+          background:"#16834a",
+          color:"#fff",
+          borderRadius:10,
+          fontWeight:900,
+          textDecoration:"none"
+        }}
+      >
+        OPEN TASK WEBSITE ↗
+      </a>
+
+      <p style={{fontSize:12,color:"#64748b"}}>
+        Follow the instructions on the task website. Return here
+        and submit your findings as proof.
+      </p>
 
       <p>
-        **Reward:** ${Number(selectedProxyTask.reward_amount).toFixed(2)}
+        <strong>Reward:</strong> ${Number(selectedProxyTask.reward_amount).toFixed(2)}
       </p>
 
       <label style={{display:"block",fontWeight:700,marginTop:18}}>
-        Describe the work you completed and provide your proof
+        Submit your completed work and proof
       </label>
 
       <textarea
         value={taskProof}
         onChange={e=>setTaskProof(e.target.value)}
-        placeholder="Enter your completed task details..."
+        placeholder="Enter your findings and evidence..."
         rows={6}
         style={{
           width:"100%",
