@@ -2074,7 +2074,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
         .order("created_at",{ascending:false});
 
       if(error) setProxyTasksError(error.message);
-      else setProxyTasks(data||[]);
+      else setProxyTasks(plan.amount >= 5 ? (data||[]).filter(task => ["Australia","New Zealand"].includes(String(task.country).trim())) : (data||[]));
 
       setProxyTasksLoading(false);
     }}
