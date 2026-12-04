@@ -2427,65 +2427,101 @@ setWithdrawCryptoNetwork("USDT TRC20");
       style={{width:"100%",background:"#2349ad",marginTop:15}}
       onClick={async () => {
         setProxyBuying(true);
-        setProxyMessage("");
+            <div style={{
+      marginTop:20,
+      padding:15,
+      background:"#f1f5f9",
+      borderRadius:12,
+      textAlign:"center"
+    }}>
+      <img
+        src="https://blupay.me/favicon.ico"
+        alt="BluPay"
+        style={{width:42,height:42,objectFit:"contain"}}
+      />
+      <h3>Pay securely with Crypto</h3>
+      <p style={{fontSize:13,color:"#64748b"}}>
+        Continue to BluPay to complete your payment securely.
+      </p>
 
-        try {
-          const { data: sessionData, error: sessionError } =
-            await supabase.auth.getSession();
+      {proxyMessage && (
+        <div style={{
+          marginTop:12,
+          padding:12,
+          borderRadius:10,
+          background:"#fee2e2",
+          color:"#991b1b",
+          fontSize:13,
+          overflowWrap:"anywhere"
+        }}>
+          {proxyMessage}
+        </div>
+      )}
 
-          if (sessionError) throw sessionError;
+      <button
+        className="primary"
+        type="button"
+        disabled={proxyBuying}
+        style={{width:"100%",background:"#2349ad",marginTop:15}}
+        onClick={async () => {
+          setProxyBuying(true);
+          setProxyMessage("");
 
-          const token = sessionData.session?.access_token;
-          if (!token) throw new Error("Please log in again.");
+          try {
+            const {data:sessionData,error:sessionError} =
+              await supabase.auth.getSession();
 
-          const response = await fetch("/api/blupay/invoice", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-              package_usd: selectedProxy
-            }),
-            signal: AbortSignal.timeout(30000)
-          });
+            if(sessionError) throw sessionError;
 
-          const result = await response.json().catch(() => ({}));
+            const token=sessionData.session?.access_token;
+            if(!token) throw new Error("Please log in again.");
 
-          if (!response.ok || !result.success) {
-            throw new Error(
-              result.error || `Invoice creation failed (HTTP ${response.status}).`
+            const response=await fetch("/api/blupay/invoice",{
+              method:"POST",
+              headers:{
+                "Content-Type":"application/json",
+                Authorization:`Bearer ${token}`
+              },
+              body:JSON.stringify({package_usd:selectedProxy}),
+              signal:AbortSignal.timeout(30000)
+            });
+
+            const result=await response.json().catch(()=>({}));
+
+            if(!response.ok||!result.success){
+              throw new Error(
+                result.error||`Invoice creation failed (HTTP ${response.status}).`
+              );
+            }
+
+            if(
+              typeof result.paymentUrl!=="string"||
+              !result.paymentUrl.startsWith("https://")
+            ){
+              throw new Error("BluPay did not return a valid checkout URL.");
+            }
+
+            window.location.assign(result.paymentUrl);
+          } catch(error) {
+            setProxyMessage(
+              error instanceof Error
+                ? error.message
+                : "BluPay checkout could not be opened."
             );
+            setProxyBuying(false);
           }
-
-          if (
-            typeof result.paymentUrl !== "string" ||
-            !result.paymentUrl.startsWith("https://")
-          ) {
-            throw new Error("BluPay did not return a valid checkout URL.");
-          }
-
-          window.location.assign(result.paymentUrl);
-
-        } catch (error) {
-          setProxyMessage(
-            error instanceof Error
-              ? error.message
-              : "BluPay checkout could not be opened."
-          );
-          setProxyBuying(false);
-        }
-      }}
-    >
-      {proxyBuying ? "CREATING PAYMENT..." : "CONTINUE TO BLUPAY"}
-    </button>
-        
-    )}   </section>
+        }}
+      >
+        {proxyBuying?"CREATING PAYMENT...":"CONTINUE TO BLUPAY"}
+      </button>
+    </div>
+  </>
+)}
 </>}
         {screen === "Settings" && <>
   <div className="pagehead"><h1>Settings</h1></div>
           <div style={{ marginTop: 18, textAlign: "center" }}>
-  <h3>DollarFetch QR Code</h3>
+  <h3>Gignest Code</h3>
   <p>Scan this code to open your personal invitation link.</p>
 
   <img
