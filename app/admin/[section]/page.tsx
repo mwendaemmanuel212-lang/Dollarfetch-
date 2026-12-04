@@ -89,9 +89,13 @@ const sections: Record<string, { title: string; description: string }> = {
     title: "Active Admins",
     description: "Directory of enabled DollarFetch administrators and their contact details."
   },
-  "scratch-verification": {
+    "scratch-verification": {
     title: "Scratch Verification",
     description: "Review referrals and unlock member scratch cards."
+  },
+  "task-verification": {
+    title: "Task Verification",
+    description: "Review member task submissions and approve rewards."
   }
 };
 
