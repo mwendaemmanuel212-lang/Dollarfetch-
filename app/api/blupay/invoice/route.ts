@@ -68,10 +68,6 @@ export async function POST(request: NextRequest) {
     if (!apiKey || !shopId) {
       throw new Error("BluPay credentials are missing from the server environment.");
     }
-    if (!apiKey || !shopId) {
-      throw new Error("BluPay API key or Shop ID is missing.");
-    }
-
     const { data: pass, error: passError } = await admin
       .from("task_access_passes")
       .insert({
