@@ -523,6 +523,7 @@ async function changeActivationSetting(enabled: boolean) {
         ))}
       </div>
 
+      
       <section style={{
         ...panel,
         marginTop: 13,
@@ -537,7 +538,27 @@ async function changeActivationSetting(enabled: boolean) {
         }}>
           <strong>Financial overview</strong>
 
+          <span style={{
+            color: "#f2c66d",
+            fontSize: 9,
+            border: "1px solid #8d7846",
+            borderRadius: 20,
+            padding: "5px 8px"
+          }}>
+            AWAITING VERIFIED DATA
+          </span>
+        </div>
+
+        <div style={{
+          fontSize: 13,
+          color: "#c7d2e1",
+          marginTop: 11,
+          lineHeight: 1.6
+        }}>
+          Financial totals will appear here when verified deposit and withdrawal records are connected.
+        </div>
       </section>
+      
 
       <section style={{ marginTop: 23 }}>
         <div style={{ marginBottom: 12 }}>
