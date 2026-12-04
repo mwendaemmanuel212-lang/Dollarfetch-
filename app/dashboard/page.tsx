@@ -2377,12 +2377,20 @@ setWithdrawCryptoNetwork("USDT TRC20");
           setProxyMessage(
             `STK request accepted. Amount: KES ${result.amount}. Check your phone for the M-PESA prompt.`
           );
-        }catch(error){
+                  }catch(error){
           setProxyMessage(
             error instanceof Error?error.message:"Payment request failed."
           );
         }finally{
-            <>
+          setProxyBuying(false);
+        }
+      }}
+    >
+      {proxyBuying?"SENDING PROMPT...":"PAY WITH M-PESA"}
+    </button>
+  </>
+) : (
+  <>
     <div style={{
       marginTop:20,
       padding:15,
