@@ -2277,9 +2277,12 @@ setWithdrawCryptoNetwork("USDT TRC20");
 
             setSelectedProxyTask(null);
             setTaskProof("");
-          } catch(error) {
+                    } catch(error: any) {
             setTaskSubmitMessage(
-              error instanceof Error ? error.message : "Submission failed."
+              error?.message ||
+              error?.details ||
+              error?.hint ||
+              "Submission failed. Please try again."
             );
           } finally {
             setTaskSubmitting(false);
