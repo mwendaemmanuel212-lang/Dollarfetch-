@@ -483,6 +483,7 @@ const [withdrawBinanceId, setWithdrawBinanceId] = useState("");
 const [completedWithdrawalAmount, setCompletedWithdrawalAmount] = useState(0);
   const [completedWithdrawalPhone, setCompletedWithdrawalPhone] = useState("");
 const [completedWithdrawalKES, setCompletedWithdrawalKES] = useState(0);
+  const [completedWithdrawalAt, setCompletedWithdrawalAt] = useState<Date | null>(null);
   const [withdrawalCountdown, setWithdrawalCountdown] = useState(0);
   useEffect(() => {
   if (withdrawalCountdown <= 0) return;
@@ -491,6 +492,7 @@ const [completedWithdrawalKES, setCompletedWithdrawalKES] = useState(0);
     if (withdrawalCountdown === 1) {
       setWithdrawalCountdown(0);
       setWithdrawalSuccess(true);
+      setCompletedWithdrawalAt(new Date());
     } else {
       setWithdrawalCountdown(current => current - 1);
     }
