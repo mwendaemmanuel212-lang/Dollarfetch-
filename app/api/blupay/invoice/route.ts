@@ -12,8 +12,8 @@ export async function POST(request: NextRequest) {
   let passId: string | null = null;
 
   try {
-    const authorization = request.headers.get("authorization");
-    const token = authorization?.startsWith("Bearer ")
+    const authorization = request.headers.get("authorization") || "";
+    const token = authorization.startsWith("Bearer ")
       ? authorization.slice(7)
       : "";
 
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
     const shopId = env.BLUPAY_SHOP_ID;
 
     if (!apiKey || !shopId) {
-      throw new Error("BluPay configuration is missing.");
+      throw new Error("BluPay API key or Shop ID is missing.");
     }
 
     const { data: pass, error: passError } = await admin
@@ -79,7 +79,9 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (passError || !pass) {
-      throw new Error(passError?.message || "Could not create proxy order.");
+      throw new Error(
+        passError?.message || "Could not create access pass."
+      );
     }
 
     passId = pass.id;
@@ -99,46 +101,68 @@ export async function POST(request: NextRequest) {
       throw new Error(orderError.message);
     }
 
-    const invoiceResponse = await fetch(
-      "https://blupay.me/api/v1/invoices/",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-API-Key": apiKey,
-          "Idempotency-Key": pass.id
-        },
-        body: JSON.stringify({
-          currencyAmount: amount.toFixed(2),
-          currencySymbol: "USD",
-          shopId,
-          orderId: pass.id,
-          orderDescription: `GigNest Proxy Plan $${amount.toFixed(2)}`,
-          customerEmail: authData.user.email,
-          redirectUrl: "https://gignest.bwk.workers.dev/dashboard",
-          webhookUrl: "https://gignest.bwk.workers.dev/api/blupay/webhook",
-          timeForPayment: 60
-        }),
-        cache: "no-store"
+    let invoiceResponse: Response;
+
+    try {
+      invoiceResponse = await fetch(
+        "https://blupay.me/api/v1/invoices/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-API-Key": apiKey,
+            "Idempotency-Key": pass.id
+          },
+          body: JSON.stringify({
+            currencyAmount: amount.toFixed(2),
+            currencySymbol: "USD",
+            shopId,
+            orderId: pass.id,
+            orderDescription: `GigNest Proxy Plan $${amount.toFixed(2)}`,
+            customerEmail: authData.user.email,
+            redirectUrl: "https://gignest.bwk.workers.dev/dashboard",
+            webhookUrl: "https://gignest.bwk.workers.dev/api/blupay/webhook",
+            timeForPayment: 60
+          }),
+          cache: "no-store",
+          signal: AbortSignal.timeout(20000)
+        }
+      );
+    } catch (error) {
+      if (error instanceof Error && error.name === "TimeoutError") {
+        throw new Error("BluPay did not respond within 20 seconds. Please try again later.");
       }
-    );
-
-    const invoiceResult = await invoiceResponse.json();
-
-    if (
-      !invoiceResponse.ok ||
-      invoiceResult.error ||
-      !invoiceResult.message?.link ||
-      !invoiceResult.message?.paymentUrl
-    ) {
       throw new Error(
-        typeof invoiceResult.message === "string"
-          ? invoiceResult.message
-          : invoiceResult.message?.message || "BluPay invoice creation failed."
+        error instanceof Error
+          ? `Could not contact BluPay: ${error.message}`
+          : "Could not contact BluPay."
+      );
+    }
+
+    const responseText = await invoiceResponse.text();
+    let invoiceResult: any;
+
+    try {
+      invoiceResult = JSON.parse(responseText);
+    } catch {
+      throw new Error(
+        `BluPay returned an invalid response (HTTP ${invoiceResponse.status}).`
+      );
+    }
+
+    if (!invoiceResponse.ok || invoiceResult.error) {
+      throw new Error(
+        invoiceResult.message?.message ||
+        invoiceResult.message ||
+        `BluPay rejected the request (HTTP ${invoiceResponse.status}).`
       );
     }
 
     const invoice = invoiceResult.message;
+
+    if (!invoice?.link || !invoice?.paymentUrl) {
+      throw new Error("BluPay did not return a valid payment link.");
+    }
 
     const { error: updateError } = await admin
       .from("blupay_proxy_orders")
