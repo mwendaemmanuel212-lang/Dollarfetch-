@@ -2048,6 +2048,8 @@ setWithdrawCryptoNetwork("USDT TRC20");
         return (
           <div key={plan.amount} style={{padding:18,borderRadius:20,background:"#fff",border:"1px solid #e2e8f0",boxShadow:"0 4px 14px rgba(0,0,0,.05)"}}>
             <span style={{padding:"6px 12px",borderRadius:20,background:"#f1efff",fontSize:11,fontWeight:800}}>{plan.code}</span>
+                        {plan.recommended && <div style={{marginBottom:8}}><span style={{padding:"6px 12px",borderRadius:20,background:"#dcfce7",color:"#166534",fontSize:11,fontWeight:900}}>★ RECOMMENDED</span></div>}
+            <span style={{padding:"6px 12px",borderRadius:20,background:"#f1efff",fontSize:11,fontWeight:800}}>{plan.code}</span>
             <h3 style={{marginTop:15}}>{plan.name}</h3>
             <div style={{fontSize:36,fontWeight:900}}>${plan.amount.toFixed(2)}</div>
             <p className="muted" style={{fontSize:12}}>USD · KES amount confirmed at checkout</p>
