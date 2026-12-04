@@ -1,13 +1,12 @@
-
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-"name": "gignest",
+  "name": "gignest",
   "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-04",
   "compatibility_flags": [
-  "nodejs_compat",
-  "nodejs_compat_populate_process_env"
-],
-  "compatibility_flags": ["nodejs_compat"],
+    "nodejs_compat",
+    "nodejs_compat_populate_process_env"
+  ],
   "keep_vars": true,
   "assets": {
     "directory": ".open-next/assets",
