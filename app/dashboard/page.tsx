@@ -2036,12 +2036,14 @@ setWithdrawCryptoNetwork("USDT TRC20");
     {proxyLoading && <p>Checking active plans...</p>}
 
     <div style={{display:"grid",gap:16}}>
-      {[
-        {amount:0.76,code:"SRP",name:"Static Residential Proxy 1.0",description:"Residential proxy access for supported research and review tasks.",region:"Selected supported countries"},
-        {amount:1,code:"DCP",name:"Data Center Proxy 1.2",description:"Data center proxy access for supported online tasks.",region:"Selected supported countries"},
-        {amount:1.5,code:"RRP",name:"Residential Research Proxy",description:"Expanded access for eligible research and testing tasks.",region:"Selected supported countries"},
-        {amount:2,code:"PRP",name:"Premium Research Proxy",description:"Premium access for eligible research and testing tasks.",region:"Selected supported countries"}
-      ].map(plan=>{
+      [
+  {amount:0.76,code:"SRP",name:"Static Residential Proxy 1.0",description:"Residential proxy access for supported research and review tasks.",region:"Selected supported countries"},
+  {amount:1,code:"DCP",name:"Data Center Proxy 1.2",description:"Data center proxy access for supported online tasks.",region:"Selected supported countries"},
+  {amount:1.5,code:"RRP",name:"Residential Research Proxy",description:"Expanded access for eligible research and testing tasks.",region:"Selected supported countries"},
+  {amount:2,code:"PRP",name:"Premium Research Proxy",description:"Premium access for eligible research and testing tasks.",region:"Selected supported countries"},
+  {amount:5,code:"RCP",name:"Recommended Career Proxy",description:"Premium opportunities for Australia and New Zealand.",region:"Australia & New Zealand",recommended:true},
+  {amount:7,code:"ELP",name:"Elite Opportunity Proxy",description:"Highest-value opportunities for Australia and New Zealand.",region:"Australia & New Zealand"}
+].map(...)
         const unlocked=proxyPasses.some(p=>Number(p.package_usd)===plan.amount);
         return (
           <div key={plan.amount} style={{padding:18,borderRadius:20,background:"#fff",border:"1px solid #e2e8f0",boxShadow:"0 4px 14px rgba(0,0,0,.05)"}}>
