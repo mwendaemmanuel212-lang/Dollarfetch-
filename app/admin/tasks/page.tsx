@@ -139,6 +139,8 @@ STEP 5: Explain the required submission format.`}
           <option value="1">$1.00</option>
           <option value="1.5">$1.50</option>
           <option value="2">$2.00</option>
+          <option value="5">$5.00 — Australia & New Zealand</option>
+<option value="7">$7.00 — Australia & New Zealand</option>
         </select>
 
         <button disabled={busy} style={{
