@@ -55,14 +55,19 @@ export async function POST(request: NextRequest) {
 
     admin = createClient<any>(supabaseUrl, serviceKey);
 
-    const env = (await getCloudflareContext()).env as unknown as {
-      BLUPAY_API_KEY: string;
-      BLUPAY_SHOP_ID: string;
-    };
+        const env = (await getCloudflareContext()).env as any;
 
-    const apiKey = env.BLUPAY_API_KEY;
-    const shopId = env.BLUPAY_SHOP_ID;
+    const apiKey =
+      env?.BLUPAY_API_KEY ||
+      process.env.BLUPAY_API_KEY;
 
+    const shopId =
+      env?.BLUPAY_SHOP_ID ||
+      process.env.BLUPAY_SHOP_ID;
+
+    if (!apiKey || !shopId) {
+      throw new Error("BluPay credentials are missing from the server environment.");
+    }
     if (!apiKey || !shopId) {
       throw new Error("BluPay API key or Shop ID is missing.");
     }
