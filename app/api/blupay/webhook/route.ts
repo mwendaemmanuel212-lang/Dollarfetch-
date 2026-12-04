@@ -17,9 +17,7 @@ function verifySignature(
     .update(rawBody)
     .digest("hex");
 
-  if (!/^[a-f0-9]{64}$/i.test(signature)) {
-    return false;
-  }
+  if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
 
   return timingSafeEqual(
     Buffer.from(expected, "hex"),
@@ -28,11 +26,14 @@ function verifySignature(
 }
 
 export async function POST(request: NextRequest) {
-  let admin: ReturnType<typeof createClient> | null = null;
+  let admin: any = null;
   let eventId = "";
 
   try {
-    const { env } = await getCloudflareContext();
+    const env = (await getCloudflareContext()).env as unknown as {
+      BLUPAY_WEBHOOK_SECRET: string;
+      BLUPAY_API_KEY: string;
+    };
 
     const secret = env.BLUPAY_WEBHOOK_SECRET;
     const apiKey = env.BLUPAY_API_KEY;
@@ -44,7 +45,6 @@ export async function POST(request: NextRequest) {
     const timestamp = request.headers.get("X-BluPay-Timestamp") || "";
     const signature = request.headers.get("X-BluPay-Signature") || "";
     const headerEventId = request.headers.get("X-BluPay-Event-Id") || "";
-
     const timestampNumber = Number(timestamp);
 
     if (
@@ -70,7 +70,6 @@ export async function POST(request: NextRequest) {
     }
 
     const payload = JSON.parse(rawBody.toString("utf8"));
-
     eventId = String(payload.event_id || "");
     const eventType = String(payload.event_type || "");
     const data = payload.data || {};
@@ -90,9 +89,8 @@ export async function POST(request: NextRequest) {
       throw new Error("Supabase server configuration is missing.");
     }
 
-    admin = createClient(supabaseUrl, serviceKey);
+    admin = createClient<any>(supabaseUrl, serviceKey);
 
-    // Save the webhook event and prevent duplicate fulfilment.
     const { error: insertError } = await admin
       .from("blupay_webhook_events")
       .insert({
@@ -113,22 +111,16 @@ export async function POST(request: NextRequest) {
         .eq("event_id", eventId)
         .single();
 
-      if (existingError) {
-        throw new Error(existingError.message);
-      }
+      if (existingError) throw new Error(existingError.message);
 
       if (
         existing?.processing_status === "processed" ||
         existing?.processing_status === "ignored"
       ) {
-        return NextResponse.json({
-          success: true,
-          duplicate: true
-        });
+        return NextResponse.json({ success: true, duplicate: true });
       }
     }
 
-    // Ignore events that are not successful invoice payments.
     if (eventType !== "invoice.paid" || !invoiceLink) {
       await admin
         .from("blupay_webhook_events")
@@ -138,13 +130,9 @@ export async function POST(request: NextRequest) {
         })
         .eq("event_id", eventId);
 
-      return NextResponse.json({
-        success: true,
-        ignored: true
-      });
+      return NextResponse.json({ success: true, ignored: true });
     }
 
-    // Find the matching GigNest order.
     const { data: order, error: orderError } = await admin
       .from("blupay_proxy_orders")
       .select("*")
@@ -155,14 +143,11 @@ export async function POST(request: NextRequest) {
       throw new Error("No matching GigNest proxy order was found.");
     }
 
-    // Verify payment independently with BluPay.
     const invoiceResponse = await fetch(
       `https://blupay.me/api/v1/invoices/${encodeURIComponent(invoiceLink)}/`,
       {
         method: "GET",
-        headers: {
-          "X-API-Key": apiKey
-        },
+        headers: { "X-API-Key": apiKey },
         cache: "no-store"
       }
     );
@@ -174,7 +159,6 @@ export async function POST(request: NextRequest) {
       throw new Error("Could not independently verify the BluPay invoice.");
     }
 
-    // Validate both the webhook event and the invoice details.
     const eventStatus = String(data.status || "").toLowerCase();
     const eventOrderId = String(data.order_id || "");
     const eventCurrency = String(data.currency_symbol || "").toUpperCase();
@@ -203,7 +187,6 @@ export async function POST(request: NextRequest) {
       throw new Error("BluPay payment details do not match the order.");
     }
 
-    // Only mark an order paid if it is still pending.
     const { data: updatedOrder, error: updateOrderError } = await admin
       .from("blupay_proxy_orders")
       .update({
@@ -216,11 +199,8 @@ export async function POST(request: NextRequest) {
       .select("id")
       .maybeSingle();
 
-    if (updateOrderError) {
-      throw new Error(updateOrderError.message);
-    }
+    if (updateOrderError) throw new Error(updateOrderError.message);
 
-    // A previously paid order must not be fulfilled twice.
     if (!updatedOrder) {
       await admin
         .from("blupay_webhook_events")
@@ -236,7 +216,6 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Activate the proxy access pass after verified payment.
     const { data: activatedPass, error: passError } = await admin
       .from("task_access_passes")
       .update({
@@ -249,7 +228,6 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
 
     if (passError || !activatedPass) {
-      // Restore pending order status so payment processing can be retried.
       await admin
         .from("blupay_proxy_orders")
         .update({
@@ -264,7 +242,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Mark the webhook event as successfully processed.
     await admin
       .from("blupay_webhook_events")
       .update({
@@ -303,4 +280,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+      }
