@@ -2152,6 +2152,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
     })}
     </div>
 )}
+    </section>
         {selectedProxyTask && (
   <div style={{
     position:"fixed",
@@ -2483,7 +2484,6 @@ setWithdrawCryptoNetwork("USDT TRC20");
 )}
         </div>
       </div>
-      </section>
   </>}
         {screen === "Settings" && <>
   <div className="pagehead"><h1>Settings</h1></div>
