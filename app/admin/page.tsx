@@ -335,94 +335,7 @@ async function changeActivationSetting(enabled: boolean) {
         <div>
           <div style={{ fontSize: 23, fontWeight: 900 }}>
             BWK <span style={{ color: "#7db8ff" }}>·</span> GigNest
-                  <section style={{
-        background: "#172641",
-        border: "1px solid #344968",
-        borderRadius: 16,
-        padding: 18,
-        marginBottom: 20
-      }}>
-        <h3 style={{ marginTop: 0 }}>Activation Control</h3>
-
-        <p>
-          Status: <strong style={{
-            color: activationEnabled ? "#4ade80" : "#fbbf24"
-          }}>
-            {activationEnabled ? "ACTIVATION ON" : "ACTIVATION OFF"}
-          </strong>
-        </p>
-
-        <button
-          onClick={() => changeActivationSetting(false)}
-          disabled={!activationSettingLoaded || !activationEnabled || working === "activation-setting"}
-          style={{
-            padding: 12,
-            marginRight: 10,
-            marginBottom: 10,
-            border: 0,
-            borderRadius: 9,
-            background: "#dc2626",
-            color: "white",
-            fontWeight: 800
-          }}
-        >
-          Deactivate Activation
-        </button>
-
-        <button
-          onClick={() => changeActivationSetting(true)}
-          disabled={!activationSettingLoaded || activationEnabled || working === "activation-setting"}
-          style={{
-            padding: 12,
-            border: 0,
-            borderRadius: 9,
-            background: "#16a34a",
-            color: "white",
-            fontWeight: 800
-          }}
-        >
-          Reactivate Activation
-        </button>
-      </section>
-            <section style={{
-  background: "#172641",
-  border: "1px solid #344968",
-  borderRadius: 16,
-  padding: 18,
-  marginBottom: 20
-}}>
-  <h3 style={{ marginTop: 0 }}>Earning Methods Control</h3>
-
-  <p>
-    Status: <strong style={{
-      color: proxyOnlyMode ? "#4ade80" : "#fbbf24"
-    }}>
-      {proxyOnlyLoaded
-        ? proxyOnlyMode ? "PROXY-ONLY ON" : "ALL EARNING METHODS ON"
-        : "LOADING..."}
-    </strong>
-  </p>
-
-  <p style={{ color: "#aab8cc", fontSize: 12 }}>
-    When enabled, members can earn through GigNest Proxy task packages only.
-  </p>
-
-  <button
-    onClick={() => changeProxyOnlyMode(true)}
-    disabled={!proxyOnlyLoaded || proxyOnlyMode || working === "proxy-mode"}
-    style={{ padding: 12, marginRight: 10, marginBottom: 10 }}
-  >
-    Enable Proxy-only Mode
-  </button>
-
-  <button
-    onClick={() => changeProxyOnlyMode(false)}
-    disabled={!proxyOnlyLoaded || !proxyOnlyMode || working === "proxy-mode"}
-    style={{ padding: 12, marginBottom: 10 }}
-  >
-    Restore Other Earning Methods
-  </button>
-</section>
+                  
           </div>
           <div style={{
             color: "#8ebeff",
@@ -534,6 +447,96 @@ async function changeActivationSetting(enabled: boolean) {
         }}>
           <strong>Financial overview</strong>
 
+      <section style={{
+        background: "#172641",
+        border: "1px solid #344968",
+        borderRadius: 16,
+        padding: 18,
+        marginBottom: 20
+      }}>
+        <h3 style={{ marginTop: 0 }}>Activation Control</h3>
+
+        <p>
+          Status: <strong style={{
+            color: activationEnabled ? "#4ade80" : "#fbbf24"
+          }}>
+            {activationEnabled ? "ACTIVATION ON" : "ACTIVATION OFF"}
+          </strong>
+        </p>
+
+        <button
+          onClick={() => changeActivationSetting(false)}
+          disabled={!activationSettingLoaded || !activationEnabled || working === "activation-setting"}
+          style={{
+            padding: 12,
+            marginRight: 10,
+            marginBottom: 10,
+            border: 0,
+            borderRadius: 9,
+            background: "#dc2626",
+            color: "white",
+            fontWeight: 800
+          }}
+        >
+          Deactivate Activation
+        </button>
+
+        <button
+          onClick={() => changeActivationSetting(true)}
+          disabled={!activationSettingLoaded || activationEnabled || working === "activation-setting"}
+          style={{
+            padding: 12,
+            border: 0,
+            borderRadius: 9,
+            background: "#16a34a",
+            color: "white",
+            fontWeight: 800
+          }}
+        >
+          Reactivate Activation
+        </button>
+      </section>
+
+      <section style={{
+        background: "#172641",
+        border: "1px solid #344968",
+        borderRadius: 16,
+        padding: 18,
+        marginBottom: 20
+      }}>
+        <h3 style={{ marginTop: 0 }}>Earning Methods Control</h3>
+
+        <p>
+          Status: <strong style={{
+            color: proxyOnlyMode ? "#4ade80" : "#fbbf24"
+          }}>
+            {proxyOnlyLoaded
+              ? proxyOnlyMode ? "PROXY-ONLY ON" : "ALL EARNING METHODS ON"
+              : "LOADING..."}
+          </strong>
+        </p>
+
+        <p style={{ color: "#aab8cc", fontSize: 12 }}>
+          When enabled, members can earn through GigNest Proxy task packages only.
+        </p>
+
+        <button
+          onClick={() => changeProxyOnlyMode(true)}
+          disabled={!proxyOnlyLoaded || proxyOnlyMode || working === "proxy-mode"}
+          style={{ padding: 12, marginRight: 10, marginBottom: 10 }}
+        >
+          Enable Proxy-only Mode
+        </button>
+
+        <button
+          onClick={() => changeProxyOnlyMode(false)}
+          disabled={!proxyOnlyLoaded || !proxyOnlyMode || working === "proxy-mode"}
+          style={{ padding: 12, marginBottom: 10 }}
+        >
+          Restore Other Earning Methods
+        </button>
+      </section>
+          
           <span style={{
             color: "#f2c66d",
             fontSize: 9,
