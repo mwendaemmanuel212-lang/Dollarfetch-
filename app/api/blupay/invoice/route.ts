@@ -60,9 +60,8 @@ export async function POST(request: NextRequest) {
 
     const bindings = env as unknown as Record<string, string | undefined>;
 
-    const apiKey = bindings["BLUPAY_API_KEY"];
-    const shopId = bindings["BLUPAY_SHOP_ID"];
-
+    const apiKey = process.env["BLUPAY_API_KEY"];
+const shopId = process.env["BLUPAY_SHOP_ID"];
     if (!apiKey || !shopId) {
       throw new Error(
         `BluPay credentials unavailable. API key: ${!!apiKey}, Shop ID: ${!!shopId}`
