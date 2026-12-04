@@ -338,6 +338,7 @@ const [proxyLoading, setProxyLoading] = useState(false);
 const [selectedProxy, setSelectedProxy] = useState<number | null>(null);
 const [proxyPhone, setProxyPhone] = useState("");
 const [proxyBuying, setProxyBuying] = useState(false);
+  const [proxyBuying, setProxyBuying] = useState(false);
 const [proxyMessage, setProxyMessage] = useState("");
   const [proxyOnlyMode, setProxyOnlyMode] = useState(false);
 const [proxyOnlyLoaded, setProxyOnlyLoaded] = useState(false);
@@ -2264,71 +2265,194 @@ setWithdrawCryptoNetwork("USDT TRC20");
             <h3>Proxy checkout</h3>
             <button type="button" onClick={()=>{if(!proxyBuying)setSelectedProxy(null);}}>×</button>
           </div>
-          <p style={{textAlign:"center",color:"#64748b"}}>${selectedProxy.toFixed(2)} USD · M-Pesa</p>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:6,background:"#f1f5f9",padding:5,borderRadius:12}}>
-            <button type="button">M-Pesa</button>
-            <button type="button" disabled>BluePay</button>
-            <button type="button" disabled>Crypto</button>
-          </div>
-          <label style={{display:"block",marginTop:20,marginBottom:8}}>M-Pesa number</label>
-          <div style={{display:"flex",gap:8}}>
-            <span style={{padding:13,border:"1px solid #ddd",borderRadius:10}}>+254</span>
-            <input value={proxyPhone} onChange={e=>setProxyPhone(e.target.value)} placeholder="07XXXXXXXX" inputMode="tel" style={{flex:1,minWidth:0,padding:13,border:"1px solid #ddd",borderRadius:10}}/>
-          </div>
-          <p style={{fontSize:12,color:"#64748b"}}>Enter your M-Pesa PIN only on your phone. Never share it.</p>
           
-          <button className="primary" type="button" disabled={proxyBuying||!proxyPhone.trim()} style={{width:"100%",background:"#2349ad"}} onClick={async()=>{
-            setProxyBuying(true);
-            setProxyMessage("");
-            try{
-              const {data:sessionData}=await supabase.auth.getSession();
-              const token=sessionData.session?.access_token;
-              if(!token)throw new Error("Please log in again.");
+<p style={{textAlign:"center",color:"#64748b"}}>
+  ${selectedProxy.toFixed(2)} USD
+</p>
 
-              const response=await fetch("/api/daraja/stkpush",{
-                method:"POST",
-                headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
-                body:JSON.stringify({purpose:"task_access",package_usd:selectedProxy,phone:proxyPhone})
-              });
+<div style={{
+  display:"grid",
+  gridTemplateColumns:"1fr 1fr",
+  gap:8,
+  background:"#f1f5f9",
+  padding:5,
+  borderRadius:12
+}}>
+  <button
+    type="button"
+    onClick={()=>{
+      setProxyPaymentMethod("M-PESA");
+      setProxyMessage("");
+    }}
+    style={{
+      padding:12,
+      borderRadius:9,
+      border:0,
+      background:proxyPaymentMethod==="M-PESA"?"#16834a":"transparent",
+      color:proxyPaymentMethod==="M-PESA"?"#fff":"#333",
+      fontWeight:800
+    }}
+  >
+    M-PESA
+  </button>
 
-              const result=await response.json().catch(()=>({}));
-              if(!response.ok||!result.success){
-                throw new Error(`HTTP ${response.status}: ${result.error||result.message||"Payment request failed."}`);
-              }
+  <button
+    type="button"
+    onClick={()=>{
+      setProxyPaymentMethod("BLUPAY");
+      setProxyMessage("");
+    }}
+    style={{
+      padding:12,
+      borderRadius:9,
+      border:0,
+      background:proxyPaymentMethod==="BLUPAY"?"#2349ad":"transparent",
+      color:proxyPaymentMethod==="BLUPAY"?"#fff":"#333",
+      fontWeight:800
+    }}
+  >
+    Crypto · BluPay
+  </button>
+</div>
 
-              setProxyMessage(`STK request accepted. Amount: KES ${result.amount}. ${result.message||"Check your phone for the M-PESA prompt."}`);
-            }catch(error){
-              setProxyMessage(error instanceof Error?error.message:"Payment request failed.");
-            }finally{
-              setProxyBuying(false);
-            }
-          }}>{proxyBuying?"SENDING PROMPT...":"PAY WITH M-PESA"}</button>
+{proxyPaymentMethod==="M-PESA" ? (
+  <>
+    <label style={{display:"block",marginTop:20,marginBottom:8}}>
+      M-Pesa number
+    </label>
 
-          {proxyMessage && (
-            <div style={{
-              marginTop:14,
-              padding:13,
-              borderRadius:10,
-              background:"#f1f5f9",
-              color:"#111827",
-              fontSize:13,
-              lineHeight:1.6,
-              overflowWrap:"anywhere"
-            }}>
-              {proxyMessage}
-            </div>
-          )}
+    <div style={{display:"flex",gap:8}}>
+      <span style={{padding:13,border:"1px solid #ddd",borderRadius:10}}>
+        +254
+      </span>
+      <input
+        value={proxyPhone}
+        onChange={e=>setProxyPhone(e.target.value)}
+        placeholder="07XXXXXXXX"
+        inputMode="tel"
+        style={{flex:1,minWidth:0,padding:13,border:"1px solid #ddd",borderRadius:10}}
+      />
+    </div>
+
+    <p style={{fontSize:12,color:"#64748b"}}>
+      Enter your M-Pesa PIN only on your phone. Never share it.
+    </p>
+
+    <button
+      className="primary"
+      type="button"
+      disabled={proxyBuying||!proxyPhone.trim()}
+      style={{width:"100%",background:"#16834a"}}
+      onClick={async()=>{
+        setProxyBuying(true);
+        setProxyMessage("");
+
+        try{
+          const {data:sessionData}=await supabase.auth.getSession();
+          const token=sessionData.session?.access_token;
+
+          if(!token) throw new Error("Please log in again.");
+
+          const response=await fetch("/api/daraja/stkpush",{
+            method:"POST",
+            headers:{
+              "Content-Type":"application/json",
+              Authorization:`Bearer ${token}`
+            },
+            body:JSON.stringify({
+              purpose:"task_access",
+              package_usd:selectedProxy,
+              phone:proxyPhone
+            })
+          });
+
+          const result=await response.json().catch(()=>({}));
+
+          if(!response.ok||!result.success){
+            throw new Error(result.error||result.message||"M-PESA request failed.");
+          }
+
+          setProxyMessage(
+            `STK request accepted. Amount: KES ${result.amount}. Check your phone for the M-PESA prompt.`
+          );
+        }catch(error){
+          setProxyMessage(
+            error instanceof Error?error.message:"Payment request failed."
+          );
+        }finally{
+          setProxyBuying(false);
+        }
+      }}
+    >
+      {proxyBuying?"SENDING PROMPT...":"PAY WITH M-PESA"}
+    </button>
+  </>
+) : (
+  <>
+    <div style={{
+      marginTop:20,
+      padding:15,
+      background:"#f1f5f9",
+      borderRadius:12,
+      textAlign:"center"
+    }}>
+      <img
+        src="https://blupay.me/favicon.ico"
+        alt="BluPay"
+        style={{width:42,height:42,objectFit:"contain"}}
+      />
+      <h3>Pay securely with Crypto</h3>
+      <p style={{fontSize:13,color:"#64748b"}}>
+        Continue to BluPay to choose an available cryptocurrency and complete payment.
+      </p>
+    </div>
+
+    <button
+      className="primary"
+      type="button"
+      disabled={proxyBuying}
+      style={{width:"100%",background:"#2349ad",marginTop:15}}
+      onClick={async()=>{
+        setProxyBuying(true);
+        setProxyMessage("");
+
+        try{
+          const {data:sessionData}=await supabase.auth.getSession();
+          const token=sessionData.session?.access_token;
+
+          if(!token) throw new Error("Please log in again.");
+
+          const response=await fetch("/api/blupay/invoice",{
+            method:"POST",
+            headers:{
+              "Content-Type":"application/json",
+              Authorization:`Bearer ${token}`
+            },
+            body:JSON.stringify({
+              package_usd:selectedProxy
+            })
+          });
+
+          const result=await response.json().catch(()=>({}));
+
+          if(!response.ok||!result.success||!result.paymentUrl){
+            throw new Error(result.error||"Could not create crypto payment.");
+          }
+
+          window.location.assign(result.paymentUrl);
+        }catch(error){
+          setProxyMessage(
+            error instanceof Error?error.message:"Crypto payment failed."
+          );
+          setProxyBuying(false);
+        }
+      }}
+    >
+      {proxyBuying?"CREATING PAYMENT...":"CONTINUE TO BLUPAY"}
+    </button>
+  </>
+)}
           
-        </div>
-      </div>
-    )}
-  </section>
-</>}
-                                                                                                                                   
-        
-
-        
-        
 
         {screen === "Settings" && <>
   <div className="pagehead"><h1>Settings</h1></div>
