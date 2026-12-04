@@ -2036,7 +2036,6 @@ setWithdrawCryptoNetwork("USDT TRC20");
     {proxyLoading && <p>Checking active plans...</p>}
 
     <div style={{display:"grid",gap:16}}>
-      [
       {[
   {amount:0.76,code:"SRP",name:"Static Residential Proxy 1.0",description:"Residential proxy access for supported research and review tasks.",region:"Selected supported countries"},
   {amount:1,code:"DCP",name:"Data Center Proxy 1.2",description:"Data center proxy access for supported online tasks.",region:"Selected supported countries"},
