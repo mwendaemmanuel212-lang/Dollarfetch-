@@ -56,18 +56,29 @@ export async function POST(request: NextRequest) {
 
     admin = createClient<any>(supabaseUrl, serviceKey);
 
+    // Read secrets from Cloudflare Worker runtime bindings.
     const { env } = await getCloudflareContext({ async: true });
 
-    const bindings = env as unknown as Record<string, string | undefined>;
+    const bindings = env as unknown as Record<
+      string,
+      string | undefined
+    >;
 
-    const apiKey = process.env["BLUPAY_API_KEY"];
-const shopId = process.env["BLUPAY_SHOP_ID"];
+    const apiKey =
+      bindings.BLUPAY_API_KEY ||
+      process.env.BLUPAY_API_KEY;
+
+    const shopId =
+      bindings.BLUPAY_SHOP_ID ||
+      process.env.BLUPAY_SHOP_ID;
+
     if (!apiKey || !shopId) {
       throw new Error(
         `BluPay credentials unavailable. API key: ${!!apiKey}, Shop ID: ${!!shopId}`
       );
     }
 
+    // Create proxy access pass.
     const { data: pass, error: passError } = await admin
       .from("task_access_passes")
       .insert({
@@ -87,6 +98,7 @@ const shopId = process.env["BLUPAY_SHOP_ID"];
 
     passId = pass.id;
 
+    // Record BluPay proxy order.
     const { error: orderError } = await admin
       .from("blupay_proxy_orders")
       .insert({
@@ -102,6 +114,7 @@ const shopId = process.env["BLUPAY_SHOP_ID"];
       throw new Error(orderError.message);
     }
 
+    // Create BluPay invoice.
     let invoiceResponse: Response;
 
     try {
@@ -121,8 +134,10 @@ const shopId = process.env["BLUPAY_SHOP_ID"];
             orderId: pass.id,
             orderDescription: `GigNest Proxy Plan $${amount.toFixed(2)}`,
             customerEmail: authData.user.email,
-            redirectUrl: "https://gignest.bwk.workers.dev/dashboard",
-            webhookUrl: "https://gignest.bwk.workers.dev/api/blupay/webhook",
+            redirectUrl:
+              "https://gignest.bwk.workers.dev/dashboard",
+            webhookUrl:
+              "https://gignest.bwk.workers.dev/api/blupay/webhook",
             timeForPayment: 60
           }),
           cache: "no-store",
@@ -168,6 +183,7 @@ const shopId = process.env["BLUPAY_SHOP_ID"];
       throw new Error("BluPay did not return a valid payment link.");
     }
 
+    // Save invoice details.
     const { error: updateError } = await admin
       .from("blupay_proxy_orders")
       .update({
@@ -213,4 +229,4 @@ const shopId = process.env["BLUPAY_SHOP_ID"];
       { status: 500 }
     );
   }
-}
+      }
