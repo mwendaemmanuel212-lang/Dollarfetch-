@@ -12,6 +12,7 @@ export async function POST(request: NextRequest) {
   let passId: string | null = null;
 
   try {
+    // Validate login session.
     const authorization = request.headers.get("authorization") || "";
     const token = authorization.startsWith("Bearer ")
       ? authorization.slice(7)
@@ -24,6 +25,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Validate selected package.
     const body = await request.json();
     const amount = Number(body.package_usd);
 
@@ -34,6 +36,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Supabase configuration.
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -42,6 +45,7 @@ export async function POST(request: NextRequest) {
       throw new Error("Supabase server configuration is missing.");
     }
 
+    // Verify the authenticated member.
     const authClient = createClient(supabaseUrl, anonKey);
 
     const { data: authData, error: authError } =
@@ -56,21 +60,39 @@ export async function POST(request: NextRequest) {
 
     admin = createClient<any>(supabaseUrl, serviceKey);
 
-    // Read secrets from Cloudflare Worker runtime bindings.
-    const { env } = await getCloudflareContext({ async: true });
+    // Read credentials from Cloudflare Worker bindings.
+    let apiKey: string | undefined;
+    let shopId: string | undefined;
 
-    const bindings = env as unknown as Record<
-      string,
-      string | undefined
-    >;
+    try {
+      const cloudflareContext =
+        await getCloudflareContext({ async: true });
 
-    const apiKey =
-      bindings.BLUPAY_API_KEY ||
-      process.env.BLUPAY_API_KEY;
+      const bindings = cloudflareContext.env as Record<
+        string,
+        unknown
+      >;
 
-    const shopId =
-      bindings.BLUPAY_SHOP_ID ||
-      process.env.BLUPAY_SHOP_ID;
+      const key = bindings.BLUPAY_API_KEY;
+      const shop = bindings.BLUPAY_SHOP_ID;
+
+      if (typeof key === "string" && key.trim()) {
+        apiKey = key.trim();
+      }
+
+      if (typeof shop === "string" && shop.trim()) {
+        shopId = shop.trim();
+      }
+    } catch (contextError) {
+      console.error(
+        "Could not read Cloudflare Worker context:",
+        contextError
+      );
+    }
+
+    // Fallback to process environment variables.
+    apiKey = apiKey || process.env.BLUPAY_API_KEY?.trim();
+    shopId = shopId || process.env.BLUPAY_SHOP_ID?.trim();
 
     if (!apiKey || !shopId) {
       throw new Error(
@@ -229,4 +251,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-      }
+        }
