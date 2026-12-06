@@ -2,13 +2,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { createHmac, randomUUID } from "node:crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const NEPTUNE_URL =
-  "https://api.neptunepay.co.ke/api/v1/payments/stk-push";
+const LIPAWIN_URL = "https://lipawin.com/api/stk_push.php";
+const LIPAWIN_BUSINESS_ID = 403;
+
+function normalizePhone(value: string): string {
+  let phone = value.replace(/\D/g, "");
+
+  if (phone.startsWith("0")) {
+    phone = "254" + phone.slice(1);
+  } else if (phone.startsWith("7") || phone.startsWith("1")) {
+    phone = "254" + phone;
+  }
+
+  return phone;
+}
 
 export async function POST(request: NextRequest) {
   let admin: any = null;
@@ -27,10 +38,10 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const phone = String(body.phone || "").replace(/\s+/g, "");
+    const phone = normalizePhone(String(body.phone || ""));
     const purpose = String(body.purpose || "activation");
 
-    if (!/^(\+?254|0)?[17]\d{8}$/.test(phone)) {
+    if (!/^254[17]\d{8}$/.test(phone)) {
       return NextResponse.json(
         { error: "Enter a valid Kenyan M-PESA number." },
         { status: 400 }
@@ -72,12 +83,10 @@ export async function POST(request: NextRequest) {
 
     const cf = await getCloudflareContext({ async: true });
     const cfEnv = cf.env as Record<string, unknown>;
+    const apiKey = String(cfEnv.LIPAWIN_API_KEY || "").trim();
 
-    const publicKey = String(cfEnv.NEPTUNE_PUBLIC_KEY || "").trim();
-    const secretKey = String(cfEnv.NEPTUNE_SECRET_KEY || "").trim();
-
-    if (!publicKey || !secretKey) {
-      throw new Error("NeptunePay keys are missing.");
+    if (!apiKey) {
+      throw new Error("LipaWin API key is missing.");
     }
 
     let amount = 99;
@@ -169,37 +178,25 @@ export async function POST(request: NextRequest) {
 
     paymentId = payment.id;
 
-    const reference = `GN${payment.id}`
-      .replace(/[^a-zA-Z0-9]/g, "")
-      .slice(0, 12);
+    const reference = `GN${String(payment.id).replace(/[^a-zA-Z0-9]/g, "")}`
+      .slice(0, 20);
 
     const requestBody = {
-      phone,
       amount,
+      msisdn: phone,
+      business_id: LIPAWIN_BUSINESS_ID,
       reference,
-      description: "GigNest pay",
+      description: "GigNest payment",
     };
 
-    const timestamp = Math.floor(Date.now() / 1000).toString();
-    const nonce = randomUUID();
-    const requestJson = JSON.stringify(requestBody);
-
-    const signature = createHmac("sha256", secretKey)
-      .update(timestamp + "." + nonce + "." + requestJson)
-      .digest("hex");
-
-    const response = await fetch(NEPTUNE_URL, {
+    const response = await fetch(LIPAWIN_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        "x-public-key": publicKey,
-        "x-timestamp": timestamp,
-        "x-nonce": nonce,
-        "x-signature": signature,
-        "Idempotency-Key": `gignest-${payment.id}`,
+        "X-Api-Key": apiKey,
       },
-      body: requestJson,
+      body: JSON.stringify(requestBody),
       cache: "no-store",
       signal: AbortSignal.timeout(25000),
     });
@@ -210,15 +207,14 @@ export async function POST(request: NextRequest) {
     try {
       result = JSON.parse(responseText);
     } catch {
-      result = { message: responseText };
+      result = { error: responseText };
     }
 
-    const providerPaymentId = String(result.paymentId || "");
+    const providerPaymentId = String(result.transaction_id || "");
 
     if (!response.ok || result.success !== true || !providerPaymentId) {
       const message = String(
-        result.message || result.error?.message ||
-        result.error || "Neptune STK request failed."
+        result.error || result.message || "LipaWin STK request failed."
       );
 
       await admin.from("mpesa_stk_payments").update({
@@ -244,7 +240,7 @@ export async function POST(request: NextRequest) {
       .update({
         status: "pending",
         checkout_request_id: providerPaymentId,
-        result_description: "Neptune STK request accepted.",
+        result_description: "LipaWin STK request accepted.",
         updated_at: new Date().toISOString(),
       })
       .eq("id", payment.id);
@@ -289,4 +285,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+        }
