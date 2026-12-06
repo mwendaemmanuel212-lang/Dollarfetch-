@@ -1,5 +1,7 @@
+
 import type { Metadata, Viewport } from "next";
 import "../globals.css";
+import PWARegister from "./components/PWARegister";
 
 export const metadata: Metadata = {
   title: "GigNest | BWK",
@@ -46,6 +48,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <PWARegister />
         {children}
         <div
           dangerouslySetInnerHTML={{
