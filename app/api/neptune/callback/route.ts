@@ -2,8 +2,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 function normalizePhone(value: unknown): string {
   let phone = String(value || "").replace(/\D/g, "");
@@ -21,7 +23,6 @@ function normalizePhone(value: unknown): string {
 
 export async function POST(request: NextRequest) {
   try {
-    // Read the original body so the signature is verified correctly.
     const rawBody = await request.text();
 
     const timestamp =
@@ -47,7 +48,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const secretKey = process.env.NEPTUNE_SECRET_KEY || "";
+    // Read Neptune secret from Cloudflare Worker environment.
+    const cf = await getCloudflareContext({ async: true });
+    const cfEnv = cf.env as Record<string, unknown>;
+    const secretKey = String(cfEnv.NEPTUNE_SECRET_KEY || "").trim();
 
     if (!secretKey || !/^[a-f0-9]{64}$/i.test(suppliedSignature)) {
       return NextResponse.json(
@@ -132,7 +136,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Prevent processing the same successful payment twice.
     if (payment.status === "completed") {
       return NextResponse.json({
         received: true,
@@ -155,7 +158,10 @@ export async function POST(request: NextRequest) {
 
       if (failedError) throw failedError;
 
-      if (payment.purpose === "task_access" && payment.task_access_pass_id) {
+      if (
+        payment.purpose === "task_access" &&
+        payment.task_access_pass_id
+      ) {
         const { error } = await admin
           .from("task_access_passes")
           .update({ status: "failed" })
@@ -169,7 +175,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
-    // Verify the amount and phone before granting anything.
+    // Verify payment amount and phone before granting access.
     const receivedAmount = Number(payload.amount);
 
     if (
@@ -195,7 +201,6 @@ export async function POST(request: NextRequest) {
     const receipt = String(payload.mpesaReceiptNumber || "");
     const now = new Date().toISOString();
 
-    // Handle each payment purpose separately.
     if (payment.purpose === "deposit") {
       if (!payment.deposit_request_id) {
         throw new Error("Deposit request ID missing.");
@@ -212,6 +217,7 @@ export async function POST(request: NextRequest) {
         .eq("user_id", payment.user_id);
 
       if (error) throw error;
+
     } else if (payment.purpose === "activation") {
       const { error } = await admin
         .from("activation_requests")
@@ -226,6 +232,7 @@ export async function POST(request: NextRequest) {
         );
 
       if (error) throw error;
+
     } else if (payment.purpose === "task_access") {
       if (!payment.task_access_pass_id) {
         throw new Error("Task access pass ID missing.");
@@ -248,11 +255,12 @@ export async function POST(request: NextRequest) {
       if (!pass) {
         throw new Error("Pending task access pass not found.");
       }
+
     } else {
       throw new Error("Unsupported payment purpose.");
     }
 
-    // Mark payment completed after the relevant action succeeds.
+    // Complete the payment after its requested action succeeds.
     const { error: updateError } = await admin
       .from("mpesa_stk_payments")
       .update({
@@ -267,6 +275,7 @@ export async function POST(request: NextRequest) {
     if (updateError) throw updateError;
 
     return NextResponse.json({ received: true });
+
   } catch (error) {
     return NextResponse.json(
       {
@@ -278,4 +287,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+      }
