@@ -30,15 +30,17 @@ export default function MpesaPayment({ accessToken }: Props) {
 
     setLoading(true);
     setMessage("");
+    setSuccess(false);
 
     try {
-      const response = await fetch("/api/daraja/stkpush", {
+      const response = await fetch("/api/lipawin/stkpush", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
+          purpose: "activation",
           phone: `254${cleanPhone}`,
         }),
       });
@@ -46,7 +48,7 @@ export default function MpesaPayment({ accessToken }: Props) {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "STK Push failed.");
+        throw new Error(result.error || "LipaWin STK Push failed.");
       }
 
       setSuccess(true);
@@ -103,7 +105,7 @@ export default function MpesaPayment({ accessToken }: Props) {
 
       <div style={styles.amountRow}>
         <span>Activation fee</span>
-        <strong>$2 equivalent in KES</strong>
+        <strong>KES 99</strong>
       </div>
 
       <button
@@ -225,4 +227,3 @@ const styles: Record<string, React.CSSProperties> = {
     marginTop: 13,
   },
 };
-      
