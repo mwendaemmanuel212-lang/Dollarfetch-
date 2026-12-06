@@ -9,8 +9,13 @@ export const dynamic = "force-dynamic";
 
 function normalizePhone(value: unknown): string {
   let phone = String(value || "").replace(/\D/g, "");
-  if (phone.startsWith("0")) phone = "254" + phone.slice(1);
-  if (phone.startsWith("7") || phone.startsWith("1")) phone = "254" + phone;
+
+  if (phone.startsWith("0")) {
+    phone = "254" + phone.slice(1);
+  } else if (phone.startsWith("7") || phone.startsWith("1")) {
+    phone = "254" + phone;
+  }
+
   return phone;
 }
 
@@ -31,10 +36,16 @@ export async function POST(request: NextRequest) {
     const apiKey = String(env.LIPAWIN_API_KEY || "").trim();
 
     if (!apiKey) {
-      return NextResponse.json({ error: "LipaWin API key missing." }, { status: 500 });
+      return NextResponse.json(
+        { error: "LipaWin API key missing." },
+        { status: 500 }
+      );
     }
 
-    const signature = request.headers.get("X-Pesaflux-Signature") || "";
+    // Verify LipaWin webhook signature.
+    const signature =
+      request.headers.get("X-Pesaflux-Signature") || "";
+
     const parts = Object.fromEntries(
       signature.split(",").map((part) => {
         const [key, ...value] = part.trim().split("=");
@@ -52,7 +63,10 @@ export async function POST(request: NextRequest) {
       Math.abs(Math.floor(Date.now() / 1000) - seconds) >= 600 ||
       !/^[a-f0-9]{64}$/.test(supplied)
     ) {
-      return NextResponse.json({ error: "Invalid webhook signature." }, { status: 401 });
+      return NextResponse.json(
+        { error: "Invalid webhook signature." },
+        { status: 401 }
+      );
     }
 
     const expected = createHmac("sha256", apiKey)
@@ -65,15 +79,22 @@ export async function POST(request: NextRequest) {
       expected.length !== received.length ||
       !timingSafeEqual(expected, received)
     ) {
-      return NextResponse.json({ error: "Webhook signature verification failed." }, { status: 401 });
+      return NextResponse.json(
+        { error: "Webhook signature verification failed." },
+        { status: 401 }
+      );
     }
 
     const payload = JSON.parse(rawBody);
+
     const transactionId = String(payload.transaction_id || "");
     const status = String(payload.status || "").toLowerCase();
 
     if (!transactionId) {
-      return NextResponse.json({ error: "Transaction ID missing." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Transaction ID missing." },
+        { status: 400 }
+      );
     }
 
     if (payload.test === true) {
@@ -100,69 +121,103 @@ export async function POST(request: NextRequest) {
     if (error) throw error;
 
     if (!payment) {
-      return NextResponse.json({ error: "Payment record not found." }, { status: 404 });
+      return NextResponse.json(
+        { error: "Payment record not found." },
+        { status: 404 }
+      );
     }
 
+    // Prevent duplicate processing.
     if (payment.status === "completed") {
-      return NextResponse.json({ received: true, duplicate: true });
+      return NextResponse.json({
+        received: true,
+        duplicate: true,
+      });
     }
 
+    // Handle failed or cancelled payments.
     if (status === "failed" || status === "cancelled") {
       const { error: failedError } = await admin
         .from("mpesa_stk_payments")
         .update({
           status: "failed",
           result_code: status,
-          result_description: String(payload.result_desc || `LipaWin payment ${status}.`),
+          result_description: String(
+            payload.result_desc || `LipaWin payment ${status}.`
+          ),
           updated_at: new Date().toISOString(),
         })
         .eq("id", payment.id);
 
       if (failedError) throw failedError;
 
-      if (payment.purpose === "task_access" && payment.task_access_pass_id) {
-        await admin.from("task_access_passes")
+      if (
+        payment.purpose === "task_access" &&
+        payment.task_access_pass_id
+      ) {
+        const { error: passError } = await admin
+          .from("task_access_passes")
           .update({ status: "failed" })
           .eq("id", payment.task_access_pass_id)
           .eq("user_id", payment.user_id)
           .eq("status", "pending");
+
+        if (passError) throw passError;
       }
 
       return NextResponse.json({ received: true });
     }
 
+    // Leave non-final payment statuses pending.
     if (status !== "success") {
-      return NextResponse.json({ received: true, pending: true });
+      return NextResponse.json({
+        received: true,
+        pending: true,
+      });
     }
 
+    // Verify the paid amount.
     if (Number(payload.amount) !== Number(payment.amount)) {
-      return NextResponse.json({ error: "Payment amount mismatch." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Payment amount mismatch." },
+        { status: 400 }
+      );
     }
 
+    // Verify the payer's phone number when supplied.
     const receivedPhone = normalizePhone(payload.msisdn);
     const storedPhone = normalizePhone(payment.phone);
 
     if (receivedPhone && receivedPhone !== storedPhone) {
-      return NextResponse.json({ error: "Payment phone mismatch." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Payment phone mismatch." },
+        { status: 400 }
+      );
     }
 
     const now = new Date().toISOString();
     const receipt = String(payload.mpesa_receipt || "");
 
+    // Process the successful payment according to its purpose.
     if (payment.purpose === "activation") {
       const { error: activationError } = await admin
         .from("activation_requests")
-        .upsert({
-          user_id: payment.user_id,
-          amount: 0.76,
-          currency: "USD",
-          status: "approved",
-        }, { onConflict: "user_id" });
+        .upsert(
+          {
+            user_id: payment.user_id,
+            amount: 0.76,
+            currency: "USD",
+            status: "approved",
+          },
+          { onConflict: "user_id" }
+        );
 
       if (activationError) throw activationError;
 
     } else if (payment.purpose === "deposit") {
-      if (!payment.deposit_request_id) throw new Error("Deposit request ID missing.");
+      if (!payment.deposit_request_id) {
+        throw new Error("Deposit request ID missing.");
+      }
 
       const { error: depositError } = await admin
         .from("deposit_requests")
@@ -177,7 +232,9 @@ export async function POST(request: NextRequest) {
       if (depositError) throw depositError;
 
     } else if (payment.purpose === "task_access") {
-      if (!payment.task_access_pass_id) throw new Error("Access pass ID missing.");
+      if (!payment.task_access_pass_id) {
+        throw new Error("Access pass ID missing.");
+      }
 
       const { data: pass, error: passError } = await admin
         .from("task_access_passes")
@@ -192,12 +249,16 @@ export async function POST(request: NextRequest) {
         .maybeSingle();
 
       if (passError) throw passError;
-      if (!pass) throw new Error("Pending access pass not found.");
+
+      if (!pass) {
+        throw new Error("Pending access pass not found.");
+      }
 
     } else {
       throw new Error("Unsupported payment purpose.");
     }
 
+    // Mark the payment completed after its purpose is processed.
     const { error: updateError } = await admin
       .from("mpesa_stk_payments")
       .update({
@@ -214,8 +275,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ received: true });
 
   } catch (error) {
-    return NextResponse.json({
-      error: error instanceof Error ? error.message : "LipaWin webhook failed.",
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error:
+          error instanceof Error
+            ? error.message
+            : "LipaWin webhook failed.",
+      },
+      { status: 500 }
+    );
   }
-                   
+          }
