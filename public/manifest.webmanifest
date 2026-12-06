@@ -1,3 +1,4 @@
+
 {
   "id": "/",
   "name": "GigNest",
@@ -11,10 +12,10 @@
   "theme_color": "#7024D6",
   "icons": [
     {
-      "src": "/gignest-icon.svg",
+      "src": "/gignest-icon.svg?v=3",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
