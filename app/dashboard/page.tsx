@@ -2364,6 +2364,33 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
   >
     Crypto · BluPay
   </button>
+  <button
+  type="button"
+  onClick={()=>{
+    setProxyPaymentMethod("PAYPAL");
+    setProxyMessage("");
+  }}
+  style={{
+    padding:12,
+    borderRadius:9,
+    border:0,
+    background:proxyPaymentMethod==="PAYPAL"?"#fff":"transparent",
+    color:"#003087",
+    fontWeight:800
+  }}
+>
+  <img
+    src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-mark-color.svg"
+    alt="PayPal"
+    style={{
+      width:25,
+      height:20,
+      objectFit:"contain",
+      verticalAlign:"middle"
+    }}
+  />
+  PayPal
+</button>
 </div>
 <button
   type="button"
