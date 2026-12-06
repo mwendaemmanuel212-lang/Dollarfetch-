@@ -2551,7 +2551,7 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
       {proxyBuying?"SENDING PROMPT...":"PAY WITH M-PESA"}
     </button>
   </>
-) : (
+) : proxyPaymentMethod==="BLUPAY" ? (
   <>
     <div style={{
       marginTop:20,
@@ -2639,6 +2639,93 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
         }}
       >
         {proxyBuying?"CREATING PAYMENT...":"CONTINUE TO BLUPAY"}
+      </button>
+    </div>
+  </>
+) : (
+  <>
+    <div style={{
+      marginTop:20,
+      padding:15,
+      background:"#f1f5f9",
+      borderRadius:12,
+      textAlign:"center"
+    }}>
+      <img
+        src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg"
+        alt="PayPal"
+        style={{width:140,height:45,objectFit:"contain"}}
+      />
+
+      <h3>Pay securely with PayPal</h3>
+
+      <p style={{fontSize:13,color:"#64748b"}}>
+        You will be redirected to PayPal to approve your USD payment.
+      </p>
+
+      {proxyMessage && (
+        <div style={{
+          marginTop:12,
+          padding:12,
+          borderRadius:10,
+          background:"#fee2e2",
+          color:"#991b1b",
+          fontSize:13
+        }}>
+          {proxyMessage}
+        </div>
+      )}
+
+      <button
+        className="primary"
+        type="button"
+        disabled={proxyBuying}
+        style={{width:"100%",background:"#003087",marginTop:15}}
+        onClick={async()=>{
+          setProxyBuying(true);
+          setProxyMessage("");
+
+          try {
+            const {data:sessionData,error:sessionError} =
+              await supabase.auth.getSession();
+
+            if(sessionError) throw sessionError;
+
+            const token=sessionData.session?.access_token;
+            if(!token) throw new Error("Please log in again.");
+
+            const response=await fetch("/api/paypal/create-order",{
+              method:"POST",
+              headers:{
+                "Content-Type":"application/json",
+                Authorization:`Bearer ${token}`
+              },
+              body:JSON.stringify({package_usd:selectedProxy})
+            });
+
+            const result=await response.json().catch(()=>({}));
+
+            if(!response.ok||!result.success){
+              throw new Error(result.error||"Could not create PayPal order.");
+            }
+
+            if(
+              typeof result.approvalUrl!=="string"||
+              !result.approvalUrl.startsWith("https://")
+            ){
+              throw new Error("PayPal did not return a valid approval link.");
+            }
+
+            window.location.assign(result.approvalUrl);
+          } catch(error) {
+            setProxyMessage(
+              error instanceof Error?error.message:"PayPal checkout failed."
+            );
+            setProxyBuying(false);
+          }
+        }}
+      >
+        {proxyBuying?"OPENING PAYPAL...":"CONTINUE TO PAYPAL"}
       </button>
     </div>
   </>
