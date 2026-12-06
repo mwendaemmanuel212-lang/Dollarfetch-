@@ -1,26 +1,45 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const runtime = "nodejs";
 
+function normalizePhone(value: unknown): string {
+  let phone = String(value || "").replace(/\D/g, "");
+
+  if (phone.startsWith("0")) {
+    phone = "254" + phone.slice(1);
+  }
+
+  if (phone.startsWith("7") || phone.startsWith("1")) {
+    phone = "254" + phone;
+  }
+
+  return phone;
+}
+
 export async function POST(request: NextRequest) {
   try {
+    // Read the original body so the signature is verified correctly.
     const rawBody = await request.text();
 
-    const timestamp = request.headers.get("x-neptune-timestamp") || "";
+    const timestamp =
+      request.headers.get("x-neptune-timestamp-v2") || "";
+
     const suppliedSignature = (
-      request.headers.get("x-neptune-signature") || ""
-    ).replace(/^sha256=/i, "").toLowerCase();
+      request.headers.get("x-neptune-signature-v2") || ""
+    )
+      .replace(/^sha256=/i, "")
+      .trim()
+      .toLowerCase();
 
     const timestampNumber = Number(timestamp);
 
     if (
       !timestamp ||
       !Number.isFinite(timestampNumber) ||
-      Math.abs(Math.floor(Date.now() / 1000) - timestampNumber) > 300
+      Math.abs(Math.floor(Date.now() / 1000) - timestampNumber) >= 300
     ) {
       return NextResponse.json(
         { error: "Invalid or expired webhook timestamp." },
@@ -28,28 +47,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const cfEnv = getCloudflareContext().env as unknown as
-      Record<string, string | undefined>;
+    const secretKey = process.env.NEPTUNE_SECRET_KEY || "";
 
-    const secretKey = cfEnv.NEPTUNE_SECRET_KEY || "";
-
-    if (!secretKey || !suppliedSignature) {
+    if (!secretKey || !/^[a-f0-9]{64}$/i.test(suppliedSignature)) {
       return NextResponse.json(
-        { error: "Webhook configuration missing." },
+        { error: "Webhook configuration or signature missing." },
         { status: 401 }
       );
     }
 
+    // Neptune v2 signature: timestamp + "." + raw request body.
     const expectedSignature = createHmac("sha256", secretKey)
       .update(timestamp + "." + rawBody)
-      .digest("hex");
+      .digest();
 
-    const expectedBuffer = Buffer.from(expectedSignature, "hex");
-    const suppliedBuffer = Buffer.from(suppliedSignature, "hex");
+    const receivedSignature = Buffer.from(suppliedSignature, "hex");
 
     if (
-      expectedBuffer.length !== suppliedBuffer.length ||
-      !timingSafeEqual(expectedBuffer, suppliedBuffer)
+      expectedSignature.length !== receivedSignature.length ||
+      !timingSafeEqual(expectedSignature, receivedSignature)
     ) {
       return NextResponse.json(
         { error: "Invalid webhook signature." },
@@ -77,14 +93,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+    if (
+      (event === "payment.success" && paymentStatus !== "success") ||
+      (event === "payment.failed" && paymentStatus !== "failed")
+    ) {
+      return NextResponse.json(
+        { error: "Webhook event and payment status do not match." },
+        { status: 400 }
+      );
+    }
 
-    if (!url || !serviceKey) {
+    const supabaseUrl =
+      process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+
+    const serviceRoleKey =
+      process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+
+    if (!supabaseUrl || !serviceRoleKey) {
       throw new Error("Supabase server configuration missing.");
     }
 
-    const admin = createClient(url, serviceKey, {
+    const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false },
     });
 
@@ -103,117 +132,150 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Prevent processing the same successful payment twice.
     if (payment.status === "completed") {
-      return NextResponse.json({ received: true, duplicate: true });
+      return NextResponse.json({
+        received: true,
+        duplicate: true,
+      });
     }
 
-    if (event === "payment.success" && paymentStatus !== "success") {
-      return NextResponse.json(
-        { error: "Payment status does not match success event." },
-        { status: 400 }
-      );
-    }
-
-    if (event === "payment.failed" && paymentStatus !== "failed") {
-      return NextResponse.json(
-        { error: "Payment status does not match failed event." },
-        { status: 400 }
-      );
-    }
-
-    if (event === "payment.success") {
-      const receivedAmount = Number(payload.amount);
-      const receivedPhone = String(payload.phone || "").replace(/\D/g, "");
-
-      if (
-        !Number.isFinite(receivedAmount) ||
-        receivedAmount !== Number(payment.amount)
-      ) {
-        return NextResponse.json(
-          { error: "Payment amount mismatch." },
-          { status: 400 }
-        );
-      }
-
-      if (
-        receivedPhone &&
-        receivedPhone !== String(payment.phone).replace(/\D/g, "")
-      ) {
-        return NextResponse.json(
-          { error: "Payment phone number mismatch." },
-          { status: 400 }
-        );
-      }
-
-      const receipt = String(payload.mpesaReceiptNumber || "");
-
-      if (payment.purpose === "deposit") {
-        if (!payment.deposit_request_id) {
-          throw new Error("Deposit request ID missing.");
-        }
-
-        const { error } = await admin
-          .from("deposit_requests")
-          .update({
-            payment_reference: receipt || providerPaymentId,
-            sender_phone: payment.phone,
-            status: "pending",
-          })
-          .eq("id", payment.deposit_request_id)
-          .eq("user_id", payment.user_id);
-
-        if (error) throw error;
-      } else {
-        const { error } = await admin
-          .from("activation_requests")
-          .upsert(
-            {
-              user_id: payment.user_id,
-              amount: 2,
-              currency: "USD",
-              status: "pending",
-            },
-            { onConflict: "user_id" }
-          );
-
-        if (error) throw error;
-      }
-
-      const { error: updateError } = await admin
-        .from("mpesa_stk_payments")
-        .update({
-          status: "completed",
-          result_code: "0",
-          result_description: "Neptune payment successful.",
-          mpesa_receipt_number: receipt || null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", payment.id);
-
-      if (updateError) throw updateError;
-    } else {
-      const { error } = await admin
+    if (event === "payment.failed") {
+      const { error: failedError } = await admin
         .from("mpesa_stk_payments")
         .update({
           status: "failed",
           result_code: "failed",
-          result_description: "Neptune payment failed.",
+          result_description: String(
+            payload.failureKind || "Neptune payment failed."
+          ),
           updated_at: new Date().toISOString(),
         })
         .eq("id", payment.id);
 
-      if (error) throw error;
+      if (failedError) throw failedError;
+
+      if (payment.purpose === "task_access" && payment.task_access_pass_id) {
+        const { error } = await admin
+          .from("task_access_passes")
+          .update({ status: "failed" })
+          .eq("id", payment.task_access_pass_id)
+          .eq("user_id", payment.user_id)
+          .eq("status", "pending");
+
+        if (error) throw error;
+      }
+
+      return NextResponse.json({ received: true });
     }
+
+    // Verify the amount and phone before granting anything.
+    const receivedAmount = Number(payload.amount);
+
+    if (
+      !Number.isFinite(receivedAmount) ||
+      receivedAmount !== Number(payment.amount)
+    ) {
+      return NextResponse.json(
+        { error: "Payment amount mismatch." },
+        { status: 400 }
+      );
+    }
+
+    const receivedPhone = normalizePhone(payload.phone);
+    const storedPhone = normalizePhone(payment.phone);
+
+    if (receivedPhone && receivedPhone !== storedPhone) {
+      return NextResponse.json(
+        { error: "Payment phone number mismatch." },
+        { status: 400 }
+      );
+    }
+
+    const receipt = String(payload.mpesaReceiptNumber || "");
+    const now = new Date().toISOString();
+
+    // Handle each payment purpose separately.
+    if (payment.purpose === "deposit") {
+      if (!payment.deposit_request_id) {
+        throw new Error("Deposit request ID missing.");
+      }
+
+      const { error } = await admin
+        .from("deposit_requests")
+        .update({
+          payment_reference: receipt || providerPaymentId,
+          sender_phone: payment.phone,
+          status: "pending",
+        })
+        .eq("id", payment.deposit_request_id)
+        .eq("user_id", payment.user_id);
+
+      if (error) throw error;
+    } else if (payment.purpose === "activation") {
+      const { error } = await admin
+        .from("activation_requests")
+        .upsert(
+          {
+            user_id: payment.user_id,
+            amount: 0.76,
+            currency: "USD",
+            status: "approved",
+          },
+          { onConflict: "user_id" }
+        );
+
+      if (error) throw error;
+    } else if (payment.purpose === "task_access") {
+      if (!payment.task_access_pass_id) {
+        throw new Error("Task access pass ID missing.");
+      }
+
+      const { data: pass, error: passError } = await admin
+        .from("task_access_passes")
+        .update({
+          status: "active",
+          activated_at: now,
+        })
+        .eq("id", payment.task_access_pass_id)
+        .eq("user_id", payment.user_id)
+        .eq("status", "pending")
+        .select("id")
+        .maybeSingle();
+
+      if (passError) throw passError;
+
+      if (!pass) {
+        throw new Error("Pending task access pass not found.");
+      }
+    } else {
+      throw new Error("Unsupported payment purpose.");
+    }
+
+    // Mark payment completed after the relevant action succeeds.
+    const { error: updateError } = await admin
+      .from("mpesa_stk_payments")
+      .update({
+        status: "completed",
+        result_code: "0",
+        result_description: "Neptune payment successful.",
+        mpesa_receipt_number: receipt || null,
+        updated_at: now,
+      })
+      .eq("id", payment.id);
+
+    if (updateError) throw updateError;
 
     return NextResponse.json({ received: true });
   } catch (error) {
     return NextResponse.json(
       {
-        error: error instanceof Error
-          ? error.message
-          : "Webhook processing failed.",
+        error:
+          error instanceof Error
+            ? error.message
+            : "Webhook processing failed.",
       },
       { status: 500 }
     );
   }
-  }
+}
