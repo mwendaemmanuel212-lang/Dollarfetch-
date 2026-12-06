@@ -3,12 +3,9 @@ import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
 
-export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ size: string }> }
-) {
-  const { size: requestedSize } = await params;
-  const size = Number(requestedSize);
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const size = Number(url.searchParams.get("size"));
 
   if (size !== 192 && size !== 512) {
     return new Response("Invalid icon size", { status: 404 });
