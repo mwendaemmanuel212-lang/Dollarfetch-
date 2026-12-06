@@ -2550,6 +2550,19 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
     >
       {proxyBuying?"SENDING PROMPT...":"PAY WITH M-PESA"}
     </button>
+        {proxyMessage && (
+      <div style={{
+        marginTop:12,
+        padding:12,
+        borderRadius:10,
+        background:"#fee2e2",
+        color:"#991b1b",
+        fontSize:13,
+        overflowWrap:"anywhere"
+      }}>
+        {proxyMessage}
+      </div>
+    )}
   </>
 ) : proxyPaymentMethod==="BLUPAY" ? (
   <>
