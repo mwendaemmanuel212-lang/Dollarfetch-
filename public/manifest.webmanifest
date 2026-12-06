@@ -11,15 +11,9 @@
   "theme_color": "#7024D6",
   "icons": [
     {
-      "src": "/gignest-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/gignest-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "/gignest-icon.svg?v=8",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
