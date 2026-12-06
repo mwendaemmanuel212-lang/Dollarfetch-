@@ -12,9 +12,15 @@
   "theme_color": "#7024D6",
   "icons": [
     {
-      "src": "/gignest-icon.svg?v=3",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/api/pwa-icon/192?v=4",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/api/pwa-icon/512?v=4",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
