@@ -795,7 +795,7 @@ const [completedWithdrawalKES, setCompletedWithdrawalKES] = useState(0);
 
       if (!token) throw new Error("Please log in again.");
 
-      const response = await fetch("/api/daraja/stkpush", {
+      const response = await fetch("/api/lipawin/stkpush", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -940,7 +940,7 @@ async function submitDeposit() {
 
     if (!token) throw new Error("Please log in again.");
 
-    const response = await fetch("/api/daraja/stkpush", {
+    const response = await fetch("/api/lipawin/stkpush", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -2517,7 +2517,7 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
 
           if(!token) throw new Error("Please log in again.");
 
-          const response=await fetch("/api/daraja/stkpush",{
+          const response=await fetch("/api/lipawin/stkpush",{
             method:"POST",
             headers:{
               "Content-Type":"application/json",
