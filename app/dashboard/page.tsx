@@ -2323,7 +2323,7 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
 
 <div style={{
   display:"grid",
-  gridTemplateColumns:"1fr 1fr",
+  gridTemplateColumns:"1fr 1fr 1fr",
   gap:8,
   background:"#f1f5f9",
   padding:5,
