@@ -241,7 +241,7 @@ export async function POST(request: NextRequest) {
       description,
     };
 
-    const response = await fetch(
+        const response = await fetch(
       "https://api.kinaracloud.co.ke/v1/start",
       {
         method: "POST",
@@ -251,11 +251,21 @@ export async function POST(request: NextRequest) {
         },
         body: JSON.stringify(requestBody),
         cache: "no-store",
+        signal: AbortSignal.timeout(20000),
       }
     );
 
-    const result = await response.json().catch(() => ({}));
+    const responseText = await response.text();
 
+    let result: Record<string, unknown> = {};
+
+    try {
+      result = JSON.parse(responseText);
+    } catch {
+      result = {
+        message: responseText || `Provider returned HTTP ${response.status}`,
+      };
+    }
     const checkoutRequestId = String(
       result.checkout_request_id || ""
     );
