@@ -448,6 +448,93 @@ useEffect(() => {
       mounted = false;
     };
   }, [user?.id]);
+  useEffect(() => {
+  if (!user?.id) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const paypalStatus = params.get("paypal");
+
+  if (paypalStatus === "cancel") {
+    setProxyMessage("PayPal payment was cancelled.");
+    window.history.replaceState({}, "", "/dashboard");
+    return;
+  }
+
+  if (paypalStatus !== "return") return;
+
+  const orderId = params.get("token");
+
+  if (!orderId) {
+    setProxyMessage("PayPal order reference is missing.");
+    window.history.replaceState({}, "", "/dashboard");
+    return;
+  }
+
+  let mounted = true;
+
+  async function confirmPayPalPayment() {
+    setProxyBuying(true);
+    setProxyMessage("Verifying your PayPal payment...");
+
+    try {
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Please log in again.");
+
+      const response = await fetch("/api/paypal/capture-order", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ orderId })
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "PayPal payment verification failed.");
+      }
+
+      const passesResponse = await fetch("/api/task-access/passes", {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store"
+      });
+
+      const passesResult = await passesResponse.json();
+
+      if (!passesResponse.ok) {
+        throw new Error("Payment confirmed, but proxy access could not refresh.");
+      }
+
+      if (mounted) {
+        setProxyPasses(passesResult.passes || []);
+        setProxyMessage("Payment successful! Your proxy plan is now activated.");
+      }
+    } catch (error) {
+      if (mounted) {
+        setProxyMessage(
+          error instanceof Error
+            ? error.message
+            : "Could not verify PayPal payment."
+        );
+      }
+    } finally {
+      if (mounted) setProxyBuying(false);
+      window.history.replaceState({}, "", "/dashboard");
+    }
+  }
+
+  confirmPayPalPayment();
+
+  return () => {
+    mounted = false;
+  };
+}, [user?.id]);
   const [method, setMethod] = useState("M-PESA");
   const [phone, setPhone] = useState("");
   const [reference, setReference] = useState("");
