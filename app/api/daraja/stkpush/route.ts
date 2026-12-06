@@ -6,6 +6,10 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const FITYPAY_URL = "https://api.kinaracloud.co.ke/v1/start";
+const WEBHOOK_URL =
+  "https://gignest.bwk.workers.dev/api/fitypay/webhook";
+
 function normalizePhone(value: string) {
   const digits = value.replace(/\D/g, "");
 
@@ -24,17 +28,32 @@ function normalizePhone(value: string) {
   return null;
 }
 
+function normalizeProductToken(value: unknown) {
+  let token = String(value || "").trim();
+
+  // Remove accidental wrapping quotes.
+  token = token.replace(/^["']|["']$/g, "").trim();
+
+  // Avoid sending "Bearer Bearer TOKEN".
+  token = token.replace(/^Bearer\s+/i, "").trim();
+
+  return token;
+}
+
 export async function POST(request: NextRequest) {
   let admin: any = null;
   let paymentId: number | null = null;
   let taskAccessPassId: string | null = null;
 
   try {
-    const token = (request.headers.get("authorization") || "")
-      .replace(/^Bearer /i, "")
+    const authorization =
+      request.headers.get("authorization") || "";
+
+    const userToken = authorization
+      .replace(/^Bearer\s+/i, "")
       .trim();
 
-    if (!token) {
+    if (!userToken) {
       return NextResponse.json(
         { error: "Please log in again." },
         { status: 401 }
@@ -48,14 +67,20 @@ export async function POST(request: NextRequest) {
     const cfEnv = getCloudflareContext().env as unknown as
       Record<string, string | undefined>;
 
-    const productToken = cfEnv.FITYPAY_PRODUCT_TOKEN || "";
+    const productToken = normalizeProductToken(
+      cfEnv.FITYPAY_PRODUCT_TOKEN
+    );
 
-    if (!url || !anon || !service || !productToken) {
+    if (!url || !anon || !service) {
       return NextResponse.json(
-        {
-          error:
-            "FityPay or Supabase payment configuration is incomplete.",
-        },
+        { error: "Supabase payment configuration is incomplete." },
+        { status: 500 }
+      );
+    }
+
+    if (!productToken) {
+      return NextResponse.json(
+        { error: "FityPay Product Token is missing." },
         { status: 500 }
       );
     }
@@ -64,7 +89,8 @@ export async function POST(request: NextRequest) {
       auth: { persistSession: false },
     });
 
-    const { data, error: authError } = await auth.auth.getUser(token);
+    const { data, error: authError } =
+      await auth.auth.getUser(userToken);
 
     if (authError || !data.user) {
       return NextResponse.json(
@@ -101,7 +127,9 @@ export async function POST(request: NextRequest) {
 
     if (purpose === "deposit" || purpose === "task_access") {
       if (purpose === "deposit") {
-        depositRequestId = String(body.deposit_request_id || "");
+        depositRequestId = String(
+          body.deposit_request_id || ""
+        );
 
         if (!depositRequestId) {
           return NextResponse.json(
@@ -110,12 +138,13 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        const { data: deposit, error: depositError } = await admin
-          .from("deposit_requests")
-          .select("id, amount, currency, method, status")
-          .eq("id", depositRequestId)
-          .eq("user_id", data.user.id)
-          .maybeSingle();
+        const { data: deposit, error: depositError } =
+          await admin
+            .from("deposit_requests")
+            .select("id, amount, currency, method, status")
+            .eq("id", depositRequestId)
+            .eq("user_id", data.user.id)
+            .maybeSingle();
 
         if (depositError) throw depositError;
 
@@ -179,16 +208,17 @@ export async function POST(request: NextRequest) {
       amount = Math.ceil(usdAmount * rate);
 
       if (purpose === "task_access") {
-        const { data: pass, error: passError } = await admin
-          .from("task_access_passes")
-          .insert({
-            user_id: data.user.id,
-            package_usd: packageUsd,
-            amount_kes: amount,
-            status: "pending",
-          })
-          .select("id")
-          .single();
+        const { data: pass, error: passError } =
+          await admin
+            .from("task_access_passes")
+            .insert({
+              user_id: data.user.id,
+              package_usd: packageUsd,
+              amount_kes: amount,
+              status: "pending",
+            })
+            .select("id")
+            .single();
 
         if (passError || !pass) {
           throw new Error(
@@ -201,19 +231,20 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const { data: payment, error: insertError } = await admin
-      .from("mpesa_stk_payments")
-      .insert({
-        user_id: data.user.id,
-        phone,
-        amount,
-        status: "initiating",
-        purpose,
-        deposit_request_id: depositRequestId,
-        task_access_pass_id: taskAccessPassId,
-      })
-      .select("id")
-      .single();
+    const { data: payment, error: insertError } =
+      await admin
+        .from("mpesa_stk_payments")
+        .insert({
+          user_id: data.user.id,
+          phone,
+          amount,
+          status: "initiating",
+          purpose,
+          deposit_request_id: depositRequestId,
+          task_access_pass_id: taskAccessPassId,
+        })
+        .select("id")
+        .single();
 
     if (insertError || !payment) {
       throw new Error(
@@ -222,9 +253,6 @@ export async function POST(request: NextRequest) {
     }
 
     paymentId = payment.id;
-
-    const webhookUrl =
-      "https://gignest.bwk.workers.dev/api/fitypay/webhook";
 
     const description =
       purpose === "activation"
@@ -236,36 +264,37 @@ export async function POST(request: NextRequest) {
     const requestBody = {
       phone,
       amount,
-      webhook_url: webhookUrl,
-      reference: "GigNest",
+      webhook_url: WEBHOOK_URL,
+      reference: `GIGNEST-${payment.id}`,
       description,
     };
 
-        const response = await fetch(
-      "https://api.kinaracloud.co.ke/v1/start",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${productToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody),
-        cache: "no-store",
-        signal: AbortSignal.timeout(20000),
-      }
-    );
+    const response = await fetch(FITYPAY_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${productToken}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(requestBody),
+      cache: "no-store",
+      signal: AbortSignal.timeout(25000),
+    });
 
     const responseText = await response.text();
 
-    let result: Record<string, unknown> = {};
+    let result: Record<string, any>;
 
     try {
       result = JSON.parse(responseText);
     } catch {
       result = {
-        message: responseText || `Provider returned HTTP ${response.status}`,
+        message:
+          responseText ||
+          `FityPay returned HTTP ${response.status}`,
       };
     }
+
     const checkoutRequestId = String(
       result.checkout_request_id || ""
     );
@@ -277,15 +306,23 @@ export async function POST(request: NextRequest) {
     ) {
       const message = String(
         result.message ||
+          result.error?.message ||
           result.error ||
           "FityPay STK Push request failed."
+      );
+
+      const providerCode = String(
+        result.code || result.error?.code || ""
       );
 
       await admin
         .from("mpesa_stk_payments")
         .update({
           status: "failed",
-          result_description: message,
+          result_description:
+            providerCode
+              ? `${providerCode}: ${message}`
+              : message,
           updated_at: new Date().toISOString(),
         })
         .eq("id", payment.id);
@@ -298,7 +335,12 @@ export async function POST(request: NextRequest) {
       }
 
       return NextResponse.json(
-        { error: message },
+        {
+          success: false,
+          error: message,
+          provider_code: providerCode || null,
+          provider_status: response.status,
+        },
         { status: 502 }
       );
     }
@@ -308,7 +350,8 @@ export async function POST(request: NextRequest) {
       .update({
         status: "pending",
         checkout_request_id: checkoutRequestId,
-        result_description: "FityPay STK request accepted.",
+        result_description:
+          "FityPay STK request accepted.",
         updated_at: new Date().toISOString(),
       })
       .eq("id", payment.id);
@@ -329,7 +372,9 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     const errorMessage =
-      error instanceof Error ? error.message : "Payment error.";
+      error instanceof Error
+        ? error.message
+        : "Payment error.";
 
     if (admin && paymentId !== null) {
       await admin
@@ -354,5 +399,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
-  
+      }
