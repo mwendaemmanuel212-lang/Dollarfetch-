@@ -566,6 +566,7 @@ const [withdrawPaypalEmail, setWithdrawPaypalEmail] = useState("");
   const [withdrawCryptoAddress, setWithdrawCryptoAddress] = useState("");
 const [withdrawCryptoNetwork, setWithdrawCryptoNetwork] = useState("USDT TRC20");
 const [withdrawBinanceId, setWithdrawBinanceId] = useState("");
+  const [withdrawSpendaAddress, setWithdrawSpendaAddress] = useState("");
   const [withdrawalSuccess, setWithdrawalSuccess] = useState(false);
   const [withdrawalTransactionId, setWithdrawalTransactionId] = useState("");
 const [completedWithdrawalAmount, setCompletedWithdrawalAmount] = useState(0);
@@ -1042,17 +1043,24 @@ async function submitWithdrawal() {
     return;
   }
 
-    const destination = withdrawMethod === "PayPal"
+      const destination = withdrawMethod === "PayPal"
     ? withdrawPaypalEmail.trim()
-    : withdrawMethod === "Crypto"
-      ? `${withdrawCryptoNetwork} | ${withdrawCryptoAddress.trim()}`
-      : withdrawMethod === "Binance"
-        ? withdrawBinanceId.trim()
-        : withdrawPhone.trim();
+    : withdrawMethod === "Spenda"
+      ? withdrawSpendaAddress.trim()
+      : withdrawMethod === "Crypto"
+        ? `${withdrawCryptoNetwork} | ${withdrawCryptoAddress.trim()}`
+        : withdrawMethod === "Binance"
+          ? withdrawBinanceId.trim()
+          : withdrawPhone.trim();
 
   if (withdrawMethod === "PayPal") {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destination)) {
       setMessage("Enter a valid PayPal email address.");
+      return;
+    }
+      } else if (withdrawMethod === "Spenda") {
+    if (!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(destination)) {
+      setMessage("Enter a valid Spenda TRON (TRC20) wallet address.");
       return;
     }
   } else if (withdrawMethod === "M-PESA") {
@@ -1112,6 +1120,7 @@ p_destination_details: destination,
     setWithdrawCryptoAddress("");
 setWithdrawBinanceId("");
 setWithdrawCryptoNetwork("USDT TRC20");
+    setWithdrawSpendaAddress("");
   } catch (error) {
     setMessage(
       error instanceof Error ? error.message : "Withdrawal request failed."
@@ -1766,13 +1775,15 @@ setWithdrawCryptoNetwork("USDT TRC20");
 </div>
 
 <p style={{ fontWeight: 700, marginTop: "12px" }}>
-    {withdrawMethod === "PayPal"
-    ? "PayPal email:"
-    : withdrawMethod === "Crypto"
-      ? "Crypto wallet:"
-      : withdrawMethod === "Binance"
-        ? "Binance Pay ID / UID:"
-        : "M-PESA number:"}
+        {withdrawMethod === "PayPal"
+      ? "PayPal email:"
+      : withdrawMethod === "Spenda"
+        ? "Spenda USDT TRC20 address:"
+        : withdrawMethod === "Crypto"
+          ? "Crypto wallet:"
+          : withdrawMethod === "Binance"
+            ? "Binance Pay ID / UID:"
+            : "M-PESA number:"}
 </p>
 
 <p style={{ fontSize: "18px", color: "#6d28d9", fontWeight: 800 }}>
@@ -1914,6 +1925,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
             <option value="PayPal">PayPal — Available</option>
             <option value="Crypto">Crypto — Available</option>
             <option value="Binance">Binance — Available</option>
+            <option value="Spenda">Spenda USDT (TRC20)</option>
           </select>
         </div>
 
@@ -1922,6 +1934,16 @@ setWithdrawCryptoNetwork("USDT TRC20");
             <img src="https://cdn.simpleicons.org/paypal/003087" alt="PayPal" style={{ width: "110px", height: "40px", objectFit: "contain" }} />
             <label>PayPal email address</label>
             <input type="email" value={withdrawPaypalEmail} onChange={e => setWithdrawPaypalEmail(e.target.value)} placeholder="Enter your PayPal email" />
+          </div>
+          ) : withdrawMethod === "Spenda" ? (
+          <div className="field">
+            <label>Spenda USDT receiving address (TRON/TRC20)</label>
+            <input
+              value={withdrawSpendaAddress}
+              onChange={e => setWithdrawSpendaAddress(e.target.value.trim())}
+              placeholder="Enter your Spenda TRON wallet address"
+            />
+            <small>Use your TRON (TRC20) receiving address only.</small>
           </div>
         ) : withdrawMethod === "Crypto" ? (
           <div className="field">
