@@ -1937,17 +1937,24 @@ setWithdrawCryptoNetwork("USDT TRC20");
           </div>
           ) : withdrawMethod === "Spenda" ? (
           <div className="field">
-            <img
-  src="https://www.google.com/s2/favicons?domain=spenda.africa&sz=256"
-  alt="Spenda"
+            <div
   style={{
-    width: "55px",
-    height: "55px",
-    objectFit: "contain",
-    display: "block",
-    marginBottom: "12px"
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    background: "#ffffff",
+    border: "1px solid #e5e7eb",
+    borderRadius: "12px",
+    padding: "10px 18px",
+    marginBottom: "12px",
+    fontSize: "25px",
+    fontWeight: 800,
+    letterSpacing: "-1px",
+    color: "#202b3a"
   }}
-/>
+>
+  spenda
+</div>
             <label>Spenda USDT receiving address (TRON/TRC20)</label>
             <input
               value={withdrawSpendaAddress}
