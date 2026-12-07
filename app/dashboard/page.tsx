@@ -2513,7 +2513,8 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
             You can review the payment details before confirming.
           </li>
           <li>
-            We do not promise guaranteed earnings or instant profits.
+           Completed tasks are reviewed within 2–3 hours. Approved tasks
+receive rewards, while tasks that are not approved receive no rewards.
           </li>
         </ul>
 
