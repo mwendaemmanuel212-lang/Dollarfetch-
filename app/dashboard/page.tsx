@@ -2155,11 +2155,37 @@ setWithdrawCryptoNetwork("USDT TRC20");
       <h3>Where are you paying from?</h3>
       <p className="muted">Local currency prices are estimates. M-Pesa payments are charged in KES.</p>
       <select defaultValue="Kenya (+254) · KES" style={{width:"100%",padding:14,borderRadius:12,border:"1px solid #ddd",background:"#fff"}}>
-        <option>Kenya (+254) · KES</option>
-        <option>United States · USD</option>
-        <option>United Kingdom · GBP</option>
-        <option>Other country · USD</option>
-      </select>
+  <option>Kenya (+254) · KES</option>
+  <option>United States · USD</option>
+  <option>United Kingdom · GBP</option>
+  <option>Canada · CAD</option>
+  <option>Australia · AUD</option>
+  <option>New Zealand · NZD</option>
+  <option>India · INR</option>
+  <option>Pakistan · PKR</option>
+  <option>United Arab Emirates · AED</option>
+  <option>Saudi Arabia · SAR</option>
+  <option>Qatar · QAR</option>
+  <option>Germany · EUR</option>
+  <option>France · EUR</option>
+  <option>Netherlands · EUR</option>
+  <option>Spain · EUR</option>
+  <option>Italy · EUR</option>
+  <option>Turkey · TRY</option>
+  <option>China · CNY</option>
+  <option>Japan · JPY</option>
+  <option>Singapore · SGD</option>
+  <option>Malaysia · MYR</option>
+  <option>Brazil · BRL</option>
+  <option>Other country · USD</option>
+</select>
+<button
+  type="button"
+  onClick={()=>setProxyMessage("Invalid location. Please select your current country.")}
+  style={{width:"100%",marginTop:12,padding:14,borderRadius:12,border:"1px solid #2349ad",background:"#eff6ff",color:"#2349ad",fontWeight:800}}
+>
+  🇺🇸 USA / 🇳🇿 New Zealand — CONTINUE WITH FREE PLAN
+</button>
     </div>
 
     {proxyMessage && <div className="notice">{proxyMessage}</div>}
@@ -2778,13 +2804,34 @@ next step starts here! 🚀
   >
     <option value="">Select your country</option>
     <option value="Kenya">🇰🇪 Kenya</option>
-    <option value="Nigeria">🇳🇬 Nigeria</option>
-    <option value="Tanzania">🇹🇿 Tanzania</option>
-    <option value="Uganda">🇺🇬 Uganda</option>
-    <option value="Ghana">🇬🇭 Ghana</option>
-    <option value="South Africa">🇿🇦 South Africa</option>
-    <option value="Rwanda">🇷🇼 Rwanda</option>
-    <option value="Zambia">🇿🇲 Zambia</option>
+<option value="Nigeria">🇳🇬 Nigeria</option>
+<option value="Tanzania">🇹🇿 Tanzania</option>
+<option value="Uganda">🇺🇬 Uganda</option>
+<option value="Ghana">🇬🇭 Ghana</option>
+<option value="South Africa">🇿🇦 South Africa</option>
+<option value="Rwanda">🇷🇼 Rwanda</option>
+<option value="Zambia">🇿🇲 Zambia</option>
+<option value="United States">🇺🇸 United States</option>
+<option value="United Kingdom">🇬🇧 United Kingdom</option>
+<option value="Canada">🇨🇦 Canada</option>
+<option value="Australia">🇦🇺 Australia</option>
+<option value="New Zealand">🇳🇿 New Zealand</option>
+<option value="India">🇮🇳 India</option>
+<option value="Pakistan">🇵🇰 Pakistan</option>
+<option value="United Arab Emirates">🇦🇪 UAE</option>
+<option value="Saudi Arabia">🇸🇦 Saudi Arabia</option>
+<option value="Qatar">🇶🇦 Qatar</option>
+<option value="Germany">🇩🇪 Germany</option>
+<option value="France">🇫🇷 France</option>
+<option value="Netherlands">🇳🇱 Netherlands</option>
+<option value="Spain">🇪🇸 Spain</option>
+<option value="Italy">🇮🇹 Italy</option>
+<option value="Turkey">🇹🇷 Turkey</option>
+<option value="China">🇨🇳 China</option>
+<option value="Japan">🇯🇵 Japan</option>
+<option value="Singapore">🇸🇬 Singapore</option>
+<option value="Malaysia">🇲🇾 Malaysia</option>
+<option value="Brazil">🇧🇷 Brazil</option>
   </select>
 
   {blupayCountry && (
