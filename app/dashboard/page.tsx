@@ -339,6 +339,7 @@ const [selectedProxy, setSelectedProxy] = useState<number | null>(null);
 const [proxyPhone, setProxyPhone] = useState("");
 const [proxyBuying, setProxyBuying] = useState(false);
 const [proxyPaymentMethod, setProxyPaymentMethod] = useState<"M-PESA" | "BLUPAY" | "PAYPAL" | "SPENDA">("M-PESA");
+const [blupayCountry, setBlupayCountry] = useState("");
   const [spendaTxHash, setSpendaTxHash] = useState("");
 const [proxyMessage, setProxyMessage] = useState("");
   const [proxyOnlyMode, setProxyOnlyMode] = useState(false);
@@ -2638,8 +2639,79 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
       />
       <h3>Pay securely with Crypto</h3>
       <p style={{fontSize:13,color:"#64748b"}}>
-        Continue to BluPay to complete your payment securely.
+  Select your country and follow the instructions to pay using cryptocurrency.
+</p>
+
+<div style={{marginTop:16,textAlign:"left"}}>
+  <label style={{display:"block",fontWeight:700,marginBottom:8}}>
+    Where are you paying from?
+  </label>
+
+  <select
+    value={blupayCountry}
+    onChange={(e)=>setBlupayCountry(e.target.value)}
+    style={{width:"100%",padding:12,borderRadius:8,border:"1px solid #cbd5e1",background:"#fff"}}
+  >
+    <option value="">Select your country</option>
+    <option value="Kenya">🇰🇪 Kenya</option>
+    <option value="Nigeria">🇳🇬 Nigeria</option>
+    <option value="Tanzania">🇹🇿 Tanzania</option>
+    <option value="Uganda">🇺🇬 Uganda</option>
+    <option value="Ghana">🇬🇭 Ghana</option>
+    <option value="South Africa">🇿🇦 South Africa</option>
+    <option value="Rwanda">🇷🇼 Rwanda</option>
+    <option value="Zambia">🇿🇲 Zambia</option>
+  </select>
+
+  {blupayCountry && (
+    <div style={{marginTop:14,padding:13,background:"#fff",borderRadius:10}}>
+      <h4>Getting cryptocurrency in {blupayCountry}</h4>
+      <p style={{fontSize:13,color:"#475569"}}>
+        Use an exchange or wallet that supports the cryptocurrency and network shown on your BluPay invoice.
       </p>
+
+      <p style={{fontSize:13}}>
+        {blupayCountry==="Nigeria"
+          ? "Example: Quidax or Binance."
+          : blupayCountry==="South Africa"
+          ? "Example: Luno or Binance."
+          : "Example: Binance or Trust Wallet."}
+      </p>
+
+      <h4>Blockchain network examples</h4>
+      <ul style={{fontSize:13,paddingLeft:20,lineHeight:1.8}}>
+        <li>TRON — TRC20</li>
+        <li>Ethereum — ERC20</li>
+        <li>BNB Smart Chain — BEP20</li>
+        <li>Bitcoin — BTC</li>
+        <li>Solana — SOL</li>
+      </ul>
+
+      <p style={{fontSize:12,color:"#b45309"}}>
+        Only use a cryptocurrency and network actually offered on your BluPay invoice.
+      </p>
+
+      <h4>How to complete your payment</h4>
+      <ol style={{fontSize:13,paddingLeft:20,lineHeight:1.8}}>
+        <li>Select your GigNest proxy package.</li>
+        <li>Tap CONTINUE TO BLUPAY to create your payment invoice.</li>
+        <li>On BluPay, check the payment amount.</li>
+        <li>Select an available cryptocurrency and check its network.</li>
+        <li>Copy the payment address displayed by BluPay.</li>
+        <li>Open your wallet or exchange and choose Send or Withdraw.</li>
+        <li>Select the same cryptocurrency and exact same network.</li>
+        <li>Paste the BluPay payment address and enter the required amount.</li>
+        <li>Check the address, network, amount and transaction fee.</li>
+        <li>Confirm the transfer and return to GigNest.</li>
+        <li>Wait for payment confirmation and automatic proxy activation.</li>
+      </ol>
+
+      <p style={{fontSize:12,color:"#b91c1c"}}>
+        IMPORTANT: Copy the payment address from BluPay, not your own wallet address. Never use a different network. Never share your wallet password or recovery phrase.
+      </p>
+    </div>
+  )}
+</div>
 
       {proxyMessage && (
         <div style={{
@@ -2658,7 +2730,7 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
       <button
         className="primary"
         type="button"
-        disabled={proxyBuying}
+        disabled={proxyBuying || !blupayCountry}
         style={{width:"100%",background:"#2349ad",marginTop:15}}
         onClick={async () => {
           setProxyBuying(true);
