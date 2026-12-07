@@ -338,7 +338,8 @@ const [proxyLoading, setProxyLoading] = useState(false);
 const [selectedProxy, setSelectedProxy] = useState<number | null>(null);
 const [proxyPhone, setProxyPhone] = useState("");
 const [proxyBuying, setProxyBuying] = useState(false);
-const [proxyPaymentMethod, setProxyPaymentMethod] = useState<"M-PESA" | "BLUPAY" | "PAYPAL">("M-PESA");
+const [proxyPaymentMethod, setProxyPaymentMethod] = useState<"M-PESA" | "BLUPAY" | "PAYPAL" | "SPENDA">("M-PESA");
+  const [spendaTxHash, setSpendaTxHash] = useState("");
 const [proxyMessage, setProxyMessage] = useState("");
   const [proxyOnlyMode, setProxyOnlyMode] = useState(false);
 const [proxyOnlyLoaded, setProxyOnlyLoaded] = useState(false);
@@ -2410,7 +2411,7 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
 
 <div style={{
   display:"grid",
-  gridTemplateColumns:"1fr 1fr 1fr",
+  gridTemplateColumns:"1fr 1fr",
   gap:8,
   background:"#f1f5f9",
   padding:5,
@@ -2477,6 +2478,23 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
     }}
   />
   PayPal
+</button>
+  <button
+  type="button"
+  onClick={()=>{
+    setProxyPaymentMethod("SPENDA");
+    setProxyMessage("");
+  }}
+  style={{
+    padding:12,
+    borderRadius:9,
+    border:0,
+    background:proxyPaymentMethod==="SPENDA"?"#16a085":"transparent",
+    color:proxyPaymentMethod==="SPENDA"?"#fff":"#333",
+    fontWeight:800
+  }}
+>
+  Spenda · USDT
 </button>
 </div>
 {proxyPaymentMethod==="M-PESA" ? (
@@ -2655,6 +2673,105 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
       </button>
     </div>
   </>
+) : proxyPaymentMethod==="SPENDA" ? (
+    <div style={{marginTop:20,padding:16,background:"#f1f5f9",borderRadius:12}}>
+    <h3>Pay with Spenda USDT</h3>
+    <p style={{fontSize:13,color:"#475569"}}>
+      Send exactly ${selectedProxy?.toFixed(2)} USDT using the TRON (TRC20) network.
+    </p>
+
+    <p style={{fontSize:12,fontWeight:700}}>GigNest receiving address</p>
+    <div style={{padding:12,background:"#fff",borderRadius:8,overflowWrap:"anywhere"}}>
+      TFugFLXaV7vfkYSxqqDrGsGcVZUr26jpjy
+    </div>
+
+    <button
+      type="button"
+      onClick={()=>navigator.clipboard.writeText("TFugFLXaV7vfkYSxqqDrGsGcVZUr26jpjy")}
+      style={{marginTop:8,padding:10,width:"100%"}}
+    >
+      Copy wallet address
+    </button>
+
+    <p style={{fontSize:12,color:"#b45309"}}>
+      Select TRON/TRC20 in Spenda. Do not send Ethereum or ERC20 USDT to this address.
+    </p>
+
+    <label style={{display:"block",marginTop:14,marginBottom:7}}>
+      Transaction hash
+    </label>
+    <input
+      value={spendaTxHash}
+      onChange={e=>setSpendaTxHash(e.target.value.trim())}
+      placeholder="Paste your transaction hash"
+      style={{width:"100%",padding:13,border:"1px solid #cbd5e1",borderRadius:9}}
+    />
+
+    <button
+      className="primary"
+      type="button"
+      disabled={proxyBuying||spendaTxHash.length!==64}
+      style={{width:"100%",marginTop:14,background:"#16a085"}}
+      onClick={async()=>{
+        setProxyBuying(true);
+        setProxyMessage("");
+
+        try{
+          const {data:sessionData}=await supabase.auth.getSession();
+          const token=sessionData.session?.access_token;
+
+          if(!token) throw new Error("Please log in again.");
+
+          const response=await fetch("/api/crypto-proxy/verify",{
+            method:"POST",
+            headers:{
+              "Content-Type":"application/json",
+              Authorization:`Bearer ${token}`
+            },
+            body:JSON.stringify({
+              network:"TRC20",
+              tx_hash:spendaTxHash,
+              package_usd:selectedProxy
+            })
+          });
+
+          const result=await response.json();
+
+          if(!response.ok||!result.success){
+            throw new Error(result.error||"USDT payment verification failed.");
+          }
+
+          const passesResponse=await fetch("/api/task-access/passes",{
+            headers:{Authorization:`Bearer ${token}`},
+            cache:"no-store"
+          });
+
+          const passesResult=await passesResponse.json();
+
+          if(passesResponse.ok){
+            setProxyPasses(passesResult.passes||[]);
+          }
+
+          setSpendaTxHash("");
+          setProxyMessage("USDT payment verified! Your proxy plan is activated.");
+        }catch(error){
+          setProxyMessage(
+            error instanceof Error?error.message:"Payment verification failed."
+          );
+        }finally{
+          setProxyBuying(false);
+        }
+      }}
+    >
+      {proxyBuying?"VERIFYING PAYMENT...":"VERIFY USDT & ACTIVATE PLAN"}
+    </button>
+
+    {proxyMessage && (
+      <p style={{marginTop:12,fontSize:13,overflowWrap:"anywhere"}}>
+        {proxyMessage}
+      </p>
+    )}
+  </div>
 ) : (
   <>
     <div style={{
