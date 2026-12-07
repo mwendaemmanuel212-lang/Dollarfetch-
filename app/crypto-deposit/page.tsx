@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 const WALLETS = {
   TRC20: "TFugFLXaV7vfkYSxqqDrGsGcVZUr26jpjy",
@@ -20,16 +21,26 @@ export default function CryptoDepositPage() {
     setMessage("");
 
     if (!txHash.trim() || !amount || Number(amount) <= 0) {
-      setMessage("Enter a valid USDT amount and transaction hash.");
+      setMessage("Enter a valid amount and transaction hash.");
       return;
     }
 
     setLoading(true);
 
     try {
+      const { data, error } = await supabase.auth.getSession();
+
+      if (error || !data.session?.access_token) {
+        setMessage("Please log in again before submitting.");
+        return;
+      }
+
       const response = await fetch("/api/crypto-deposit/verify", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session.access_token}`,
+        },
         body: JSON.stringify({
           network,
           tx_hash: txHash.trim(),
@@ -40,8 +51,7 @@ export default function CryptoDepositPage() {
       const result = await response.json();
 
       setMessage(
-        result.message || result.error ||
-        "Verification response received."
+        result.message || result.error || "Verification response received."
       );
 
       if (response.ok && result.success) {
@@ -49,7 +59,7 @@ export default function CryptoDepositPage() {
         setAmount("");
       }
     } catch {
-      setMessage("Could not contact the verification service. Try again later.");
+      setMessage("Could not contact verification service. Try again later.");
     } finally {
       setLoading(false);
     }
@@ -68,7 +78,7 @@ export default function CryptoDepositPage() {
           </p>
           <h1 className="mt-2 text-3xl font-bold">Deposit USDT</h1>
           <p className="mt-2 text-gray-300">
-            Deposit USDT using TRC20 or BEP20.
+            Deposit using TRC20 or BEP20.
           </p>
         </header>
 
@@ -95,7 +105,7 @@ export default function CryptoDepositPage() {
           </div>
 
           <p className="mb-2 mt-5 text-sm text-gray-300">
-            Send USDT to this {network} address:
+            Deposit address ({network}):
           </p>
 
           <div className="break-all rounded-xl bg-[#100b20] p-4 text-sm">
@@ -121,7 +131,7 @@ export default function CryptoDepositPage() {
           <h2 className="text-xl font-bold">Submit your transaction</h2>
 
           <label className="block text-sm text-gray-300">
-            Amount sent (USDT)
+            Amount sent
           </label>
           <input
             type="number"
@@ -150,7 +160,7 @@ export default function CryptoDepositPage() {
             disabled={loading}
             className="w-full rounded-xl bg-purple-600 p-4 font-bold disabled:opacity-50"
           >
-            {loading ? "Submitting..." : "Submit for verification"}
+            {loading ? "Verifying..." : "Submit for verification"}
           </button>
 
           {message && (
@@ -161,10 +171,10 @@ export default function CryptoDepositPage() {
         </form>
 
         <p className="text-center text-xs text-gray-400">
-          Deposits are credited only after server-side blockchain
-          verification. Never send funds on the wrong network.
+          Funds are credited only after blockchain verification.
+          Never send funds on the wrong network.
         </p>
       </div>
     </main>
   );
-                  }
+}
