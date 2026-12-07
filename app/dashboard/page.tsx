@@ -2156,6 +2156,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
       <p className="muted">Local currency prices are estimates. M-Pesa payments are charged in KES.</p>
       <select defaultValue="Kenya (+254) · KES" style={{width:"100%",padding:14,borderRadius:12,border:"1px solid #ddd",background:"#fff"}}>
   <option>Kenya (+254) · KES</option>
+        <option>Nigeria (+234) · NGN</option>
   <option>United States · USD</option>
   <option>United Kingdom · GBP</option>
   <option>Canada · CAD</option>
