@@ -2530,9 +2530,9 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
         lineHeight:1.7,
         marginTop:14
       }}>
-        Proxy activation does not guarantee earnings or complete
-        anonymity. Rewards depend on eligible tasks being completed
-        and approved.
+        Get started today! Activate your proxy and unlock
+access to GigNest tasks and opportunities. Your
+next step starts here! 🚀
       </p>
 
       <button
