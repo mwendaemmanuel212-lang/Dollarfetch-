@@ -26,7 +26,8 @@ function fail(message: string, status = 400) {
 export async function POST(request: NextRequest) {
   try {
     const token = (request.headers.get("authorization") || "")
-      .replace(/^Bearer /i, "").trim();
+      .replace(/^Bearer /i, "")
+      .trim();
 
     if (!token) return fail("Please log in again.", 401);
 
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest) {
     let fromAddress = "";
     let actualAmount = 0;
     let blockNumber = 0;
-    let tokenContract = CONTRACTS[network];
+    const tokenContract = CONTRACTS[network];
 
     if (network === "TRC20") {
       const cf = await getCloudflareContext({ async: true });
@@ -84,50 +85,55 @@ export async function POST(request: NextRequest) {
         throw new Error("TRONGRID_API_KEY is missing in Cloudflare.");
       }
 
-      const query = new URLSearchParams({
-        only_confirmed: "true",
-        only_to: "true",
-        limit: "200",
-        contract_address: CONTRACTS.TRC20,
+      // Look up events for this exact transaction hash.
+      const eventUrl =
+        `https://api.trongrid.io/v1/transactions/${txHash}/events` +
+        "?only_confirmed=true&limit=200";
+
+      const response = await fetch(eventUrl, {
+        headers: {
+          Accept: "application/json",
+          "TRON-PRO-API-KEY": apiKey,
+        },
+        cache: "no-store",
       });
 
-      const response = await fetch(
-        `https://api.trongrid.io/v1/accounts/${WALLETS.TRC20}/transactions/trc20?${query}`,
-        {
-          headers: {
-            Accept: "application/json",
-            "TRON-PRO-API-KEY": apiKey,
-          },
-          cache: "no-store",
-        }
-      );
-
       if (!response.ok) {
-        throw new Error("Could not check TRON blockchain. Try again later.");
+        throw new Error("Could not check the TRON transaction. Try again later.");
       }
 
       const result = await response.json();
-      const transaction = (result.data || []).find(
-        (item: any) =>
-          String(item.transaction_id || "").toLowerCase() === txHash &&
-          String(item.to || "").toLowerCase() === WALLETS.TRC20.toLowerCase() &&
-          String(item.token_info?.address || "").toLowerCase() ===
-            CONTRACTS.TRC20.toLowerCase() &&
-          item.type === "Transfer"
-      );
 
-      if (!transaction) {
+      const event = (result.data || []).find((item: any) => {
+        const eventResult = item.result || {};
+
+        return (
+          String(item.transaction_id || "").toLowerCase() === txHash &&
+          String(item.contract_address || "").toLowerCase() ===
+            CONTRACTS.TRC20.toLowerCase() &&
+          String(item.event_name || "").toLowerCase() === "transfer" &&
+          String(eventResult.to || "").toLowerCase() ===
+            WALLETS.TRC20.toLowerCase()
+        );
+      });
+
+      if (!event) {
         return fail(
-          "Confirmed TRC20 USDT transfer to the GigNest wallet was not found."
+          "No confirmed USDT transfer to the GigNest TRON wallet was found."
         );
       }
 
-      actualAmount =
-        Number(transaction.value) /
-        Math.pow(10, Number(transaction.token_info?.decimals ?? 6));
+      const eventResult = event.result || {};
 
-      fromAddress = String(transaction.from || "");
-      blockNumber = Number(transaction.block_number || 0);
+      actualAmount =
+        Number(eventResult.value) / 1_000_000;
+
+      fromAddress = String(eventResult.from || "");
+      blockNumber = Number(event.block_number || 0);
+
+      if (!fromAddress || !blockNumber) {
+        return fail("The TRON transaction details are incomplete.");
+      }
     } else {
       const response = await fetch("https://bsc-dataseed.binance.org/", {
         method: "POST",
@@ -167,15 +173,29 @@ export async function POST(request: NextRequest) {
         }
       );
 
+      if (!currentResponse.ok) {
+        throw new Error("Could not check BNB block confirmations.");
+      }
+
       const currentResult = await currentResponse.json();
+
+      if (!currentResult.result) {
+        throw new Error("Could not read the current BNB block.");
+      }
+
       const currentBlock = Number(BigInt(currentResult.result));
       blockNumber = Number(BigInt(receipt.blockNumber));
 
       if (currentBlock - blockNumber < 15) {
-        return fail("Transaction is not confirmed enough yet. Try again shortly.");
+        return fail(
+          "Transaction is not confirmed enough yet. Try again shortly."
+        );
       }
 
-      const recipient = WALLETS.BEP20.slice(2).toLowerCase().padStart(64, "0");
+      const recipient = WALLETS.BEP20
+        .slice(2)
+        .toLowerCase()
+        .padStart(64, "0");
 
       const transfer = (receipt.logs || []).find((log: any) =>
         String(log.address).toLowerCase() === CONTRACTS.BEP20.toLowerCase() &&
@@ -198,7 +218,9 @@ export async function POST(request: NextRequest) {
       actualAmount <= 0 ||
       Math.abs(actualAmount - submittedAmount) > 0.00001
     ) {
-      return fail("The submitted amount does not match the blockchain transfer.");
+      return fail(
+        "The submitted amount does not match the blockchain transfer."
+      );
     }
 
     const { data: depositId, error: creditError } = await admin.rpc(
@@ -219,22 +241,24 @@ export async function POST(request: NextRequest) {
       if (creditError.message?.includes("already been used")) {
         return fail("This transaction has already been credited.");
       }
+
       throw new Error(creditError.message);
     }
 
     return NextResponse.json({
       success: true,
-      message: `${actualAmount.toFixed(2)} USDT transfer verified and credited.`,
+      message: `${actualAmount.toFixed(2)} transfer verified and credited.`,
       deposit_id: depositId,
     });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Deposit verification failed.";
+      error instanceof Error
+        ? error.message
+        : "Deposit verification failed.";
 
     return NextResponse.json(
       { success: false, message },
       { status: 500 }
     );
   }
-      }
-        
+}
