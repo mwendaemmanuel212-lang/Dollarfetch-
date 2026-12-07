@@ -340,6 +340,7 @@ const [proxyPhone, setProxyPhone] = useState("");
 const [proxyBuying, setProxyBuying] = useState(false);
 const [proxyPaymentMethod, setProxyPaymentMethod] = useState<"M-PESA" | "BLUPAY" | "PAYPAL" | "SPENDA">("M-PESA");
 const [blupayCountry, setBlupayCountry] = useState("");
+  const [showProxyReason, setShowProxyReason] = useState(false);
   const [spendaTxHash, setSpendaTxHash] = useState("");
 const [proxyMessage, setProxyMessage] = useState("");
   const [proxyOnlyMode, setProxyOnlyMode] = useState(false);
@@ -2213,7 +2214,11 @@ setWithdrawCryptoNetwork("USDT TRC20");
     className="primary"
     style={{background:"#2349ad"}}
 disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading||activationStatus!=="active"}
-    onClick={()=>{setSelectedProxy(plan.amount);setProxyMessage("");}}
+    onClick={()=>{
+  setSelectedProxy(plan.amount);
+  setProxyMessage("");
+  setShowProxyReason(true);
+}}
   >
   {proxyPasses.some(p=>Number(p.package_usd)===plan.amount)?"PLAN ACTIVATED":"ACTIVATE THIS PROXY"}
   </button>
@@ -2437,8 +2442,126 @@ disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading
     <p style={{fontSize:12,color:"#64748b",marginTop:16}}>
       Payment is for task access. Earnings are not guaranteed; rewards depend on eligible work being completed and approved.
     </p>
+{selectedProxy!==null && showProxyReason && (
+  <div style={{
+    position:"fixed",
+    inset:0,
+    zIndex:10000,
+    background:"rgba(0,0,0,.78)",
+    display:"flex",
+    alignItems:"center",
+    justifyContent:"center",
+    padding:18,
+    overflowY:"auto"
+  }}>
+    <div style={{
+      width:"100%",
+      maxWidth:480,
+      maxHeight:"90vh",
+      overflowY:"auto",
+      background:"#fff",
+      color:"#111827",
+      borderRadius:18,
+      padding:22
+    }}>
+      <h2 style={{
+        textAlign:"center",
+        color:"#2349ad",
+        marginTop:0
+      }}>
+        Why activate a proxy?
+      </h2>
 
-    {selectedProxy!==null && (
+      <p style={{
+        fontSize:14,
+        lineHeight:1.8,
+        color:"#475569",
+        textAlign:"center"
+      }}>
+        At GigNest, we believe in transparency, honesty and fairness.
+        Before making any payment, we want you to understand why
+        proxy activation is required and what your payment covers.
+      </p>
+
+      <div style={{
+        background:"#eff6ff",
+        padding:14,
+        borderRadius:12
+      }}>
+        <h4>Why is activation required?</h4>
+        <p style={{fontSize:13,lineHeight:1.8}}>
+          Activation gives you access to the proxy services and
+          eligible tasks included in your selected GigNest plan.
+          It is part of our platform's service-access requirements.
+        </p>
+
+        <h4>Our transparency promise</h4>
+        <ul style={{fontSize:13,lineHeight:1.8,paddingLeft:20}}>
+          <li>
+            Your activation payment is made to GigNest for platform
+            services, not as a personal payment to a staff member
+            or agent.
+          </li>
+          <li>
+            The payment supports platform operations and the
+            provision of proxy services.
+          </li>
+          <li>
+            Your selected plan and price are displayed before payment.
+          </li>
+          <li>
+            You can review the payment details before confirming.
+          </li>
+          <li>
+            We do not promise guaranteed earnings or instant profits.
+          </li>
+        </ul>
+
+        <h4>What does activation provide?</h4>
+        <p style={{fontSize:13,lineHeight:1.8}}>
+          Access to the proxy features and eligible tasks included
+          in your selected plan, subject to the plan's terms.
+        </p>
+      </div>
+
+      <p style={{
+        fontSize:12,
+        color:"#b45309",
+        lineHeight:1.7,
+        marginTop:14
+      }}>
+        Proxy activation does not guarantee earnings or complete
+        anonymity. Rewards depend on eligible tasks being completed
+        and approved.
+      </p>
+
+      <button
+        type="button"
+        className="primary"
+        style={{
+          width:"100%",
+          background:"#2349ad",
+          marginTop:12
+        }}
+        onClick={()=>setShowProxyReason(false)}
+      >
+        CONTINUE TO PAYMENT
+      </button>
+
+      <button
+        type="button"
+        style={{width:"100%",marginTop:8}}
+        onClick={()=>{
+          setShowProxyReason(false);
+          setSelectedProxy(null);
+        }}
+      >
+        CANCEL
+      </button>
+    </div>
+  </div>
+)}
+    {selectedProxy!==null && !showProxyReason && (
       <div onClick={()=>{if(!proxyBuying)setSelectedProxy(null);}} style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.75)",display:"flex",alignItems:"flex-end",justifyContent:"center"}}>
         <div onClick={e=>e.stopPropagation()} style={{width:"100%",maxWidth:560,background:"#fff",borderRadius:"22px 22px 0 0",padding:20,paddingBottom:30,color:"#111827"}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
