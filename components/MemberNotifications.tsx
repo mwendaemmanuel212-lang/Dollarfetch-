@@ -126,6 +126,7 @@ export default function MemberNotifications() {
     []
   );
 
+  // Corrected phone push registration.
   const createOrRestoreSubscription = useCallback(async () => {
     if (
       !("Notification" in window) ||
@@ -133,7 +134,7 @@ export default function MemberNotifications() {
       !("PushManager" in window)
     ) {
       throw new Error(
-        "Phone notifications are not supported by this installed app."
+        "Phone notifications are not supported by this browser."
       );
     }
 
@@ -144,36 +145,41 @@ export default function MemberNotifications() {
     const user = await withTimeout(supabase.auth.getUser());
 
     if (user.error || !user.data.user) {
-      throw new Error("Please sign in to register phone notifications.");
+      throw new Error("Please sign in again to register phone notifications.");
     }
 
-    const registration = await withTimeout(
+    // Register the worker without forcing a network update.
+    await withTimeout(
       navigator.serviceWorker.register("/sw.js", {
         scope: "/",
         updateViaCache: "none",
       })
     );
 
-    await withTimeout(registration.update());
-
+    // Wait for the active service worker.
     const readyRegistration = await withTimeout(
-      navigator.serviceWorker.ready
+      navigator.serviceWorker.ready,
+      20000
     );
 
+    // Restore the existing subscription if one exists.
     let subscription = await withTimeout(
       readyRegistration.pushManager.getSubscription()
     );
 
+    // Create a subscription only when necessary.
     if (!subscription) {
       subscription = await withTimeout(
         readyRegistration.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey:
             urlBase64ToUint8Array(PUBLIC_VAPID_KEY) as BufferSource,
-        })
+        }),
+        20000
       );
     }
 
+    // Save the phone subscription to the signed-in member.
     await registerDevice(subscription);
   }, [registerDevice]);
 
@@ -270,7 +276,7 @@ export default function MemberNotifications() {
       }
 
       if (permission === "default") {
-        setPushStatus("Waiting for you to allow GigNest notifications...");
+        setPushStatus("Waiting for notification permission...");
 
         permission = await withTimeout(
           Notification.requestPermission(),
