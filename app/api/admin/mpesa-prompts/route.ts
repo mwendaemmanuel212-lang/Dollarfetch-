@@ -30,11 +30,14 @@ async function authorizeAdmin(request: NextRequest) {
   if (!url || !anon || !service) {
     return { response: NextResponse.json({ error: "Supabase configuration is missing." }, { status: 500 }) };
   }
-
-  const auth = createClient(url, anon, {
-    auth: { persistSession: false },
-  });
-
+const auth = createClient(url, anon, {
+  global: {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  },
+  auth: { persistSession: false },
+});
   const { data, error } = await auth.auth.getUser(token);
 
   if (error || !data.user) {
