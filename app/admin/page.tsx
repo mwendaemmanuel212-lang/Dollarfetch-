@@ -242,31 +242,32 @@ async function changeActivationSetting(enabled: boolean) {
 
   setWorking("");
   }
-  async function updateStatus(member: Member, status: string) {
     async function changePayoutConfirmationSetting(enabled: boolean) {
-  const action = enabled ? "TURN ON" : "TURN OFF";
+    const action = enabled ? "TURN ON" : "TURN OFF";
 
-  if (!confirm(`${action} payout method confirmation for all members?`)) return;
+    if (!confirm(`${action} payout method confirmation for all members?`)) return;
 
-  setWorking("payout-confirmation");
-  setError("");
+    setWorking("payout-confirmation");
+    setError("");
 
-  const { data, error } = await supabase.rpc(
-    "admin_set_payout_confirmation_enabled",
-    { p_enabled: enabled }
-  );
+    const { data, error } = await supabase.rpc(
+      "admin_set_payout_confirmation_enabled",
+      { p_enabled: enabled }
+    );
 
-  if (error) {
-    setError(error.message);
-  } else {
-    setPayoutConfirmationEnabled(Boolean(data));
-    alert(enabled
-      ? "Payout confirmation is ON."
-      : "Payout confirmation is OFF.");
+    if (error) {
+      setError(error.message);
+    } else {
+      setPayoutConfirmationEnabled(Boolean(data));
+      alert(enabled
+        ? "Payout confirmation is ON."
+        : "Payout confirmation is OFF.");
+    }
+
+    setWorking("");
   }
 
-  setWorking("");
-    }
+  async function updateStatus(member: Member, status: string) {
     if (member.status !== "pending") {
       alert("This request is no longer pending.");
       return;
