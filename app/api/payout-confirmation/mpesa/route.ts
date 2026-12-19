@@ -227,11 +227,6 @@ export async function POST(request: NextRequest) {
       .eq("id", payment.id);
 
     if (updateError) throw updateError;
-
-      }, { onConflict: "user_id" });
-
-    if (payoutError) throw payoutError;
-
     return NextResponse.json({
       success: true,
       message: "M-PESA payment prompt sent. Enter your PIN to pay KES 5.",
