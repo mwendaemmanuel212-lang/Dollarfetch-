@@ -152,6 +152,51 @@ export default function MemberNotifications() {
 
   return (
     <div style={{ position: "relative" }}>
+      {!pushEnabled && pushStatus !== "Checking phone notification support..." && (
+  <div style={{
+    position: "fixed",
+    left: 12,
+    right: 12,
+    bottom: 90,
+    zIndex: 9999,
+    padding: 16,
+    borderRadius: 14,
+    background: "linear-gradient(135deg,#4c1d95,#7c3aed)",
+    color: "white",
+    boxShadow: "0 8px 25px #0005"
+  }}>
+    <strong style={{ display: "block", fontSize: 15 }}>
+      🔔 Enable GigNest Phone Notifications
+    </strong>
+
+    <p style={{ fontSize: 12, lineHeight: 1.5, margin: "7px 0" }}>
+      Allow notifications so GigNest can alert you about new tasks,
+      rewards and important announcements, even when the app is closed.
+    </p>
+
+    {pushStatus.startsWith("Enable phone notifications") ? (
+      <button
+        onClick={enablePhoneNotifications}
+        disabled={pushLoading}
+        style={{
+          width: "100%",
+          padding: 12,
+          border: 0,
+          borderRadius: 9,
+          background: "white",
+          color: "#6d28d9",
+          fontWeight: 900
+        }}
+      >
+        {pushLoading ? "ENABLING..." : "ALLOW PHONE NOTIFICATIONS"}
+      </button>
+    ) : (
+      <p style={{ fontSize: 12, marginBottom: 0 }}>
+        {pushStatus}
+      </p>
+    )}
+  </div>
+)}
       <button
         className="round"
         aria-label="Notifications"
