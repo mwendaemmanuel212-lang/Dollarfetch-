@@ -117,6 +117,106 @@ export default function AdminSectionPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  async function markWithdrawalPaid(requestId: string, amount: number) {
+    const confirmed = window.confirm(
+      "Have you already sent this withdrawal to the member outside GigNest? Only continue if payment is complete."
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+
+    try {
+      // Get the member's country calling code.
+      const { data: countryCode, error: countryError } = await supabase.rpc(
+        "admin_get_withdrawal_currency",
+        { p_request_id: requestId }
+      );
+
+      if (countryError) throw countryError;
+
+      const currencyByCallingCode: Record<string, string> = {
+        "+254": "KES",
+        "+234": "NGN",
+        "+256": "UGX",
+        "+255": "TZS",
+        "+233": "GHS",
+        "+27": "ZAR",
+        "+250": "RWF",
+        "+260": "ZMW",
+        "+44": "GBP",
+        "+61": "AUD",
+        "+64": "NZD",
+        "+91": "INR",
+        "+92": "PKR",
+        "+971": "AED",
+        "+966": "SAR",
+        "+974": "QAR",
+        "+49": "EUR",
+        "+33": "EUR",
+        "+31": "EUR",
+        "+34": "EUR",
+        "+39": "EUR",
+        "+90": "TRY",
+        "+86": "CNY",
+        "+81": "JPY",
+        "+65": "SGD",
+        "+60": "MYR",
+        "+55": "BRL"
+      };
+
+      const currency =
+        currencyByCallingCode[String(countryCode || "").trim()] || "USD";
+
+      // Get the latest USD exchange rate.
+      const rateResponse = await fetch(
+        "https://open.er-api.com/v6/latest/USD",
+        { cache: "no-store" }
+      );
+
+      if (!rateResponse.ok) {
+        throw new Error("Could not retrieve the exchange rate.");
+      }
+
+      const rateData = await rateResponse.json();
+      const rate = Number(rateData?.rates?.[currency]);
+
+      if (!Number.isFinite(rate) || rate <= 0) {
+        throw new Error("Exchange rate unavailable for " + currency);
+      }
+
+      const localAmount = Number((amount * rate).toFixed(2));
+
+      // Mark the withdrawal paid and schedule its notification.
+      const { error: paymentError } = await supabase.rpc(
+        "admin_mark_withdrawal_paid",
+        {
+          p_request_id: requestId,
+          p_local_amount: localAmount,
+          p_local_currency: currency
+        }
+      );
+
+      if (paymentError) throw paymentError;
+
+      setWithdrawals(current =>
+        current.map(row =>
+          row.id === requestId
+            ? { ...row, status: "paid" }
+            : row
+        )
+      );
+
+      window.alert(
+        "Withdrawal marked as paid. The member's success notification is scheduled for one minute from now."
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not mark withdrawal as paid."
+      );
+    }
+  }
+
   async function reviewWithdrawal(
     requestId: string,
     decision: "approved" | "rejected"
@@ -539,17 +639,36 @@ if (section === "mpesa-prompts") {
               <p>Status: {row.status}</p>
               <p>Admin note: {row.admin_note || "None"}</p>
 
-              {row.status === "pending" && (
+              
+              {(row.status === "pending" || row.status === "approved") && (
                 <div style={{ display: "flex", gap: 10, marginTop: 12, flexWrap: "wrap" }}>
                   <button
-                    onClick={() => reviewWithdrawal(row.id, "approved")}
+                    onClick={() => markWithdrawalPaid(row.id, Number(row.amount))}
                     style={{ ...button, background: "#16834a" }}
                   >
-                    Approve
+                    Mark as Paid
                   </button>
 
-                  <button
-                    onClick={() => reviewWithdrawal(row.id, "rejected")}
+                  {row.status === "pending" && (
+                    <>
+                      <button
+                        onClick={() => reviewWithdrawal(row.id, "approved")}
+                        style={{ ...button, background: "#2563eb" }}
+                      >
+                        Approve
+                      </button>
+
+                      <button
+                        onClick={() => reviewWithdrawal(row.id, "rejected")}
+                        style={{ ...button, background: "#b83232" }}
+                      >
+                        Reject & Refund
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+
                     style={{ ...button, background: "#b83232" }}
                   >
                     Reject
