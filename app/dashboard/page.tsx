@@ -1249,10 +1249,12 @@ setWithdrawCryptoNetwork("USDT TRC20");
       </main>
     );
   }
-  screen !== "Activation" &&
-  !isAdminWithdrawalAccount &&
-  !payoutStatus?.grace_period_active
-) {
+    if (
+    activationStatus !== "active" &&
+    screen !== "Activation" &&
+    !isAdminWithdrawalAccount &&
+    !payoutStatus?.grace_period_active
+  ) {
     return (
       <main style={{
         minHeight: "100vh",
