@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import {
   ADMIN_COOKIE_NAME,
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}));
+
     const password =
       typeof body.password === "string" ? body.password : "";
 
@@ -34,7 +36,9 @@ export async function POST(request: NextRequest) {
 
     const response = NextResponse.json(
       { success: true },
-      { headers: { "Cache-Control": "no-store" } }
+      {
+        headers: { "Cache-Control": "no-store" },
+      }
     );
 
     response.cookies.set(ADMIN_COOKIE_NAME, token, {
@@ -46,11 +50,19 @@ export async function POST(request: NextRequest) {
     });
 
     return response;
-  } catch {
+  } catch (error) {
+    console.error("GigNest admin unlock error:", error);
+
+    const message =
+      error instanceof Error &&
+      error.message.includes("ADMIN_PANEL_PASSWORD")
+        ? "Admin password secret is missing from this Worker environment."
+        : "Admin verification failed. Check the Worker logs.";
+
     return NextResponse.json(
       {
         success: false,
-        error: "Admin password is not configured on Cloudflare.",
+        error: message,
       },
       {
         status: 500,
