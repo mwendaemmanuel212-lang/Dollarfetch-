@@ -1189,6 +1189,68 @@ setWithdrawCryptoNetwork("USDT TRC20");
 
   if (
   activationStatus !== "active" &&
+      if (payoutStatus?.dashboard_locked) {
+    const methods = [
+      { name: "PayPal", fee: "$1 USD" },
+      ...(payoutStatus.available_methods?.includes("M-PESA")
+        ? [{ name: "M-PESA", fee: "KES 5" }]
+        : []),
+      { name: "Spenda", fee: "$1 USD" },
+      { name: "Crypto", fee: "$1 USD" }
+    ];
+
+    return (
+      <main style={{
+        minHeight: "100vh",
+        background: "linear-gradient(160deg,#210044,#6500ad,#30005e)",
+        color: "#fff",
+        padding: "35px 20px",
+        fontFamily: "Arial,sans-serif",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center"
+      }}>
+        <div style={{ width: "100%", maxWidth: 430 }}>
+          <h1 style={{ textAlign: "center", fontSize: 28 }}>
+            Welcome to GigNest!
+          </h1>
+
+          <h2 style={{ textAlign: "center", color: "#ffdf70" }}>
+            Confirm Your Payout Method
+          </h2>
+
+          <p style={{ textAlign: "center", lineHeight: 1.6 }}>
+            Your free two-minute dashboard access has ended.
+            Confirm your payout method to continue using your dashboard.
+          </p>
+
+          {methods.map((method) => (
+            <div key={method.name} style={{
+              background: "#fff",
+              color: "#310064",
+              padding: 18,
+              marginTop: 14,
+              borderRadius: 12,
+              display: "flex",
+              justifyContent: "space-between",
+              fontWeight: 800
+            }}>
+              <span>{method.name}</span>
+              <span>{method.fee}</span>
+            </div>
+          ))}
+
+          <p style={{
+            textAlign: "center",
+            fontSize: 12,
+            marginTop: 22
+          }}>
+            The confirmation charge will be disclosed before payment.
+          </p>
+        </div>
+      </main>
+    );
+  }
   screen !== "Activation" &&
   !isAdminWithdrawalAccount &&
   !payoutStatus?.grace_period_active
