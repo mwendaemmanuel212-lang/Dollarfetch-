@@ -1,0 +1,20 @@
+{
+  "id": "/admin",
+  "name": "GigNest Admin",
+  "short_name": "GigNest Admin",
+  "description": "GigNest Administrator Control Centre",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#241044",
+  "theme_color": "#7024D6",
+  "icons": [
+    {
+      "src": "/admin/gignest-admin-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
