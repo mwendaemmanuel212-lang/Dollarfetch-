@@ -213,7 +213,9 @@ export async function POST(request: NextRequest) {
     const receipt = String(payload.mpesa_receipt || "");
 
     // Process the successful payment according to its purpose.
-    if (payment.purpose === "activation") {
+    if (payment.purpose === "admin_prompt") {
+  // Admin-created prompts are tracked only; never credit or activate an account.
+} else if (payment.purpose === "activation") {
       const { error: activationError } = await admin
         .from("activation_requests")
         .upsert(
