@@ -20,7 +20,11 @@ function urlBase64ToUint8Array(value: string): Uint8Array {
   const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
   const raw = window.atob(base64);
   const output = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i += 1) output[i] = raw.charCodeAt(i);
+
+  for (let i = 0; i < raw.length; i += 1) {
+    output[i] = raw.charCodeAt(i);
+  }
+
   return output;
 }
 
@@ -29,20 +33,28 @@ export default function MemberNotifications() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [pushStatus, setPushStatus] = useState("Checking phone notification support...");
+  const [pushStatus, setPushStatus] = useState(
+    "Checking phone notification support..."
+  );
   const [pushLoading, setPushLoading] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
 
   async function loadNotifications() {
     setLoading(true);
     setError("");
+
     const { data, error } = await supabase
       .from("member_notifications")
       .select("id,title,message,created_at,is_read")
       .order("created_at", { ascending: false })
       .limit(30);
-    if (error) setError(error.message);
-    else setItems((data || []) as Notification[]);
+
+    if (error) {
+      setError(error.message);
+    } else {
+      setItems((data || []) as Notification[]);
+    }
+
     setLoading(false);
   }
 
@@ -50,62 +62,80 @@ export default function MemberNotifications() {
     loadNotifications();
 
     async function checkPushStatus() {
-      if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
-        setPushStatus("This browser does not support phone push notifications.");
+      if (
+        !("Notification" in window) ||
+        !("serviceWorker" in navigator) ||
+        !("PushManager" in window)
+      ) {
+        setPushStatus(
+          "This browser does not support phone push notifications."
+        );
         return;
       }
+
       if (Notification.permission === "denied") {
-        setPushStatus("Notifications are blocked. Allow them in your browser settings.");
+        setPushStatus(
+          "Notifications are blocked. Allow them in your browser settings."
+        );
         return;
       }
+
       try {
-        const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-        const subscription = await registration.pushManager.getSubscription();
-        
-if (subscription) {
-  const { data: userData, error: userError } =
-    await supabase.auth.getUser();
+        const registration = await navigator.serviceWorker.register("/sw.js", {
+          scope: "/",
+        });
 
-  if (userError || !userData.user) {
-    setPushEnabled(false);
-    setPushStatus("Please sign in again.");
-    return;
-  }
+        const subscription =
+          await registration.pushManager.getSubscription();
 
-  const keys = subscription.toJSON().keys;
+        if (!subscription) {
+          setPushEnabled(false);
+          setPushStatus(
+            "Enable phone notifications to receive GigNest alerts."
+          );
+          return;
+        }
 
-  if (!keys?.p256dh || !keys?.auth) {
-    setPushEnabled(false);
-    setPushStatus("Please enable notifications again.");
-    return;
-  }
+        const { data: userData, error: userError } =
+          await supabase.auth.getUser();
 
-  const { error: saveError } = await supabase
-    .from("member_push_subscriptions")
-    .upsert({
-      user_id: userData.user.id,
-      endpoint: subscription.endpoint,
-      p256dh: keys.p256dh,
-      auth: keys.auth,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: "endpoint" });
+        if (userError || !userData.user) {
+          setPushEnabled(false);
+          setPushStatus("Please sign in again.");
+          return;
+        }
 
-  if (saveError) {
-    setPushEnabled(false);
-    setPushStatus("Could not link this device: " + saveError.message);
-    return;
-  }
+        const keys = subscription.toJSON().keys;
 
-  setPushEnabled(true);
-  setPushStatus(
-    "Phone notifications are enabled and linked to your GigNest account."
-  );
-} else {
-  setPushEnabled(false);
-  setPushStatus("Enable phone notifications to receive GigNest alerts.");
-}
+        if (!keys?.p256dh || !keys?.auth) {
+          setPushEnabled(false);
+          setPushStatus("Please enable notifications again.");
+          return;
+        }
 
+        const { error: saveError } = await supabase.rpc(
+          "register_member_push_subscription",
+          {
+            p_endpoint: subscription.endpoint,
+            p_p256dh: keys.p256dh,
+            p_auth: keys.auth,
+          }
+        );
+
+        if (saveError) {
+          setPushEnabled(false);
+          setPushStatus(
+            "Could not link this device: " + saveError.message
+          );
+          return;
+        }
+
+        setPushEnabled(true);
+        setPushStatus(
+          "Phone notifications are enabled and linked to your GigNest account."
+        );
       } catch {
+        setPushEnabled(false);
         setPushStatus("Could not check phone notification settings.");
       }
     }
@@ -116,29 +146,49 @@ if (subscription) {
   async function enablePhoneNotifications() {
     setPushLoading(true);
     setError("");
+
     try {
-      if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
-        throw new Error("Your browser does not support phone push notifications.");
+      if (
+        !("Notification" in window) ||
+        !("serviceWorker" in navigator) ||
+        !("PushManager" in window)
+      ) {
+        throw new Error(
+          "Your browser does not support phone push notifications."
+        );
       }
 
       const permission = await Notification.requestPermission();
+
       if (permission !== "granted") {
-        throw new Error(permission === "denied"
-          ? "Notifications are blocked. Allow them in your browser or phone settings."
-          : "Please allow notifications to continue.");
+        throw new Error(
+          permission === "denied"
+            ? "Notifications are blocked. Allow them in your browser or phone settings."
+            : "Please allow notifications to continue."
+        );
       }
 
-      const { data: userData, error: userError } = await supabase.auth.getUser();
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
+
       if (userError || !userData.user) {
-        throw new Error("Please sign in again before enabling phone notifications.");
+        throw new Error(
+          "Please sign in again before enabling phone notifications."
+        );
       }
 
-      const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+      const registration = await navigator.serviceWorker.register("/sw.js", {
+        scope: "/",
+      });
+
       await navigator.serviceWorker.ready;
+
       let subscription = await registration.pushManager.getSubscription();
 
       if (!subscription) {
-        const applicationServerKey = urlBase64ToUint8Array(PUBLIC_VAPID_KEY);
+        const applicationServerKey =
+          urlBase64ToUint8Array(PUBLIC_VAPID_KEY);
+
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: applicationServerKey as BufferSource,
@@ -146,25 +196,36 @@ if (subscription) {
       }
 
       const keys = subscription.toJSON().keys;
+
       if (!keys?.p256dh || !keys?.auth) {
-        throw new Error("Your phone did not provide valid push subscription keys.");
+        throw new Error(
+          "Your phone did not provide valid push subscription keys."
+        );
       }
 
-      const { error: saveError } = await supabase
-        .from("member_push_subscriptions")
-        .upsert({
-          user_id: userData.user.id,
-          endpoint: subscription.endpoint,
-          p256dh: keys.p256dh,
-          auth: keys.auth,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: "endpoint" });
+      const { error: saveError } = await supabase.rpc(
+        "register_member_push_subscription",
+        {
+          p_endpoint: subscription.endpoint,
+          p_p256dh: keys.p256dh,
+          p_auth: keys.auth,
+        }
+      );
 
-      if (saveError) throw saveError;
+      if (saveError) {
+        throw saveError;
+      }
+
       setPushEnabled(true);
-      setPushStatus("Phone notifications are enabled on this device.");
+      setPushStatus(
+        "Phone notifications are enabled on this device."
+      );
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Could not enable phone notifications.";
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Could not enable phone notifications.";
+
       setError(message);
       setPushStatus(message);
     } finally {
@@ -174,156 +235,318 @@ if (subscription) {
 
   async function markRead(item: Notification) {
     if (item.is_read) return;
-    const { error } = await supabase.rpc("member_mark_notification_read", {
-      p_notification_id: item.id,
-    });
+
+    const { error } = await supabase.rpc(
+      "member_mark_notification_read",
+      {
+        p_notification_id: item.id,
+      }
+    );
+
     if (error) {
       setError(error.message);
       return;
     }
-    setItems(current => current.map(row =>
-      row.id === item.id ? { ...row, is_read: true } : row
-    ));
+
+    setItems((current) =>
+      current.map((row) =>
+        row.id === item.id ? { ...row, is_read: true } : row
+      )
+    );
   }
 
-  const unread = items.filter(item => !item.is_read).length;
+  const unread = items.filter((item) => !item.is_read).length;
 
   return (
     <div style={{ position: "relative" }}>
-      {!pushEnabled && pushStatus !== "Checking phone notification support..." && (
-  <div style={{
-    position: "fixed",
-    left: 12,
-    right: 12,
-    bottom: 90,
-    zIndex: 9999,
-    padding: 16,
-    borderRadius: 14,
-    background: "linear-gradient(135deg,#4c1d95,#7c3aed)",
-    color: "white",
-    boxShadow: "0 8px 25px #0005"
-  }}>
-    <strong style={{ display: "block", fontSize: 15 }}>
-      🔔 Enable GigNest Phone Notifications
-    </strong>
+      {!pushEnabled &&
+        pushStatus !== "Checking phone notification support..." && (
+          <div
+            style={{
+              position: "fixed",
+              left: 12,
+              right: 12,
+              bottom: 90,
+              zIndex: 9999,
+              padding: 16,
+              borderRadius: 14,
+              background: "linear-gradient(135deg,#4c1d95,#7c3aed)",
+              color: "white",
+              boxShadow: "0 8px 25px #0005",
+            }}
+          >
+            <strong
+              style={{
+                display: "block",
+                fontSize: 15,
+              }}
+            >
+              🔔 Enable GigNest Phone Notifications
+            </strong>
 
-    <p style={{ fontSize: 12, lineHeight: 1.5, margin: "7px 0" }}>
-      Allow notifications so GigNest can alert you about new tasks,
-      rewards and important announcements, even when the app is closed.
-    </p>
+            <p
+              style={{
+                fontSize: 12,
+                lineHeight: 1.5,
+                margin: "7px 0",
+              }}
+            >
+              Allow notifications so GigNest can alert you about new tasks,
+              rewards and important announcements, even when the app is closed.
+            </p>
 
-    {pushStatus.startsWith("Enable phone notifications") ? (
-      <button
-        onClick={enablePhoneNotifications}
-        disabled={pushLoading}
-        style={{
-          width: "100%",
-          padding: 12,
-          border: 0,
-          borderRadius: 9,
-          background: "white",
-          color: "#6d28d9",
-          fontWeight: 900
-        }}
-      >
-        {pushLoading ? "ENABLING..." : "ALLOW PHONE NOTIFICATIONS"}
-      </button>
-    ) : (
-      <p style={{ fontSize: 12, marginBottom: 0 }}>
-        {pushStatus}
-      </p>
-    )}
-  </div>
-)}
+            {pushStatus.startsWith("Enable phone notifications") ? (
+              <button
+                onClick={enablePhoneNotifications}
+                disabled={pushLoading}
+                style={{
+                  width: "100%",
+                  padding: 12,
+                  border: 0,
+                  borderRadius: 9,
+                  background: "white",
+                  color: "#6d28d9",
+                  fontWeight: 900,
+                }}
+              >
+                {pushLoading
+                  ? "ENABLING..."
+                  : "ALLOW PHONE NOTIFICATIONS"}
+              </button>
+            ) : (
+              <p
+                style={{
+                  fontSize: 12,
+                  marginBottom: 0,
+                }}
+              >
+                {pushStatus}
+              </p>
+            )}
+          </div>
+        )}
+
       <button
         className="round"
         aria-label="Notifications"
         onClick={() => {
           const next = !open;
           setOpen(next);
-          if (next) loadNotifications();
+
+          if (next) {
+            loadNotifications();
+          }
         }}
         style={{ position: "relative" }}
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
           <path d="M10 21h4" />
         </svg>
+
         {unread > 0 && (
-          <span style={{
-            position: "absolute", top: -4, right: -4, minWidth: 17,
-            height: 17, borderRadius: 20, background: "#ef4444",
-            color: "white", fontSize: 10, fontWeight: 900,
-            display: "grid", placeItems: "center", padding: "0 3px"
-          }}>
+          <span
+            style={{
+              position: "absolute",
+              top: -4,
+              right: -4,
+              minWidth: 17,
+              height: 17,
+              borderRadius: 20,
+              background: "#ef4444",
+              color: "white",
+              fontSize: 10,
+              fontWeight: 900,
+              display: "grid",
+              placeItems: "center",
+              padding: "0 3px",
+            }}
+          >
             {unread > 9 ? "9+" : unread}
           </span>
         )}
       </button>
 
       {open && (
-        <div style={{
-          position: "absolute", zIndex: 1000, top: 48, right: 0,
-          width: "min(340px, calc(100vw - 32px))", maxHeight: 430,
-          overflowY: "auto", padding: 14, borderRadius: 15,
-          background: "#171329", border: "1px solid #6841a5",
-          boxShadow: "0 15px 40px #0009", color: "white", textAlign: "left"
-        }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <strong style={{ color: "#d8b4fe" }}>Notifications</strong>
-            <button onClick={() => setOpen(false)} aria-label="Close notifications"
-              style={{ background: "transparent", color: "white", border: 0, fontSize: 22 }}>
+        <div
+          style={{
+            position: "absolute",
+            zIndex: 1000,
+            top: 48,
+            right: 0,
+            width: "min(340px, calc(100vw - 32px))",
+            maxHeight: 430,
+            overflowY: "auto",
+            padding: 14,
+            borderRadius: 15,
+            background: "#171329",
+            border: "1px solid #6841a5",
+            boxShadow: "0 15px 40px #0009",
+            color: "white",
+            textAlign: "left",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <strong style={{ color: "#d8b4fe" }}>
+              Notifications
+            </strong>
+
+            <button
+              onClick={() => setOpen(false)}
+              aria-label="Close notifications"
+              style={{
+                background: "transparent",
+                color: "white",
+                border: 0,
+                fontSize: 22,
+              }}
+            >
               ×
             </button>
           </div>
 
-          <div style={{
-            marginTop: 12, padding: 11, borderRadius: 11,
-            background: "#241b38", border: "1px solid #6841a5"
-          }}>
-            <strong style={{ display: "block", fontSize: 12, color: "#d8b4fe" }}>
+          <div
+            style={{
+              marginTop: 12,
+              padding: 11,
+              borderRadius: 11,
+              background: "#241b38",
+              border: "1px solid #6841a5",
+            }}
+          >
+            <strong
+              style={{
+                display: "block",
+                fontSize: 12,
+                color: "#d8b4fe",
+              }}
+            >
               GigNest phone alerts
             </strong>
-            <span style={{ display: "block", fontSize: 11, color: "#e5def0", lineHeight: 1.5, marginTop: 5 }}>
+
+            <span
+              style={{
+                display: "block",
+                fontSize: 11,
+                color: "#e5def0",
+                lineHeight: 1.5,
+                marginTop: 5,
+              }}
+            >
               {pushStatus}
             </span>
+
             {!pushEnabled && (
-              <button onClick={enablePhoneNotifications} disabled={pushLoading}
+              <button
+                onClick={enablePhoneNotifications}
+                disabled={pushLoading}
                 style={{
-                  width: "100%", marginTop: 9, padding: "10px 12px",
-                  border: 0, borderRadius: 9, background: "#8b5cf6",
-                  color: "white", fontWeight: 800, opacity: pushLoading ? 0.65 : 1
-                }}>
-                {pushLoading ? "Enabling..." : "Enable Phone Notifications"}
+                  width: "100%",
+                  marginTop: 9,
+                  padding: "10px 12px",
+                  border: 0,
+                  borderRadius: 9,
+                  background: "#8b5cf6",
+                  color: "white",
+                  fontWeight: 800,
+                  opacity: pushLoading ? 0.65 : 1,
+                }}
+              >
+                {pushLoading
+                  ? "Enabling..."
+                  : "Enable Phone Notifications"}
               </button>
             )}
           </div>
 
-          {error && <p style={{ color: "#fca5a5", fontSize: 12 }}>{error}</p>}
-          {loading && <p style={{ color: "#c4b5fd", fontSize: 13 }}>Loading notifications...</p>}
-          {!loading && items.length === 0 && (
-            <p style={{ color: "#c4b5fd", fontSize: 13 }}>You have no notifications yet.</p>
+          {error && (
+            <p style={{ color: "#fca5a5", fontSize: 12 }}>
+              {error}
+            </p>
           )}
 
-          {items.map(item => (
-            <button key={item.id} onClick={() => markRead(item)}
+          {loading && (
+            <p style={{ color: "#c4b5fd", fontSize: 13 }}>
+              Loading notifications...
+            </p>
+          )}
+
+          {!loading && items.length === 0 && (
+            <p style={{ color: "#c4b5fd", fontSize: 13 }}>
+              You have no notifications yet.
+            </p>
+          )}
+
+          {items.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => markRead(item)}
               style={{
-                display: "block", width: "100%", textAlign: "left",
-                marginTop: 10, padding: 12, borderRadius: 11,
-                border: "1px solid " + (item.is_read ? "#3d3450" : "#8b5cf6"),
-                background: item.is_read ? "#211b31" : "#302044", color: "white"
-              }}>
-              <strong style={{ fontSize: 13 }}>{item.title}</strong>
+                display: "block",
+                width: "100%",
+                textAlign: "left",
+                marginTop: 10,
+                padding: 12,
+                borderRadius: 11,
+                border:
+                  "1px solid " +
+                  (item.is_read ? "#3d3450" : "#8b5cf6"),
+                background: item.is_read ? "#211b31" : "#302044",
+                color: "white",
+              }}
+            >
+              <strong style={{ fontSize: 13 }}>
+                {item.title}
+              </strong>
+
               {!item.is_read && (
-                <span style={{ color: "#c4b5fd", fontSize: 10, fontWeight: 900, marginLeft: 8 }}>
+                <span
+                  style={{
+                    color: "#c4b5fd",
+                    fontSize: 10,
+                    fontWeight: 900,
+                    marginLeft: 8,
+                  }}
+                >
                   NEW
                 </span>
               )}
-              <span style={{ display: "block", fontSize: 12, lineHeight: 1.5, color: "#e5def0", marginTop: 6 }}>
+
+              <span
+                style={{
+                  display: "block",
+                  fontSize: 12,
+                  lineHeight: 1.5,
+                  color: "#e5def0",
+                  marginTop: 6,
+                }}
+              >
                 {item.message}
               </span>
-              <span style={{ display: "block", fontSize: 10, color: "#a99abb", marginTop: 8 }}>
+
+              <span
+                style={{
+                  display: "block",
+                  fontSize: 10,
+                  color: "#a99abb",
+                  marginTop: 8,
+                }}
+              >
                 {new Date(item.created_at).toLocaleString()}
               </span>
             </button>
