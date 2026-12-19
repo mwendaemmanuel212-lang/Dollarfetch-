@@ -313,8 +313,13 @@ export default function DashboardPage() {
   const [user, setUser] = useState<any>(null);
   const [walletBalance, setWalletBalance] = useState<number>(0);
   const [loading, setLoading] = useState(true);
-  const [payoutStatus, setPayoutStatus] = useState<any>(null);
-const [payoutLoading, setPayoutLoading] = useState(true);
+    const [payoutStatus, setPayoutStatus] = useState<any>(null);
+  const [payoutLoading, setPayoutLoading] = useState(true);
+  const [selectedPayoutMethod, setSelectedPayoutMethod] = useState("");
+  const [payoutPhone, setPayoutPhone] = useState("");
+  const [payoutAgreed, setPayoutAgreed] = useState(false);
+  const [payoutActionLoading, setPayoutActionLoading] = useState(false);
+  const [payoutActionMessage, setPayoutActionMessage] = useState("");
   const [screen, setScreen] = useState<Screen>("Home");
   const [showPolicies, setShowPolicies] = useState(false);
   const [policyAgreed, setPolicyAgreed] = useState(false);
@@ -1187,6 +1192,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
     );
   }
 
+  
     if (payoutStatus?.dashboard_locked) {
     const methods = [
       { name: "PayPal", fee: "$1 USD" },
@@ -1196,6 +1202,70 @@ setWithdrawCryptoNetwork("USDT TRC20");
       { name: "Spenda", fee: "$1 USD" },
       { name: "Crypto", fee: "$1 USD" }
     ];
+
+    async function startPayoutConfirmation() {
+      if (selectedPayoutMethod !== "M-PESA") {
+        setPayoutActionMessage(
+          "This payment option is not connected yet. M-PESA confirmation is currently available."
+        );
+        return;
+      }
+
+      if (!payoutPhone.trim()) {
+        setPayoutActionMessage("Enter your M-PESA phone number.");
+        return;
+      }
+
+      if (!payoutAgreed) {
+        setPayoutActionMessage(
+          "Please agree to the KES 5 confirmation charge first."
+        );
+        return;
+      }
+
+      setPayoutActionLoading(true);
+      setPayoutActionMessage("");
+
+      try {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+
+        if (!token) throw new Error("Please log in again.");
+
+        const response = await fetch(
+          "/api/payout-confirmation/mpesa",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ phone: payoutPhone })
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.error || "Could not start M-PESA confirmation."
+          );
+        }
+
+        setPayoutActionMessage(
+          result.message ||
+          "M-PESA prompt sent. Enter your PIN to complete payment."
+        );
+      } catch (error) {
+        setPayoutActionMessage(
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Please try again."
+        );
+      } finally {
+        setPayoutActionLoading(false);
+      }
+    }
 
     return (
       <main style={{
@@ -1223,32 +1293,146 @@ setWithdrawCryptoNetwork("USDT TRC20");
           </p>
 
           {methods.map((method) => (
-            <div key={method.name} style={{
+            <button
+              key={method.name}
+              type="button"
+              onClick={() => {
+                setSelectedPayoutMethod(method.name);
+                setPayoutActionMessage("");
+              }}
+              style={{
+                width: "100%",
+                background: selectedPayoutMethod === method.name
+                  ? "#ffdf70"
+                  : "#fff",
+                color: "#310064",
+                padding: 18,
+                marginTop: 12,
+                borderRadius: 12,
+                border: selectedPayoutMethod === method.name
+                  ? "3px solid #fff"
+                  : "2px solid transparent",
+                display: "flex",
+                justifyContent: "space-between",
+                fontWeight: 800,
+                cursor: "pointer"
+              }}
+            >
+              <span>{method.name}</span>
+              <span>{method.fee}</span>
+            </button>
+          ))}
+
+          {selectedPayoutMethod === "M-PESA" && (
+            <div style={{
               background: "#fff",
               color: "#310064",
               padding: 18,
-              marginTop: 14,
-              borderRadius: 12,
-              display: "flex",
-              justifyContent: "space-between",
-              fontWeight: 800
+              marginTop: 18,
+              borderRadius: 12
             }}>
-              <span>{method.name}</span>
-              <span>{method.fee}</span>
+              <label style={{ fontWeight: 800 }}>
+                M-PESA phone number
+              </label>
+
+              <input
+                type="tel"
+                value={payoutPhone}
+                onChange={(e) => setPayoutPhone(e.target.value)}
+                placeholder="07XXXXXXXX or 2547XXXXXXXX"
+                style={{
+                  width: "100%",
+                  boxSizing: "border-box",
+                  padding: 14,
+                  marginTop: 9,
+                  border: "1px solid #aaa",
+                  borderRadius: 8,
+                  fontSize: 16
+                }}
+              />
+
+              <p style={{ fontSize: 13, lineHeight: 1.5 }}>
+                A payment request of KES 5 will be sent to this number.
+                Enter your M-PESA PIN only if you agree to make this payment.
+              </p>
+
+              <label style={{
+                display: "flex",
+                gap: 9,
+                alignItems: "flex-start",
+                fontSize: 13
+              }}>
+                <input
+                  type="checkbox"
+                  checked={payoutAgreed}
+                  onChange={(e) => setPayoutAgreed(e.target.checked)}
+                />
+                I agree to pay KES 5 to confirm my M-PESA payout method.
+              </label>
+
+              <button
+                type="button"
+                disabled={payoutActionLoading}
+                onClick={startPayoutConfirmation}
+                style={{
+                  width: "100%",
+                  padding: 15,
+                  marginTop: 16,
+                  border: 0,
+                  borderRadius: 9,
+                  background: "#310064",
+                  color: "#fff",
+                  fontWeight: 800,
+                  fontSize: 16,
+                  opacity: payoutActionLoading ? 0.6 : 1
+                }}
+              >
+                {payoutActionLoading
+                  ? "Sending payment request..."
+                  : "Confirm M-PESA — KES 5"}
+              </button>
             </div>
-          ))}
+          )}
+
+          {selectedPayoutMethod &&
+            selectedPayoutMethod !== "M-PESA" && (
+              <p style={{
+                background: "#fff",
+                color: "#310064",
+                padding: 14,
+                borderRadius: 10,
+                marginTop: 16
+              }}>
+                {selectedPayoutMethod} confirmation is not connected yet.
+                Please use M-PESA if it is available on your account.
+              </p>
+            )}
+
+          {payoutActionMessage && (
+            <p style={{
+              background: "#fff",
+              color: "#310064",
+              padding: 14,
+              borderRadius: 10,
+              marginTop: 16,
+              lineHeight: 1.5
+            }}>
+              {payoutActionMessage}
+            </p>
+          )}
 
           <p style={{
             textAlign: "center",
             fontSize: 12,
             marginTop: 22
           }}>
-            The confirmation charge will be disclosed before payment.
+            Your dashboard unlocks after successful payout method confirmation.
           </p>
         </div>
       </main>
     );
   }
+
     if (
     activationStatus !== "active" &&
     screen !== "Activation" &&
