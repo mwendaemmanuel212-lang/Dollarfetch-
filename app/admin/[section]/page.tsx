@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-
+import AdminNotifications from "@/components/AdminNotifications";
 type Member = {
   id?: string;
   user_id?: string;
@@ -514,6 +514,8 @@ export default function AdminSectionPage() {
             </article>
           ))}
         </section>
+            ) : section === "announcements" ? (
+        <AdminNotifications />
       ) : section === "withdrawals" ? (
         <div style={panel}>
           <h2>Withdrawal Requests ({withdrawals.length})</h2>
