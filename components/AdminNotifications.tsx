@@ -29,11 +29,14 @@ export default function AdminNotifications() {
     load();
   }, []);
 
-  async function sendNotification() {
+    async function sendNotification() {
     setError("");
     setNotice("");
 
-    if (!title.trim() || !message.trim()) {
+    const notificationTitle = title.trim();
+    const notificationMessage = message.trim();
+
+    if (!notificationTitle || !notificationMessage) {
       setError("Enter a title and message.");
       return;
     }
@@ -50,8 +53,8 @@ export default function AdminNotifications() {
     const { data, error } = await supabase.rpc(
       "admin_send_member_notification",
       {
-        p_title: title.trim(),
-        p_message: message.trim(),
+        p_title: notificationTitle,
+        p_message: notificationMessage,
         p_audience: audience,
         p_user_id: audience === "individual" ? selectedUser : null
       }
@@ -60,15 +63,44 @@ export default function AdminNotifications() {
     if (error) {
       setError(error.message);
     } else {
-      setNotice(`Successfully sent to ${data} members.`);
+      const { data: pushData, error: pushError } =
+        await supabase.functions.invoke("send-member-push", {
+          body: {
+            title: notificationTitle,
+            message: notificationMessage,
+            audience,
+            user_id: audience === "individual" ? selectedUser : null
+          }
+        });
+
+      if (pushError) {
+        setNotice(
+          `In-app notification saved for ${data} members, but phone push failed: ${pushError.message}`
+        );
+      } else {
+        const sent = pushData?.sent;
+        const failed = pushData?.failed;
+
+        setNotice(
+          `Notification saved for ${data} members. ${
+            typeof sent === "number"
+              ? `Phone push sent to ${sent} devices.`
+              : "Phone push request completed."
+          }${
+            typeof failed === "number" && failed > 0
+              ? ` ${failed} devices could not receive it.`
+              : ""
+          }`
+        );
+      }
+
       setTitle("");
       setMessage("");
       setSelectedUser("");
     }
 
     setSending(false);
-  }
-
+    }
   const input: React.CSSProperties = {
     width: "100%",
     padding: 12,
