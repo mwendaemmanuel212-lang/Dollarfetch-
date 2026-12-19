@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { supabase } from "@/lib/supabase";
 
 const PUBLIC_VAPID_KEY =
@@ -21,7 +22,7 @@ function withTimeout<T>(
 ): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(
-      () => reject(new Error("The operation timed out.")),
+      () => reject(new Error("The operation timed out. Please try again.")),
       milliseconds
     );
 
@@ -40,9 +41,11 @@ function withTimeout<T>(
 
 function urlBase64ToUint8Array(value: string): Uint8Array {
   const padding = "=".repeat((4 - (value.length % 4)) % 4);
+
   const raw = window.atob(
     (value + padding).replace(/-/g, "+").replace(/_/g, "/")
   );
+
   const output = new Uint8Array(raw.length);
 
   for (let i = 0; i < raw.length; i++) {
@@ -57,9 +60,11 @@ export default function MemberNotifications() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
   const [pushStatus, setPushStatus] = useState(
     "Checking phone notification support..."
   );
+
   const [pushLoading, setPushLoading] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
 
@@ -85,34 +90,37 @@ export default function MemberNotifications() {
     }
   }, []);
 
-  const registerDevice = useCallback(async (subscription: PushSubscription) => {
-    const user = await withTimeout(supabase.auth.getUser());
+  const registerDevice = useCallback(
+    async (subscription: PushSubscription) => {
+      const user = await withTimeout(supabase.auth.getUser());
 
-    if (user.error || !user.data.user) {
-      throw new Error("Please sign in again to register this phone.");
-    }
+      if (user.error || !user.data.user) {
+        throw new Error("Please sign in again to register this phone.");
+      }
 
-    const keys = subscription.toJSON().keys;
+      const keys = subscription.toJSON().keys;
 
-    if (!keys?.p256dh || !keys?.auth) {
-      throw new Error("The phone subscription is incomplete.");
-    }
+      if (!keys?.p256dh || !keys?.auth) {
+        throw new Error("The phone subscription is incomplete.");
+      }
 
-    const result = await withTimeout(
-      supabase.rpc("register_member_push_subscription", {
-        p_endpoint: subscription.endpoint,
-        p_p256dh: keys.p256dh,
-        p_auth: keys.auth,
-      })
-    );
+      const result = await withTimeout(
+        supabase.rpc("register_member_push_subscription", {
+          p_endpoint: subscription.endpoint,
+          p_p256dh: keys.p256dh,
+          p_auth: keys.auth,
+        })
+      );
 
-    if (result.error) {
-      throw result.error;
-    }
+      if (result.error) {
+        throw result.error;
+      }
 
-    setPushEnabled(true);
-    setPushStatus("This phone is registered for GigNest notifications.");
-  }, []);
+      setPushEnabled(true);
+      setPushStatus("This phone is successfully registered for GigNest notifications.");
+    },
+    []
+  );
 
   const createOrRestoreSubscription = useCallback(async () => {
     if (
@@ -120,7 +128,9 @@ export default function MemberNotifications() {
       !("serviceWorker" in navigator) ||
       !("PushManager" in window)
     ) {
-      throw new Error("This browser does not support phone push notifications.");
+      throw new Error(
+        "Phone notifications are not supported by this installed app."
+      );
     }
 
     if (Notification.permission !== "granted") {
@@ -156,8 +166,7 @@ export default function MemberNotifications() {
           userVisibleOnly: true,
           applicationServerKey:
             urlBase64ToUint8Array(PUBLIC_VAPID_KEY) as BufferSource,
-        }),
-        20000
+        })
       );
     }
 
@@ -176,14 +185,16 @@ export default function MemberNotifications() {
         !("PushManager" in window)
       ) {
         setPushEnabled(false);
-        setPushStatus("This browser does not support phone notifications.");
+        setPushStatus(
+          "This installed app does not support phone push notifications."
+        );
         return;
       }
 
       if (Notification.permission === "denied") {
         setPushEnabled(false);
         setPushStatus(
-          "Notifications are blocked in your browser or Android settings."
+          "Notification permission is blocked. GigNest cannot change a blocked system permission automatically."
         );
         return;
       }
@@ -191,18 +202,22 @@ export default function MemberNotifications() {
       if (Notification.permission === "default") {
         setPushEnabled(false);
         setPushStatus(
-          "Allow GigNest notifications to register this phone."
+          "Tap Enable to allow GigNest to send notifications to this phone."
         );
         return;
       }
 
       try {
         setPushStatus("Registering this phone with GigNest...");
+
         await createOrRestoreSubscription();
 
         if (cancelled) return;
       } catch (err) {
-        console.error("GigNest automatic push registration failed:", err);
+        console.error(
+          "GigNest automatic push registration failed:",
+          err
+        );
 
         if (!cancelled) {
           setPushEnabled(false);
@@ -222,13 +237,13 @@ export default function MemberNotifications() {
     };
   }, [loadNotifications, createOrRestoreSubscription]);
 
-  async function enablePhoneNotifications() {
+  const enablePhoneNotifications = useCallback(async () => {
     if (pushLoading) return;
 
     setPushLoading(true);
     setError("");
     setPushEnabled(false);
-    setPushStatus("Enabling GigNest phone notifications...");
+    setPushStatus("GigNest is checking your phone permission...");
 
     try {
       if (
@@ -236,12 +251,23 @@ export default function MemberNotifications() {
         !("serviceWorker" in navigator) ||
         !("PushManager" in window)
       ) {
-        throw new Error("This browser does not support phone notifications.");
+        throw new Error(
+          "This installed app does not support phone push notifications."
+        );
       }
 
       let permission = Notification.permission;
 
-      if (permission !== "granted") {
+      if (permission === "denied") {
+        throw new Error(
+          "Notifications are blocked by the phone's app permission. GigNest cannot override a blocked system permission."
+        );
+      }
+
+      if (permission === "default") {
+        setPushStatus("Waiting for you to allow GigNest notifications...");
+
+        // Called directly from the member's button interaction.
         permission = await withTimeout(
           Notification.requestPermission(),
           20000
@@ -250,17 +276,18 @@ export default function MemberNotifications() {
 
       if (permission !== "granted") {
         throw new Error(
-          permission === "denied"
-            ? "Notifications are blocked. Allow them in your browser settings."
-            : "Notification permission was not granted."
+          "Notification permission was not granted. Please try again."
         );
       }
+
+      setPushStatus("Permission granted. Registering this phone...");
 
       await createOrRestoreSubscription();
     } catch (err) {
       console.error("GigNest phone notification setup failed:", err);
 
       setPushEnabled(false);
+
       setPushStatus(
         err instanceof Error
           ? err.message
@@ -269,7 +296,7 @@ export default function MemberNotifications() {
     } finally {
       setPushLoading(false);
     }
-  }
+  }, [pushLoading, createOrRestoreSubscription]);
 
   async function markRead(item: NotificationItem) {
     if (item.is_read) return;
@@ -293,254 +320,356 @@ export default function MemberNotifications() {
 
   const unread = items.filter((item) => !item.is_read).length;
 
-  return (
-    <div style={{ position: "relative" }}>
-      {!pushEnabled &&
-        pushStatus !== "Checking phone notification support..." && (
+  const enablePrompt =
+    !pushEnabled &&
+    pushStatus !== "Checking phone notification support..." &&
+    typeof document !== "undefined"
+      ? createPortal(
           <div
             style={{
               position: "fixed",
-              left: 12,
-              right: 12,
-              bottom: 90,
-              zIndex: 9999,
-              padding: 16,
-              borderRadius: 14,
-              background: "linear-gradient(135deg,#4c1d95,#7c3aed)",
-              color: "white",
-              boxShadow: "0 8px 25px #0005",
+              inset: 0,
+              zIndex: 2147483647,
+              display: "flex",
+              alignItems: "flex-end",
+              justifyContent: "center",
+              padding: "16px 12px 90px",
+              paddingBottom: "calc(90px + env(safe-area-inset-bottom))",
+              pointerEvents: "none",
+              isolation: "isolate",
             }}
           >
-            <strong>🔔 GigNest Phone Notifications</strong>
-            <p style={{ fontSize: 12, lineHeight: 1.5 }}>
-              Receive GigNest alerts about your account activity, tasks and wallet.
-            </p>
-            <p style={{ fontSize: 12 }}>{pushStatus}</p>
-            <button type="button"
-              onClick={enablePhoneNotifications}
-              disabled={pushLoading}
+            <div
+              role="dialog"
+              aria-label="GigNest phone notifications"
               style={{
                 width: "100%",
-                padding: 12,
-                border: 0,
-                borderRadius: 9,
-                background: "white",
-                color: "#6d28d9",
-                fontWeight: 900,
-                opacity: pushLoading ? 0.65 : 1,
-              }}
-            >
-              {pushLoading ? "PLEASE WAIT..." : "ENABLE / RETRY"}
-            </button>
-          </div>
-        )}
-
-      <button type="button"
-        className="round"
-        aria-label="Notifications"
-        onClick={() => {
-          const next = !open;
-          setOpen(next);
-          if (next) void loadNotifications();
-        }}
-        style={{ position: "relative" }}
-      >
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-          <path d="M10 21h4" />
-        </svg>
-
-        {unread > 0 && (
-          <span
-            style={{
-              position: "absolute",
-              top: -4,
-              right: -4,
-              minWidth: 17,
-              height: 17,
-              borderRadius: 20,
-              background: "#ef4444",
-              color: "white",
-              fontSize: 10,
-              fontWeight: 900,
-              display: "grid",
-              placeItems: "center",
-              padding: "0 3px",
-            }}
-          >
-            {unread > 9 ? "9+" : unread}
-          </span>
-        )}
-      </button>
-
-      {open && (
-        <div
-          style={{
-            position: "absolute",
-            zIndex: 1000,
-            top: 48,
-            right: 0,
-            width: "min(340px, calc(100vw - 32px))",
-            maxHeight: 430,
-            overflowY: "auto",
-            padding: 14,
-            borderRadius: 15,
-            background: "#171329",
-            border: "1px solid #6841a5",
-            boxShadow: "0 15px 40px #0009",
-            color: "white",
-            textAlign: "left",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <strong style={{ color: "#d8b4fe" }}>Notifications</strong>
-            <button type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close notifications"
-              style={{
-                background: "transparent",
+                maxWidth: 520,
+                padding: 17,
+                borderRadius: 17,
+                background: "linear-gradient(135deg,#4c1d95,#7c3aed)",
                 color: "white",
-                border: 0,
-                fontSize: 22,
+                boxShadow: "0 12px 35px #0008",
+                pointerEvents: "auto",
+                position: "relative",
+                touchAction: "manipulation",
               }}
             >
-              ×
-            </button>
-          </div>
+              <strong style={{ fontSize: 15 }}>
+                🔔 GigNest Phone Notifications
+              </strong>
 
-          <div
-            style={{
-              marginTop: 12,
-              padding: 11,
-              borderRadius: 11,
-              background: "#241b38",
-              border: "1px solid #6841a5",
-            }}
-          >
-            <strong style={{ fontSize: 12, color: "#d8b4fe" }}>
-              GigNest phone alerts
-            </strong>
-            <span
-              style={{
-                display: "block",
-                fontSize: 11,
-                color: "#e5def0",
-                marginTop: 5,
-              }}
-            >
-              {pushStatus}
-            </span>
+              <p
+                style={{
+                  fontSize: 12,
+                  lineHeight: 1.6,
+                  margin: "9px 0",
+                }}
+              >
+                Receive GigNest alerts about your account activity, tasks,
+                wallet, referrals and rewards directly on your phone.
+              </p>
 
-            {!pushEnabled && (
-              <button type="button"
-                onClick={enablePhoneNotifications}
+              <p
+                aria-live="polite"
+                style={{
+                  fontSize: 12,
+                  lineHeight: 1.5,
+                  color: "#f3e8ff",
+                  overflowWrap: "anywhere",
+                  margin: "8px 0 12px",
+                }}
+              >
+                {pushStatus}
+              </p>
+
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  void enablePhoneNotifications();
+                }}
                 disabled={pushLoading}
                 style={{
+                  display: "block",
+                  position: "relative",
+                  zIndex: 2,
+                  pointerEvents: "auto",
+                  touchAction: "manipulation",
+                  WebkitTapHighlightColor: "transparent",
+                  appearance: "none",
                   width: "100%",
-                  marginTop: 9,
-                  padding: "10px 12px",
+                  minHeight: 48,
+                  padding: "13px 16px",
                   border: 0,
-                  borderRadius: 9,
-                  background: "#8b5cf6",
-                  color: "white",
-                  fontWeight: 800,
+                  borderRadius: 11,
+                  background: "white",
+                  color: "#6d28d9",
+                  fontSize: 14,
+                  fontWeight: 900,
+                  cursor: pushLoading ? "wait" : "pointer",
                   opacity: pushLoading ? 0.65 : 1,
                 }}
               >
-                {pushLoading ? "PLEASE WAIT..." : "Enable Phone Notifications"}
+                {pushLoading ? "PLEASE WAIT..." : "ENABLE NOTIFICATIONS"}
               </button>
-            )}
-          </div>
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
 
-          {error && (
-            <p style={{ color: "#fca5a5", fontSize: 12 }}>{error}</p>
-          )}
+  return (
+    <>
+      {enablePrompt}
 
-          {loading && (
-            <p style={{ color: "#c4b5fd", fontSize: 13 }}>
-              Loading notifications...
-            </p>
-          )}
+      <div style={{ position: "relative" }}>
+        <button
+          type="button"
+          className="round"
+          aria-label="Notifications"
+          aria-expanded={open}
+          onClick={() => {
+            const next = !open;
+            setOpen(next);
 
-          {!loading && items.length === 0 && (
-            <p style={{ color: "#c4b5fd", fontSize: 13 }}>
-              You have no notifications yet.
-            </p>
-          )}
+            if (next) {
+              void loadNotifications();
+            }
+          }}
+          style={{
+            position: "relative",
+            touchAction: "manipulation",
+          }}
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+            <path d="M10 21h4" />
+          </svg>
 
-          {items.map((item) => (
-            <button type="button"
-              key={item.id}
-              onClick={() => void markRead(item)}
+          {unread > 0 && (
+            <span
               style={{
-                display: "block",
-                width: "100%",
-                textAlign: "left",
-                marginTop: 10,
-                padding: 12,
-                borderRadius: 11,
-                border:
-                  "1px solid " + (item.is_read ? "#3d3450" : "#8b5cf6"),
-                background: item.is_read ? "#211b31" : "#302044",
+                position: "absolute",
+                top: -4,
+                right: -4,
+                minWidth: 17,
+                height: 17,
+                borderRadius: 20,
+                background: "#ef4444",
                 color: "white",
+                fontSize: 10,
+                fontWeight: 900,
+                display: "grid",
+                placeItems: "center",
+                padding: "0 3px",
               }}
             >
-              <strong style={{ fontSize: 13 }}>{item.title}</strong>
+              {unread > 9 ? "9+" : unread}
+            </span>
+          )}
+        </button>
 
-              {!item.is_read && (
-                <span
+        {open && (
+          <div
+            style={{
+              position: "absolute",
+              zIndex: 1000,
+              top: 48,
+              right: 0,
+              width: "min(340px, calc(100vw - 32px))",
+              maxHeight: 430,
+              overflowY: "auto",
+              padding: 14,
+              borderRadius: 15,
+              background: "#171329",
+              border: "1px solid #6841a5",
+              boxShadow: "0 15px 40px #0009",
+              color: "white",
+              textAlign: "left",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <strong style={{ color: "#d8b4fe" }}>
+                Notifications
+              </strong>
+
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close notifications"
+                style={{
+                  background: "transparent",
+                  color: "white",
+                  border: 0,
+                  fontSize: 22,
+                  cursor: "pointer",
+                }}
+              >
+                ×
+              </button>
+            </div>
+
+            <div
+              style={{
+                marginTop: 12,
+                padding: 11,
+                borderRadius: 11,
+                background: "#241b38",
+                border: "1px solid #6841a5",
+              }}
+            >
+              <strong
+                style={{
+                  fontSize: 12,
+                  color: "#d8b4fe",
+                }}
+              >
+                GigNest phone alerts
+              </strong>
+
+              <span
+                aria-live="polite"
+                style={{
+                  display: "block",
+                  fontSize: 11,
+                  color: "#e5def0",
+                  marginTop: 5,
+                  lineHeight: 1.5,
+                }}
+              >
+                {pushStatus}
+              </span>
+
+              {!pushEnabled && (
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    void enablePhoneNotifications();
+                  }}
+                  disabled={pushLoading}
                   style={{
-                    color: "#c4b5fd",
-                    fontSize: 10,
-                    fontWeight: 900,
-                    marginLeft: 8,
+                    width: "100%",
+                    minHeight: 44,
+                    marginTop: 9,
+                    padding: "10px 12px",
+                    border: 0,
+                    borderRadius: 9,
+                    background: "#8b5cf6",
+                    color: "white",
+                    fontWeight: 800,
+                    cursor: pushLoading ? "wait" : "pointer",
+                    touchAction: "manipulation",
+                    opacity: pushLoading ? 0.65 : 1,
                   }}
                 >
-                  NEW
-                </span>
+                  {pushLoading
+                    ? "PLEASE WAIT..."
+                    : "Enable Phone Notifications"}
+                </button>
               )}
+            </div>
 
-              <span
+            {error && (
+              <p style={{ color: "#fca5a5", fontSize: 12 }}>
+                {error}
+              </p>
+            )}
+
+            {loading && (
+              <p style={{ color: "#c4b5fd", fontSize: 13 }}>
+                Loading notifications...
+              </p>
+            )}
+
+            {!loading && items.length === 0 && (
+              <p style={{ color: "#c4b5fd", fontSize: 13 }}>
+                You have no notifications yet.
+              </p>
+            )}
+
+            {items.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                onClick={() => void markRead(item)}
                 style={{
                   display: "block",
-                  fontSize: 12,
-                  lineHeight: 1.5,
-                  color: "#e5def0",
-                  marginTop: 6,
+                  width: "100%",
+                  textAlign: "left",
+                  marginTop: 10,
+                  padding: 12,
+                  borderRadius: 11,
+                  border:
+                    "1px solid " +
+                    (item.is_read ? "#3d3450" : "#8b5cf6"),
+                  background: item.is_read ? "#211b31" : "#302044",
+                  color: "white",
+                  cursor: "pointer",
                 }}
               >
-                {item.message}
-              </span>
+                <strong style={{ fontSize: 13 }}>
+                  {item.title}
+                </strong>
 
-              <span
-                style={{
-                  display: "block",
-                  fontSize: 10,
-                  color: "#a99abb",
-                  marginTop: 8,
-                }}
-              >
-                {new Date(item.created_at).toLocaleString()}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+                {!item.is_read && (
+                  <span
+                    style={{
+                      color: "#c4b5fd",
+                      fontSize: 10,
+                      fontWeight: 900,
+                      marginLeft: 8,
+                    }}
+                  >
+                    NEW
+                  </span>
+                )}
+
+                <span
+                  style={{
+                    display: "block",
+                    fontSize: 12,
+                    lineHeight: 1.5,
+                    color: "#e5def0",
+                    marginTop: 6,
+                  }}
+                >
+                  {item.message}
+                </span>
+
+                <span
+                  style={{
+                    display: "block",
+                    fontSize: 10,
+                    color: "#a99abb",
+                    marginTop: 8,
+                  }}
+                >
+                  {new Date(item.created_at).toLocaleString()}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   );
 }
