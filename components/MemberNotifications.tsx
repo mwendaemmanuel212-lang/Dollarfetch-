@@ -22,11 +22,7 @@ function withTimeout<T>(
 ): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
-      reject(
-        new Error(
-          `${step} timed out. Please refresh and try again.`
-        )
-      );
+      reject(new Error(`${step} timed out. Please refresh and try again.`));
     }, milliseconds);
 
     promise.then(
@@ -100,12 +96,17 @@ export default function MemberNotifications() {
 
     setPushStatus("Linking your phone to your GigNest account...");
 
-    const { error } = await withTimeout(
+    // Convert the Supabase RPC builder into a real Promise.
+    const rpcPromise = Promise.resolve(
       supabase.rpc("register_member_push_subscription", {
         p_endpoint: subscription.endpoint,
         p_p256dh: keys.p256dh,
         p_auth: keys.auth,
-      }),
+      })
+    );
+
+    const { error } = await withTimeout(
+      rpcPromise,
       "Saving your phone registration"
     );
 
@@ -142,7 +143,7 @@ export default function MemberNotifications() {
       }
 
       try {
-        const registration = await withTimeout(
+        await withTimeout(
           navigator.serviceWorker.register("/sw.js", { scope: "/" }),
           "Registering the notification service worker"
         );
@@ -279,7 +280,6 @@ export default function MemberNotifications() {
       }
 
       await registerDevice(subscription);
-
       setError("");
     } catch (err) {
       const message =
@@ -538,8 +538,7 @@ export default function MemberNotifications() {
                 padding: 12,
                 borderRadius: 11,
                 border:
-                  "1px solid " +
-                  (item.is_read ? "#3d3450" : "#8b5cf6"),
+                  "1px solid " + (item.is_read ? "#3d3450" : "#8b5cf6"),
                 background: item.is_read ? "#211b31" : "#302044",
                 color: "white",
               }}
