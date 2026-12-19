@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import AdminPWARegister from "./AdminPWARegister";
+import AdminPasswordGate from "./AdminPasswordGate";
 
 export const metadata: Metadata = {
   title: "GigNest Admin",
@@ -31,7 +32,9 @@ export default function AdminLayout({
   return (
     <>
       <AdminPWARegister />
-      {children}
+      <AdminPasswordGate>
+        {children}
+      </AdminPasswordGate>
     </>
   );
 }
