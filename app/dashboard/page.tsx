@@ -1187,9 +1187,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
     );
   }
 
-  if (
-  activationStatus !== "active" &&
-      if (payoutStatus?.dashboard_locked) {
+    if (payoutStatus?.dashboard_locked) {
     const methods = [
       { name: "PayPal", fee: "$1 USD" },
       ...(payoutStatus.methods?.includes("M-PESA")
