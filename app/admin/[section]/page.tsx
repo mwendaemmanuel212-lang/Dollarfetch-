@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import AdminNotifications from "@/components/AdminNotifications";
+import MpesaPromptsPage from "../mpesa-prompts/page";
 type Member = {
   id?: string;
   user_id?: string;
@@ -349,7 +350,9 @@ export default function AdminSectionPage() {
       </main>
     );
   }
-
+if (section === "mpesa-prompts") {
+  return <MpesaPromptsPage />;
+}
   if (!item) {
     return (
       <main style={{ padding: 25, background: "#0b1425", color: "white", minHeight: "100vh" }}>
