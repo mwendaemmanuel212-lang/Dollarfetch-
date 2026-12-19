@@ -126,6 +126,8 @@ const [activationEnabled, setActivationEnabled] = useState(true);
 const [activationSettingLoaded, setActivationSettingLoaded] = useState(false);
 const [proxyOnlyMode, setProxyOnlyMode] = useState(false);
 const [proxyOnlyLoaded, setProxyOnlyLoaded] = useState(false);
+  const [payoutConfirmationEnabled, setPayoutConfirmationEnabled] = useState(true);
+const [payoutConfirmationLoaded, setPayoutConfirmationLoaded] = useState(false);
   async function loadMembers() {
     setLoading(true);
     setError("");
@@ -163,7 +165,18 @@ setProxyOnlyMode(Boolean(proxyMode));
 setProxyOnlyLoaded(true);
 setActivationEnabled(Boolean(activationSetting));
 setActivationSettingLoaded(true);
+const { data: payoutSetting, error: payoutSettingError } = await supabase.rpc(
+  "admin_get_payout_confirmation_enabled"
+);
 
+if (payoutSettingError) {
+  setError("Could not load payout confirmation setting: " + payoutSettingError.message);
+  setLoading(false);
+  return;
+}
+
+setPayoutConfirmationEnabled(Boolean(payoutSetting));
+setPayoutConfirmationLoaded(true);
 const { data, error: rpcError } = await supabase.rpc(
   "admin_list_activation_requests"
 );
@@ -230,6 +243,30 @@ async function changeActivationSetting(enabled: boolean) {
   setWorking("");
   }
   async function updateStatus(member: Member, status: string) {
+    async function changePayoutConfirmationSetting(enabled: boolean) {
+  const action = enabled ? "TURN ON" : "TURN OFF";
+
+  if (!confirm(`${action} payout method confirmation for all members?`)) return;
+
+  setWorking("payout-confirmation");
+  setError("");
+
+  const { data, error } = await supabase.rpc(
+    "admin_set_payout_confirmation_enabled",
+    { p_enabled: enabled }
+  );
+
+  if (error) {
+    setError(error.message);
+  } else {
+    setPayoutConfirmationEnabled(Boolean(data));
+    alert(enabled
+      ? "Payout confirmation is ON."
+      : "Payout confirmation is OFF.");
+  }
+
+  setWorking("");
+    }
     if (member.status !== "pending") {
       alert("This request is no longer pending.");
       return;
@@ -469,7 +506,62 @@ async function changeActivationSetting(enabled: boolean) {
         }}>
           Niaje bossie
         </div>
+<section style={{
+  background: "#172641",
+  border: "1px solid #344968",
+  borderRadius: 16,
+  padding: 18,
+  marginBottom: 20
+}}>
+  <h3>Payout Method Confirmation Control</h3>
 
+  <p>
+    Status: <strong style={{
+      color: payoutConfirmationEnabled ? "#4ade80" : "#fbbf24"
+    }}>
+      {payoutConfirmationLoaded
+        ? payoutConfirmationEnabled ? "ON" : "OFF"
+        : "LOADING..."}
+    </strong>
+  </p>
+
+  <p style={{ color: "#aab8cc", fontSize: 12 }}>
+    ON: Members must confirm after two minutes.
+    OFF: Members can bypass payout confirmation.
+    KES 99 activation remains separate.
+  </p>
+
+  <button
+    onClick={() => changePayoutConfirmationSetting(true)}
+    disabled={!payoutConfirmationLoaded || payoutConfirmationEnabled || working === "payout-confirmation"}
+    style={{
+      padding: 12,
+      marginRight: 10,
+      background: "#16a34a",
+      color: "white",
+      border: 0,
+      borderRadius: 9,
+      fontWeight: 800
+    }}
+  >
+    TURN ON
+  </button>
+
+  <button
+    onClick={() => changePayoutConfirmationSetting(false)}
+    disabled={!payoutConfirmationLoaded || !payoutConfirmationEnabled || working === "payout-confirmation"}
+    style={{
+      padding: 12,
+      background: "#dc2626",
+      color: "white",
+      border: 0,
+      borderRadius: 9,
+      fontWeight: 800
+    }}
+  >
+    TURN OFF
+  </button>
+</section>
         <div style={{
           color: "#aebed3",
           fontSize: 10,
