@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import ActivationChat from "@/components/ActivationChat";
+import MemberNotifications from "@/components/MemberNotifications";
 import SampleWithdrawalActivity from "@/components/SampleWithdrawalActivity";
 type Screen = "Home" | "Earnings" | "Browse Tasks" | "Rewards" | "Scratch" | "Settings" | "Activation" | "Withdraw";
 type ActivationStatus = "checking" | "active" | "pending" | "rejected" | "not_submitted" | "unknown";
@@ -1799,7 +1800,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
           <div className="brand"><div className="brandmark">BWK</div><div>GigNest<small>POWERED BY BWK SOLUTIONS</small></div></div>
           <div className="topicons">
             <button className="round" aria-label="Notifications"><Icon name="bell" /></button>
-            <button className="round" aria-label="Profile" onClick={() => openScreen("Settings")}><Icon name="user" /></button>
+            <MemberNotifications />
           </div>
         </header>
 
