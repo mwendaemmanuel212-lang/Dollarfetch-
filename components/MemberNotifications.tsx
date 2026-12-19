@@ -316,7 +316,7 @@ export default function MemberNotifications() {
               Receive GigNest alerts about your account activity, tasks and wallet.
             </p>
             <p style={{ fontSize: 12 }}>{pushStatus}</p>
-            <button
+            <button type="button"
               onClick={enablePhoneNotifications}
               disabled={pushLoading}
               style={{
@@ -335,7 +335,7 @@ export default function MemberNotifications() {
           </div>
         )}
 
-      <button
+      <button type="button"
         className="round"
         aria-label="Notifications"
         onClick={() => {
@@ -409,7 +409,7 @@ export default function MemberNotifications() {
             }}
           >
             <strong style={{ color: "#d8b4fe" }}>Notifications</strong>
-            <button
+            <button type="button"
               onClick={() => setOpen(false)}
               aria-label="Close notifications"
               style={{
@@ -447,7 +447,7 @@ export default function MemberNotifications() {
             </span>
 
             {!pushEnabled && (
-              <button
+              <button type="button"
                 onClick={enablePhoneNotifications}
                 disabled={pushLoading}
                 style={{
@@ -484,7 +484,7 @@ export default function MemberNotifications() {
           )}
 
           {items.map((item) => (
-            <button
+            <button type="button"
               key={item.id}
               onClick={() => void markRead(item)}
               style={{
