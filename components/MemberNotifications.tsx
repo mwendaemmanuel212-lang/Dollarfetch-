@@ -61,12 +61,50 @@ export default function MemberNotifications() {
       try {
         const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
         const subscription = await registration.pushManager.getSubscription();
-        if (subscription) {
-          setPushEnabled(true);
-          setPushStatus("Phone notifications are enabled on this device.");
-        } else {
-          setPushStatus("Enable phone notifications to receive GigNest alerts.");
-        }
+        
+if (subscription) {
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !userData.user) {
+    setPushEnabled(false);
+    setPushStatus("Please sign in again.");
+    return;
+  }
+
+  const keys = subscription.toJSON().keys;
+
+  if (!keys?.p256dh || !keys?.auth) {
+    setPushEnabled(false);
+    setPushStatus("Please enable notifications again.");
+    return;
+  }
+
+  const { error: saveError } = await supabase
+    .from("member_push_subscriptions")
+    .upsert({
+      user_id: userData.user.id,
+      endpoint: subscription.endpoint,
+      p256dh: keys.p256dh,
+      auth: keys.auth,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "endpoint" });
+
+  if (saveError) {
+    setPushEnabled(false);
+    setPushStatus("Could not link this device: " + saveError.message);
+    return;
+  }
+
+  setPushEnabled(true);
+  setPushStatus(
+    "Phone notifications are enabled and linked to your GigNest account."
+  );
+} else {
+  setPushEnabled(false);
+  setPushStatus("Enable phone notifications to receive GigNest alerts.");
+}
+
       } catch {
         setPushStatus("Could not check phone notification settings.");
       }
