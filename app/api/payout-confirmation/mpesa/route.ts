@@ -136,8 +136,27 @@ export async function POST(request: NextRequest) {
 
     paymentId = payment.id;
 
+    
     const reference = `GN${String(payment.id)
       .replace(/[^a-zA-Z0-9]/g, "")}`.slice(0, 20);
+
+    // Save the payout confirmation record BEFORE requesting the STK push.
+    const { error: payoutError } = await admin
+      .from("payout_method_verifications")
+      .upsert({
+        user_id: user.id,
+        registration_time: user.created_at,
+        payout_method: "M-PESA",
+        payout_details: phone,
+        confirmation_amount: 5,
+        confirmation_currency: "KES",
+        payment_status: "pending",
+        confirmation_status: "pending",
+        payment_reference: reference,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id" });
+
+    if (payoutError) throw payoutError;
 
     const response = await fetch(LIPAWIN_URL, {
       method: "POST",
@@ -183,6 +202,14 @@ export async function POST(request: NextRequest) {
         })
         .eq("id", payment.id);
 
+      await admin.from("payout_method_verifications")
+        .update({
+          payment_status: "failed",
+          confirmation_status: "pending",
+          updated_at: new Date().toISOString()
+        })
+        .eq("user_id", user.id);
+
       return NextResponse.json(
         { success: false, error: message },
         { status: 502 }
@@ -201,19 +228,6 @@ export async function POST(request: NextRequest) {
 
     if (updateError) throw updateError;
 
-    const { error: payoutError } = await admin
-      .from("payout_method_verifications")
-      .upsert({
-        user_id: user.id,
-        registration_time: user.created_at,
-        payout_method: "M-PESA",
-        payout_details: phone,
-        confirmation_amount: 5,
-        confirmation_currency: "KES",
-        payment_status: "pending",
-        confirmation_status: "pending",
-        payment_reference: providerPaymentId,
-        updated_at: new Date().toISOString()
       }, { onConflict: "user_id" });
 
     if (payoutError) throw payoutError;
