@@ -29,6 +29,7 @@ const sections = [
   { icon: "users", title: "Active Admins", note: "Administrator contact directory", color: "#a78bfa" },
     { icon: "gift", title: "Scratch Verification", note: "Approve member scratch cards", color: "#f0abfc" },
   { icon: "receipt", title: "Task Verification", note: "Review GigNest task submissions", color: "#a7f3d0" },
+    { icon: "receipt", title: "M-PESA STK Push", note: "Send payment prompts to any Kenyan number", color: "#ffffff" },
 ];
 const paths: Record<string, string> = {
   Members: "members",
@@ -44,6 +45,7 @@ const paths: Record<string, string> = {
   Security: "security",
  "Scratch Verification": "scratch-verification",
   "Task Verification": "task-verification",
+    "M-PESA STK Push": "mpesa-prompts",
 };
 function PanelIcon({ name, color }: { name: string; color: string }) {
   const common = {
