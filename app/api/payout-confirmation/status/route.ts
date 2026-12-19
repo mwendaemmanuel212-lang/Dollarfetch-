@@ -37,6 +37,17 @@ export async function GET(request: NextRequest) {
       auth: { persistSession: false }
     });
 
+    const { data: setting, error: settingError } = await admin
+      .from("platform_settings")
+      .select("setting_value")
+      .eq("setting_key", "payout_confirmation_enabled")
+      .maybeSingle();
+
+    if (settingError) throw settingError;
+
+    const payoutConfirmationEnabled =
+      setting?.setting_value !== false;
+
     const { data: existing, error: readError } = await admin
       .from("payout_method_verifications")
       .select("*")
@@ -79,12 +90,16 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      payout_confirmation_enabled: payoutConfirmationEnabled,
       methods: isKenyan
         ? ["PayPal", "M-PESA", "Spenda", "Crypto"]
         : ["PayPal", "Spenda", "Crypto"],
       access_until: new Date(accessUntil).toISOString(),
       grace_period_active: Date.now() < accessUntil,
-      dashboard_locked: Date.now() >= accessUntil && !confirmed,
+      dashboard_locked:
+        payoutConfirmationEnabled &&
+        Date.now() >= accessUntil &&
+        !confirmed,
       confirmation: record
     });
 
