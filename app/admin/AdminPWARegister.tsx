@@ -9,9 +9,9 @@ export default function AdminPWARegister() {
     const registerAdminWorker = async () => {
       try {
         const registration = await navigator.serviceWorker.register(
-          "/admin/sw.js",
+          "/sw-admin.js",
           {
-            scope: "/admin/",
+            scope: "/admin",
             updateViaCache: "none",
           }
         );
