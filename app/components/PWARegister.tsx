@@ -2,9 +2,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export default function PWARegister() {
+  const pathname = usePathname();
+
   useEffect(() => {
+    if (pathname?.startsWith("/admin")) return;
     if (!("serviceWorker" in navigator)) return;
 
     let refreshing = false;
@@ -52,7 +56,7 @@ export default function PWARegister() {
         handleControllerChange
       );
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }
