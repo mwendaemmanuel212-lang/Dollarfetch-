@@ -256,6 +256,34 @@ export async function POST(request: NextRequest) {
 
     } else {
       throw new Error("Unsupported payment purpose.");
+      
+    } else if (payment.purpose === "payout_confirmation") {
+      if (Number(payment.amount) !== 5) {
+        throw new Error("Invalid payout confirmation amount.");
+      }
+
+      const { data: payout, error: payoutError } = await admin
+        .from("payout_method_verifications")
+        .update({
+          payment_status: "paid",
+          confirmation_status: "confirmed",
+          payment_reference: receipt || transactionId,
+          confirmed_at: now,
+          updated_at: now,
+        })
+        .eq("user_id", payment.user_id)
+        .eq("payout_method", "M-PESA")
+        .eq("confirmation_amount", 5)
+        .eq("confirmation_currency", "KES")
+        .select("id")
+        .maybeSingle();
+
+      if (payoutError) throw payoutError;
+
+      if (!payout) {
+        throw new Error("Payout confirmation record not found.");
+      }
+
     }
 
     // Mark the payment completed after its purpose is processed.
