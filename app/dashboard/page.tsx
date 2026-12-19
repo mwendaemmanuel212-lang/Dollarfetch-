@@ -1192,7 +1192,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
       if (payoutStatus?.dashboard_locked) {
     const methods = [
       { name: "PayPal", fee: "$1 USD" },
-      ...(payoutStatus.available_methods?.includes("M-PESA")
+      ...(payoutStatus.methods?.includes("M-PESA")
         ? [{ name: "M-PESA", fee: "KES 5" }]
         : []),
       { name: "Spenda", fee: "$1 USD" },
