@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import AdminPWARegister from "./AdminPWARegister";
 
 export const metadata: Metadata = {
   title: "GigNest Admin",
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#241044",
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
 };
@@ -27,5 +28,10 @@ export default function AdminLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <>{children}</>;
+  return (
+    <>
+      <AdminPWARegister />
+      {children}
+    </>
+  );
 }
