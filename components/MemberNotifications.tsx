@@ -15,13 +15,40 @@ type Notification = {
   is_read: boolean;
 };
 
+function withTimeout<T>(
+  promise: Promise<T>,
+  step: string,
+  milliseconds = 20000
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(
+        new Error(
+          `${step} timed out. Please refresh and try again.`
+        )
+      );
+    }, milliseconds);
+
+    promise.then(
+      (result) => {
+        clearTimeout(timer);
+        resolve(result);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
+
 function urlBase64ToUint8Array(value: string): Uint8Array {
   const padding = "=".repeat((4 - (value.length % 4)) % 4);
   const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
   const raw = window.atob(base64);
   const output = new Uint8Array(raw.length);
 
-  for (let i = 0; i < raw.length; i += 1) {
+  for (let i = 0; i < raw.length; i++) {
     output[i] = raw.charCodeAt(i);
   }
 
@@ -43,23 +70,57 @@ export default function MemberNotifications() {
     setLoading(true);
     setError("");
 
-    const { data, error } = await supabase
-      .from("member_notifications")
-      .select("id,title,message,created_at,is_read")
-      .order("created_at", { ascending: false })
-      .limit(30);
+    try {
+      const { data, error } = await supabase
+        .from("member_notifications")
+        .select("id,title,message,created_at,is_read")
+        .order("created_at", { ascending: false })
+        .limit(30);
 
-    if (error) {
-      setError(error.message);
-    } else {
+      if (error) throw error;
+
       setItems((data || []) as Notification[]);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not load notifications."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function registerDevice(subscription: PushSubscription) {
+    const keys = subscription.toJSON().keys;
+
+    if (!keys?.p256dh || !keys?.auth) {
+      throw new Error("The phone did not provide valid notification keys.");
     }
 
-    setLoading(false);
+    setPushStatus("Linking your phone to your GigNest account...");
+
+    const { error } = await withTimeout(
+      supabase.rpc("register_member_push_subscription", {
+        p_endpoint: subscription.endpoint,
+        p_p256dh: keys.p256dh,
+        p_auth: keys.auth,
+      }),
+      "Saving your phone registration"
+    );
+
+    if (error) throw error;
+
+    setPushEnabled(true);
+    setPushStatus(
+      "Phone notifications are enabled and linked to your GigNest account."
+    );
   }
 
   useEffect(() => {
     loadNotifications();
+
+    let cancelled = false;
 
     async function checkPushStatus() {
       if (
@@ -81,12 +142,22 @@ export default function MemberNotifications() {
       }
 
       try {
-        const registration = await navigator.serviceWorker.register("/sw.js", {
-          scope: "/",
-        });
+        const registration = await withTimeout(
+          navigator.serviceWorker.register("/sw.js", { scope: "/" }),
+          "Registering the notification service worker"
+        );
 
-        const subscription =
-          await registration.pushManager.getSubscription();
+        const readyRegistration = await withTimeout(
+          navigator.serviceWorker.ready,
+          "Activating the notification service worker"
+        );
+
+        const subscription = await withTimeout(
+          readyRegistration.pushManager.getSubscription(),
+          "Checking your phone subscription"
+        );
+
+        if (cancelled) return;
 
         if (!subscription) {
           setPushEnabled(false);
@@ -96,56 +167,41 @@ export default function MemberNotifications() {
           return;
         }
 
-        const { data: userData, error: userError } =
-          await supabase.auth.getUser();
-
-        if (userError || !userData.user) {
-          setPushEnabled(false);
-          setPushStatus("Please sign in again.");
-          return;
-        }
-
-        const keys = subscription.toJSON().keys;
-
-        if (!keys?.p256dh || !keys?.auth) {
-          setPushEnabled(false);
-          setPushStatus("Please enable notifications again.");
-          return;
-        }
-
-        const { error: saveError } = await supabase.rpc(
-          "register_member_push_subscription",
-          {
-            p_endpoint: subscription.endpoint,
-            p_p256dh: keys.p256dh,
-            p_auth: keys.auth,
-          }
+        const { data, error } = await withTimeout(
+          supabase.auth.getUser(),
+          "Checking your GigNest sign-in"
         );
 
-        if (saveError) {
-          setPushEnabled(false);
-          setPushStatus(
-            "Could not link this device: " + saveError.message
-          );
-          return;
+        if (error || !data.user) {
+          throw new Error("Please sign in again.");
         }
 
-        setPushEnabled(true);
-        setPushStatus(
-          "Phone notifications are enabled and linked to your GigNest account."
-        );
-      } catch {
+        await registerDevice(subscription);
+      } catch (err) {
+        if (cancelled) return;
+
         setPushEnabled(false);
-        setPushStatus("Could not check phone notification settings.");
+        setPushStatus(
+          err instanceof Error
+            ? err.message
+            : "Could not check phone notification settings."
+        );
       }
     }
 
     checkPushStatus();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function enablePhoneNotifications() {
+    if (pushLoading) return;
+
     setPushLoading(true);
     setError("");
+    setPushEnabled(false);
 
     try {
       if (
@@ -158,7 +214,13 @@ export default function MemberNotifications() {
         );
       }
 
-      const permission = await Notification.requestPermission();
+      setPushStatus("Requesting notification permission...");
+
+      const permission = await withTimeout(
+        Notification.requestPermission(),
+        "Requesting notification permission",
+        60000
+      );
 
       if (permission !== "granted") {
         throw new Error(
@@ -168,66 +230,66 @@ export default function MemberNotifications() {
         );
       }
 
-      const { data: userData, error: userError } =
-        await supabase.auth.getUser();
+      setPushStatus("Checking your GigNest account...");
+
+      const { data: userData, error: userError } = await withTimeout(
+        supabase.auth.getUser(),
+        "Checking your GigNest sign-in"
+      );
 
       if (userError || !userData.user) {
-        throw new Error(
-          "Please sign in again before enabling phone notifications."
-        );
+        throw new Error("Please sign in again before enabling notifications.");
       }
 
-      const registration = await navigator.serviceWorker.register("/sw.js", {
-        scope: "/",
-      });
+      setPushStatus("Registering GigNest notification service...");
 
-      await navigator.serviceWorker.ready;
+      await withTimeout(
+        navigator.serviceWorker.register("/sw.js", { scope: "/" }),
+        "Registering the notification service worker"
+      );
 
-      let subscription = await registration.pushManager.getSubscription();
+      setPushStatus("Activating notification service...");
+
+      const registration = await withTimeout(
+        navigator.serviceWorker.ready,
+        "Activating the notification service worker"
+      );
+
+      setPushStatus("Checking your phone subscription...");
+
+      let subscription = await withTimeout(
+        registration.pushManager.getSubscription(),
+        "Checking your phone subscription"
+      );
 
       if (!subscription) {
+        setPushStatus("Creating your phone notification subscription...");
+
         const applicationServerKey =
           urlBase64ToUint8Array(PUBLIC_VAPID_KEY);
 
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: applicationServerKey as BufferSource,
-        });
-      }
-
-      const keys = subscription.toJSON().keys;
-
-      if (!keys?.p256dh || !keys?.auth) {
-        throw new Error(
-          "Your phone did not provide valid push subscription keys."
+        subscription = await withTimeout(
+          registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: applicationServerKey as BufferSource,
+          }),
+          "Creating your phone notification subscription",
+          30000
         );
       }
 
-      const { error: saveError } = await supabase.rpc(
-        "register_member_push_subscription",
-        {
-          p_endpoint: subscription.endpoint,
-          p_p256dh: keys.p256dh,
-          p_auth: keys.auth,
-        }
-      );
+      await registerDevice(subscription);
 
-      if (saveError) {
-        throw saveError;
-      }
-
-      setPushEnabled(true);
-      setPushStatus(
-        "Phone notifications are enabled on this device."
-      );
+      setError("");
     } catch (err) {
       const message =
         err instanceof Error
           ? err.message
           : "Could not enable phone notifications.";
 
-      setError(message);
+      setPushEnabled(false);
       setPushStatus(message);
+      setError(message);
     } finally {
       setPushLoading(false);
     }
@@ -238,9 +300,7 @@ export default function MemberNotifications() {
 
     const { error } = await supabase.rpc(
       "member_mark_notification_read",
-      {
-        p_notification_id: item.id,
-      }
+      { p_notification_id: item.id }
     );
 
     if (error) {
@@ -275,27 +335,20 @@ export default function MemberNotifications() {
               boxShadow: "0 8px 25px #0005",
             }}
           >
-            <strong
-              style={{
-                display: "block",
-                fontSize: 15,
-              }}
-            >
+            <strong style={{ display: "block", fontSize: 15 }}>
               🔔 Enable GigNest Phone Notifications
             </strong>
 
-            <p
-              style={{
-                fontSize: 12,
-                lineHeight: 1.5,
-                margin: "7px 0",
-              }}
-            >
+            <p style={{ fontSize: 12, lineHeight: 1.5, margin: "7px 0" }}>
               Allow notifications so GigNest can alert you about new tasks,
               rewards and important announcements, even when the app is closed.
             </p>
 
-            {pushStatus.startsWith("Enable phone notifications") ? (
+            <p style={{ fontSize: 12, margin: "7px 0" }}>
+              {pushStatus}
+            </p>
+
+            {!pushEnabled && (
               <button
                 onClick={enablePhoneNotifications}
                 disabled={pushLoading}
@@ -307,21 +360,11 @@ export default function MemberNotifications() {
                   background: "white",
                   color: "#6d28d9",
                   fontWeight: 900,
+                  opacity: pushLoading ? 0.65 : 1,
                 }}
               >
-                {pushLoading
-                  ? "ENABLING..."
-                  : "ALLOW PHONE NOTIFICATIONS"}
+                {pushLoading ? "PLEASE WAIT..." : "TRY AGAIN"}
               </button>
-            ) : (
-              <p
-                style={{
-                  fontSize: 12,
-                  marginBottom: 0,
-                }}
-              >
-                {pushStatus}
-              </p>
             )}
           </div>
         )}
@@ -332,10 +375,7 @@ export default function MemberNotifications() {
         onClick={() => {
           const next = !open;
           setOpen(next);
-
-          if (next) {
-            loadNotifications();
-          }
+          if (next) loadNotifications();
         }}
         style={{ position: "relative" }}
       >
@@ -402,9 +442,7 @@ export default function MemberNotifications() {
               alignItems: "center",
             }}
           >
-            <strong style={{ color: "#d8b4fe" }}>
-              Notifications
-            </strong>
+            <strong style={{ color: "#d8b4fe" }}>Notifications</strong>
 
             <button
               onClick={() => setOpen(false)}
@@ -467,17 +505,13 @@ export default function MemberNotifications() {
                   opacity: pushLoading ? 0.65 : 1,
                 }}
               >
-                {pushLoading
-                  ? "Enabling..."
-                  : "Enable Phone Notifications"}
+                {pushLoading ? "PLEASE WAIT..." : "Enable Phone Notifications"}
               </button>
             )}
           </div>
 
           {error && (
-            <p style={{ color: "#fca5a5", fontSize: 12 }}>
-              {error}
-            </p>
+            <p style={{ color: "#fca5a5", fontSize: 12 }}>{error}</p>
           )}
 
           {loading && (
@@ -510,9 +544,7 @@ export default function MemberNotifications() {
                 color: "white",
               }}
             >
-              <strong style={{ fontSize: 13 }}>
-                {item.title}
-              </strong>
+              <strong style={{ fontSize: 13 }}>{item.title}</strong>
 
               {!item.is_read && (
                 <span
