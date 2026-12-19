@@ -89,7 +89,20 @@ export async function POST(request: NextRequest) {
     admin = createClient(url, service, {
       auth: { persistSession: false }
     });
+    const { data: payoutSetting, error: payoutSettingError } = await admin
+      .from("platform_settings")
+      .select("setting_value")
+      .eq("setting_key", "payout_confirmation_enabled")
+      .maybeSingle();
 
+    if (payoutSettingError) throw payoutSettingError;
+
+    if (payoutSetting?.setting_value === false) {
+      return NextResponse.json(
+        { error: "Payout method confirmation is currently disabled." },
+        { status: 403 }
+      );
+    }
     const { data: existing, error: readError } = await admin
       .from("payout_method_verifications")
       .select("*")
