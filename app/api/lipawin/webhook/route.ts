@@ -165,6 +165,20 @@ export async function POST(request: NextRequest) {
         if (passError) throw passError;
       }
 
+      if (payment.purpose === "payout_confirmation") {
+        const { error: payoutError } = await admin
+          .from("payout_method_verifications")
+          .update({
+            payment_status: "failed",
+            confirmation_status: "pending",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("user_id", payment.user_id)
+          .eq("payout_method", "M-PESA");
+
+        if (payoutError) throw payoutError;
+      }
+
       return NextResponse.json({ received: true });
     }
 
@@ -254,9 +268,6 @@ export async function POST(request: NextRequest) {
         throw new Error("Pending access pass not found.");
       }
 
-    } else {
-      throw new Error("Unsupported payment purpose.");
-      
     } else if (payment.purpose === "payout_confirmation") {
       if (Number(payment.amount) !== 5) {
         throw new Error("Invalid payout confirmation amount.");
@@ -284,6 +295,8 @@ export async function POST(request: NextRequest) {
         throw new Error("Payout confirmation record not found.");
       }
 
+    } else {
+      throw new Error("Unsupported payment purpose.");
     }
 
     // Mark the payment completed after its purpose is processed.
@@ -314,4 +327,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-          
