@@ -83,7 +83,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  let db: ReturnType<typeof createClient> | null = null;
+  let db: any = null;
   let paymentId: number | null = null;
 
   try {
