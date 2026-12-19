@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-
+import { hasValidAdminSession } from "@/lib/admin-panel-auth";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -16,6 +16,14 @@ function normalizePhone(value: string): string {
 }
 
 async function authorizeAdmin(request: NextRequest) {
+    if (!(await hasValidAdminSession(request))) {
+    return {
+      response: NextResponse.json(
+        { error: "Unlock the GigNest Admin panel first." },
+        { status: 401 }
+      ),
+    };
+    }
   const token = (request.headers.get("authorization") || "")
     .replace(/^Bearer /i, "").trim();
 
