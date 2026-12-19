@@ -313,6 +313,8 @@ export default function DashboardPage() {
   const [user, setUser] = useState<any>(null);
   const [walletBalance, setWalletBalance] = useState<number>(0);
   const [loading, setLoading] = useState(true);
+  const [payoutStatus, setPayoutStatus] = useState<any>(null);
+const [payoutLoading, setPayoutLoading] = useState(true);
   const [screen, setScreen] = useState<Screen>("Home");
   const [showPolicies, setShowPolicies] = useState(false);
   const [policyAgreed, setPolicyAgreed] = useState(false);
@@ -634,7 +636,46 @@ const [completedWithdrawalKES, setCompletedWithdrawalKES] = useState(0);
       mounted = false;
     };
   }, [router]);
-  
+    useEffect(() => {
+    if (!user?.id) return;
+
+    let mounted = true;
+
+    async function checkPayoutStatus() {
+      try {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+
+        if (!token) throw new Error("Login required");
+
+        const response = await fetch("/api/payout-confirmation/status", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Could not check payout status");
+        }
+
+        if (mounted) setPayoutStatus(result);
+      } catch (error) {
+        console.error("Payout status check failed:", error);
+      } finally {
+        if (mounted) setPayoutLoading(false);
+      }
+    }
+
+    checkPayoutStatus();
+
+    const timer = setInterval(checkPayoutStatus, 15000);
+
+    return () => {
+      mounted = false;
+      clearInterval(timer);
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     if (!user?.id) return;
