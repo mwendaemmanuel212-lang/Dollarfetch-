@@ -1172,7 +1172,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
     setBusy(false);
   }
 }
-  if (loading || activationStatus === "checking") {
+  if (loading || activationStatus === "checking" || payoutLoading) {
     return (
       <main style={{
         minHeight: "100vh",
