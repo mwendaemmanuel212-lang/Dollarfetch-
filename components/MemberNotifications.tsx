@@ -41,7 +41,6 @@ function withTimeout<T>(
 
 function urlBase64ToUint8Array(value: string): Uint8Array {
   const padding = "=".repeat((4 - (value.length % 4)) % 4);
-
   const raw = window.atob(
     (value + padding).replace(/-/g, "+").replace(/_/g, "/")
   );
@@ -67,6 +66,11 @@ export default function MemberNotifications() {
 
   const [pushLoading, setPushLoading] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
+
+  const permissionDenied =
+    typeof window !== "undefined" &&
+    "Notification" in window &&
+    Notification.permission === "denied";
 
   const loadNotifications = useCallback(async () => {
     setLoading(true);
@@ -112,12 +116,12 @@ export default function MemberNotifications() {
         })
       );
 
-      if (result.error) {
-        throw result.error;
-      }
+      if (result.error) throw result.error;
 
       setPushEnabled(true);
-      setPushStatus("This phone is successfully registered for GigNest notifications.");
+      setPushStatus(
+        "This phone is successfully registered for GigNest notifications."
+      );
     },
     []
   );
@@ -186,7 +190,7 @@ export default function MemberNotifications() {
       ) {
         setPushEnabled(false);
         setPushStatus(
-          "This installed app does not support phone push notifications."
+          "You can continue using GigNest and receive account updates inside your account."
         );
         return;
       }
@@ -194,7 +198,7 @@ export default function MemberNotifications() {
       if (Notification.permission === "denied") {
         setPushEnabled(false);
         setPushStatus(
-          "Notification permission is blocked. GigNest cannot change a blocked system permission automatically."
+          "GigNest alerts are available inside your account. You can continue using the app."
         );
         return;
       }
@@ -202,7 +206,7 @@ export default function MemberNotifications() {
       if (Notification.permission === "default") {
         setPushEnabled(false);
         setPushStatus(
-          "Tap Enable to allow GigNest to send notifications to this phone."
+          "Tap Enable to receive GigNest notifications on your phone."
         );
         return;
       }
@@ -243,7 +247,7 @@ export default function MemberNotifications() {
     setPushLoading(true);
     setError("");
     setPushEnabled(false);
-    setPushStatus("GigNest is checking your phone permission...");
+    setPushStatus("GigNest is checking your phone settings...");
 
     try {
       if (
@@ -252,22 +256,22 @@ export default function MemberNotifications() {
         !("PushManager" in window)
       ) {
         throw new Error(
-          "This installed app does not support phone push notifications."
+          "You can continue using GigNest and receive account updates inside your account."
         );
       }
 
       let permission = Notification.permission;
 
       if (permission === "denied") {
-        throw new Error(
-          "Notifications are blocked by the phone's app permission. GigNest cannot override a blocked system permission."
+        setPushStatus(
+          "GigNest alerts are available inside your account. You can continue using the app."
         );
+        return;
       }
 
       if (permission === "default") {
         setPushStatus("Waiting for you to allow GigNest notifications...");
 
-        // Called directly from the member's button interaction.
         permission = await withTimeout(
           Notification.requestPermission(),
           20000
@@ -275,9 +279,10 @@ export default function MemberNotifications() {
       }
 
       if (permission !== "granted") {
-        throw new Error(
-          "Notification permission was not granted. Please try again."
+        setPushStatus(
+          "You can continue using GigNest and receive account updates inside your account."
         );
+        return;
       }
 
       setPushStatus("Permission granted. Registering this phone...");
@@ -322,6 +327,7 @@ export default function MemberNotifications() {
 
   const enablePrompt =
     !pushEnabled &&
+    !permissionDenied &&
     pushStatus !== "Checking phone notification support..." &&
     typeof document !== "undefined"
       ? createPortal(
@@ -557,7 +563,7 @@ export default function MemberNotifications() {
                 {pushStatus}
               </span>
 
-              {!pushEnabled && (
+              {!pushEnabled && !permissionDenied && (
                 <button
                   type="button"
                   onClick={(event) => {
