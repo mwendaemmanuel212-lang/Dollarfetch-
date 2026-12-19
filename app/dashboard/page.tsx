@@ -1799,7 +1799,6 @@ setWithdrawCryptoNetwork("USDT TRC20");
         <header className="top">
           <div className="brand"><div className="brandmark">BWK</div><div>GigNest<small>POWERED BY BWK SOLUTIONS</small></div></div>
           <div className="topicons">
-            <button className="round" aria-label="Notifications"><Icon name="bell" /></button>
             <MemberNotifications />
           </div>
         </header>
