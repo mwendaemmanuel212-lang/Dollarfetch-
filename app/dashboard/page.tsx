@@ -1783,7 +1783,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
         .copy-btn{border:0;border-radius:9px;background:#5b18c7;color:#fff;padding:10px 12px;font-weight:800}
         .notice{background:#f5edff;color:#59318e;border:1px solid #e6d7ff;border-radius:11px;padding:12px;font-size:12px;line-height:1.5;margin:13px 0}
         .message{background:#f4efff;color:#4c2382;padding:12px;border-radius:10px;font-size:12px;line-height:1.5;margin:12px 0;overflow-wrap:anywhere}
-        .bottom{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid #e9def8;display:grid;grid-template-columns:repeat(4,1fr);padding:10px max(8px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom));max-width:760px;margin:auto;border-radius:20px 20px 0 0}
+        .bottom{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid #e9def8;display:grid;grid-template-columns:repeat(3,1fr)
         .bottom button{border:0;background:transparent;color:#817198;display:grid;justify-items:center;gap:4px;font-size:10px;font-weight:700;padding:4px}
         .bottom button.active{color:#5c14c8}
         .bottom button.active:after{content:"";width:34px;height:3px;border-radius:3px;background:#6a20d7;margin-top:2px}
@@ -1803,7 +1803,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
           </div>
         </header>
 
-        {screen === "Home" && !proxyOnlyMode && <>
+        {screen === "Home" && <>
           <section className="hero">
             <div className="hero-tag">DASHBOARD</div>
             <h1>Bravo, {memberName}!</h1>
