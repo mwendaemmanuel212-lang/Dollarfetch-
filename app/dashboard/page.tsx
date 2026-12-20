@@ -312,6 +312,8 @@ function LaunchCountdown() {
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
+  const [withdrawalActivity, setWithdrawalActivity] = useState<any[]>([]);
+const [withdrawalActivityLoading, setWithdrawalActivityLoading] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number>(0);
   const [loading, setLoading] = useState(true);
     const [payoutStatus, setPayoutStatus] = useState<any>(null);
