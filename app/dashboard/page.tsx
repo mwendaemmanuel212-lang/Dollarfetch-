@@ -2305,7 +2305,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
 )}
   
 
-  <p style={{ fontSize: "13px", marginTop: "15px" }}>
+    <div style={{ fontSize: "13px", marginTop: "15px" }}>
     <div style={{
   marginTop: "18px",
   padding: "12px",
@@ -2333,7 +2333,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
     Transaction ID
   </p>
 
-  <div style={{
+    </div>
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
