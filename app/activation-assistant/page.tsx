@@ -53,7 +53,7 @@ const CSS = `
 .gn-hd{position:relative;z-index:30;display:flex;align-items:center;gap:4px;flex-shrink:0;height:60px;padding:0 4px;background:#202c33}
 .gn-back{display:flex;align-items:center;height:40px;padding:0 4px;border-radius:20px}
 .gn-back:active,.gn-ib:active{background:rgba(255,255,255,.1)}
-.gn-av{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#00a884;color:#fff;font-size:18px;font-weight:700}
+.gn-root .gn-av{display:block;width:40px;height:40px;flex:0 0 40px;border-radius:50%;object-fit:cover;background:#00a884}
 .gn-title{flex:1;min-width:0;margin-left:8px}
 .gn-title h1{font-size:16px;font-weight:500;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gn-title p{font-size:13px;line-height:1.25;color:#8696a0}
@@ -280,7 +280,8 @@ export default function ActivationAssistantPage() {
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#e9edef" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 5 8 12l7 7" />
           </svg>
-          <span className="gn-av">G</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="gn-av" src="/gignest-ai.jpg" alt="GigNest AI" />
         </button>
 
         <div className="gn-title">
@@ -527,7 +528,7 @@ export default function ActivationAssistantPage() {
           />
         </div>
 
-        <button
+          <button
           type="button"
           className="gn-send"
           onClick={() => hasText && sendMessage()}
@@ -548,4 +549,3 @@ export default function ActivationAssistantPage() {
     </main>
   );
 }
-          
