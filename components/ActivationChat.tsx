@@ -9,9 +9,20 @@ type ActivationChatProps = {
 };
 
 const WOMEN = [1, 5, 9, 12, 16, 20, 24, 28, 32, 36, 40, 44];
+const WOMEN = [1, 5, 9, 12, 16, 20, 24, 28, 32, 36, 40, 44];
 const MEN = [2, 6, 10, 13, 17, 21, 25, 29, 33, 37, 41, 45];
 
-function getDailyAvatar() {
+const WOMEN_NAMES = [
+  "Melissa", "Grace", "Aisha", "Faith", "Lydia", "Sharon",
+  "Naomi", "Brenda", "Diana", "Angela", "Ruth", "Joy"
+];
+
+const MEN_NAMES = [
+  "Daniel", "Brian", "Kevin", "Samuel", "David", "Michael",
+  "Peter", "James", "Eric", "Victor", "Joseph", "Mark"
+];
+
+function getDailyAssistant() {
   const date = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Nairobi",
     year: "numeric",
@@ -20,17 +31,18 @@ function getDailyAvatar() {
   }).format(new Date());
 
   const [year, month, day] = date.split("-").map(Number);
-  const dayNumber = Math.floor(
-    Date.UTC(year, month - 1, day) / 86400000
-  );
-
+  const dayNumber = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
   const isWoman = dayNumber % 2 === 0;
-  const people = isWoman ? WOMEN : MEN;
-  const portraitId = people[Math.floor(dayNumber / 2) % people.length];
+  const index = Math.floor(dayNumber / 2) % WOMEN.length;
+  const portraitId = (isWoman ? WOMEN : MEN)[index];
+  const name = (isWoman ? WOMEN_NAMES : MEN_NAMES)[index];
 
-  return `https://randomuser.me/api/portraits/${
-    isWoman ? "women" : "men"
-  }/${portraitId}.jpg`;
+  return {
+    name,
+    avatar: "https://randomuser.me/api/portraits/" +
+      (isWoman ? "women" : "men") + "/" + portraitId + ".jpg",
+  };
+}
 }
 
 export default function ActivationChat({
