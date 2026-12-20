@@ -12,20 +12,6 @@ type Message = {
 
 const STORAGE_KEY = "gignest-ai-chat-history";
 
-const C = {
-  bg: "#0b141a",
-  header: "#202c33",
-  incoming: "#202c33",
-  outgoing: "#005c4b",
-  input: "#2a3942",
-  green: "#00a884",
-  tick: "#53bdeb",
-  chip: "#182229",
-  muted: "#8696a0",
-  text: "#e9edef",
-  notice: "#ffd279",
-};
-
 const emojis = [
   "😀", "😂", "🥰", "😍", "😊", "😎", "👍", "👏", "🙏", "❤️", "🔥", "🎉",
   "💯", "🤝", "💰", "💵", "🚀", "✅",
@@ -58,23 +44,74 @@ function dayLabel(ts: number) {
   });
 }
 
+const CSS = `
+.gn-root{position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;display:flex;flex-direction:column;width:100%;height:100dvh;overflow:hidden;background:#0b141a;color:#e9edef;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.gn-root *{box-sizing:border-box}
+.gn-root button{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gn-root textarea,.gn-root input{font:inherit;color:inherit;background:transparent;border:0;outline:0;margin:0;padding:0;border-radius:0}
+.gn-root h1,.gn-root p{margin:0;font-family:inherit}
+.gn-hd{position:relative;z-index:30;display:flex;align-items:center;gap:4px;flex-shrink:0;height:60px;padding:0 4px;background:#202c33}
+.gn-back{display:flex;align-items:center;height:40px;padding:0 4px;border-radius:20px}
+.gn-back:active,.gn-ib:active{background:rgba(255,255,255,.1)}
+.gn-av{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#00a884;color:#fff;font-size:18px;font-weight:700}
+.gn-title{flex:1;min-width:0;margin-left:8px}
+.gn-title h1{font-size:16px;font-weight:500;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gn-title p{font-size:13px;line-height:1.25;color:#8696a0}
+.gn-ib{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%}
+.gn-overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40}
+.gn-menu{position:absolute;right:8px;top:52px;z-index:50;width:208px;padding:8px 0;border-radius:6px;background:#233138;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.gn-menu button{display:block;width:100%;padding:12px 20px;text-align:left;font-size:15px}
+.gn-menu button:active{background:rgba(255,255,255,.1)}
+.gn-search{z-index:20;display:flex;align-items:center;gap:8px;flex-shrink:0;padding:4px 12px 12px;background:#202c33}
+.gn-sbox{display:flex;align-items:center;gap:8px;flex:1;height:40px;padding:0 16px;border-radius:20px;background:#2a3942}
+.gn-sbox input{flex:1;min-width:0;font-size:15px}
+.gn-sbox input::placeholder,.gn-ta::placeholder{color:#8696a0}
+.gn-chat{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;padding:12px 6% 8px;background-color:#0b141a;background-image:radial-gradient(circle at 18% 22%,rgba(255,255,255,.045) 1.2px,transparent 1.6px),radial-gradient(circle at 72% 64%,rgba(255,255,255,.035) 1.2px,transparent 1.6px),radial-gradient(circle at 46% 88%,rgba(255,255,255,.03) 1px,transparent 1.4px);background-size:44px 44px,58px 58px,70px 70px}
+.gn-notice{align-self:center;max-width:86%;margin-bottom:12px;padding:8px 12px;border-radius:8px;background:#182229;color:#ffd279;font-size:12.5px;line-height:1.4;text-align:center}
+.gn-date{align-self:center;margin:8px 0;padding:4px 12px;border-radius:8px;background:#182229;color:#8696a0;font-size:12.5px}
+.gn-row{display:flex;width:100%}
+.gn-bub{position:relative;min-width:72px;max-width:85%;padding:6px 9px;border-radius:8px;box-shadow:0 1px 0.5px rgba(11,20,26,.35)}
+.gn-in{background:#202c33}
+.gn-out{background:#005c4b}
+.gn-txt{white-space:pre-wrap;word-break:break-word;font-size:14.2px;line-height:19px}
+.gn-meta{position:absolute;right:8px;bottom:4px;display:flex;align-items:center;gap:3px;font-size:11px;line-height:1;color:rgba(255,255,255,.6)}
+.gn-tail{position:absolute;top:0}
+.gn-mark{background:rgba(255,210,121,.85);color:#000;border-radius:2px}
+.gn-empty{margin-top:40px;text-align:center;font-size:14px;color:#8696a0}
+.gn-dots{display:inline-flex;gap:4px}
+.gn-dot{width:7px;height:7px;border-radius:50%;background:#8696a0;animation:gnb 1s infinite}
+@keyframes gnb{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}}
+.gn-down{position:absolute;right:16px;bottom:84px;z-index:30;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#202c33;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.gn-emo{flex-shrink:0;padding:12px;background:#202c33}
+.gn-emo-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.gn-emo-grid button{height:44px;border-radius:8px;font-size:24px}
+.gn-emo-grid button:active{background:rgba(255,255,255,.1)}
+.gn-foot{display:flex;align-items:flex-end;gap:6px;flex-shrink:0;padding:6px 6px max(8px,env(safe-area-inset-bottom))}
+.gn-pill{display:flex;align-items:flex-end;flex:1;min-width:0;min-height:46px;padding:0 4px;border-radius:24px;background:#2a3942}
+.gn-emoji-btn{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:36px;height:36px;margin-bottom:5px}
+.gn-ta{flex:1;min-width:0;height:44px;min-height:44px;max-height:112px;padding:11px 4px;resize:none;font-size:16px;line-height:22px;color:#e9edef}
+.gn-send{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:46px;height:46px;border-radius:50%;background:#00a884;color:#fff;transition:transform .12s}
+.gn-send:active{transform:scale(.9)}
+.gn-send:disabled{opacity:.6}
+`;
+
+const TAIL_PATH = "M5.188 1H0v11.193l6.467-8.625C7.526 2.156 6.958 1 5.188 1z";
+
 function Tail({ out }: { out: boolean }) {
   return (
     <svg
+      className="gn-tail"
       viewBox="0 0 8 13"
       width="8"
       height="13"
-      className="absolute top-0"
-      style={{
-        [out ? "right" : "left"]: "-8px",
-        transform: out ? undefined : "scaleX(-1)",
-      }}
+      style={
+        out
+          ? { right: -8 }
+          : { left: -8, transform: "scaleX(-1)" }
+      }
       aria-hidden
     >
-      <path
-        d="M5.188 1H0v11.193l6.467-8.625C7.526 2.156 6.958 1 5.188 1z"
-        fill={out ? C.outgoing : C.incoming}
-      />
+      <path d={TAIL_PATH} fill={out ? "#005c4b" : "#202c33"} />
     </svg>
   );
 }
@@ -84,11 +121,11 @@ function DoubleTick() {
     <svg viewBox="0 0 16 11" width="16" height="11" aria-label="Read">
       <path
         d="M11.07.65 10.5.2a.4.4 0 0 0-.55.07L5.4 6.2 3.2 4.5a.4.4 0 0 0-.55.07l-.45.6a.4.4 0 0 0 .07.55l2.9 2.2c.17.13.4.1.54-.06L11.14 1.2a.4.4 0 0 0-.07-.55z"
-        fill={C.tick}
+        fill="#53bdeb"
       />
       <path
         d="M15.07.65 14.5.2a.4.4 0 0 0-.55.07L9.4 6.2l-.6-.45-.7.9 1.2.9c.17.13.4.1.54-.06L15.14 1.2a.4.4 0 0 0-.07-.55z"
-        fill={C.tick}
+        fill="#53bdeb"
       />
     </svg>
   );
@@ -102,7 +139,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
     <>
       {parts.map((p, i) =>
         p.toLowerCase() === query.toLowerCase() ? (
-          <mark key={i} className="rounded-sm bg-[#ffd279]/80 text-black">
+          <mark key={i} className="gn-mark">
             {p}
           </mark>
         ) : (
@@ -125,7 +162,6 @@ export default function ActivationAssistantPage() {
   const [messages, setMessages] = useState<Message[]>([]);
 
   const bottomRef = useRef<HTMLDivElement>(null);
-  const scrollRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -217,11 +253,12 @@ export default function ActivationAssistantPage() {
 
   function clearChat() {
     if (!window.confirm("Clear your GigNest AI conversation?")) return;
-    const welcome = stamp(
-      "assistant",
-      "Hello! 👋 Welcome back to GigNest AI. How can I help you today?"
-    );
-    setMessages([welcome]);
+    setMessages([
+      stamp(
+        "assistant",
+        "Hello! 👋 Welcome back to GigNest AI. How can I help you today?"
+      ),
+    ]);
     setShowMenu(false);
   }
 
@@ -235,60 +272,50 @@ export default function ActivationAssistantPage() {
   const hasText = message.trim().length > 0;
 
   return (
-    <main
-      className="fixed inset-0 z-[200] flex h-[100dvh] w-full flex-col overflow-hidden"
-      style={{ backgroundColor: C.bg, color: C.text }}
-    >
-      <header
-        className="relative z-30 flex h-[60px] shrink-0 items-center gap-1 pl-1 pr-1"
-        style={{ backgroundColor: C.header }}
-      >
+    <main className="gn-root">
+      <style>{CSS}</style>
+
+      <header className="gn-hd">
         <button
+          className="gn-back"
           onClick={() => (window.location.href = "/dashboard")}
-          className="flex h-10 items-center gap-0.5 rounded-full pl-1 pr-1 active:bg-white/10"
           aria-label="Back"
         >
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke={C.text} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#e9edef" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 5 8 12l7 7" />
           </svg>
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00a884] text-lg font-bold text-white">
-            G
-          </span>
+          <span className="gn-av">G</span>
         </button>
 
-        <div className="ml-2 min-w-0 flex-1">
-          <h1 className="truncate text-[16px] font-medium leading-tight">
-            GigNest AI
-          </h1>
-          <p className="truncate text-[13px] leading-tight" style={{ color: C.muted }}>
-            {loading ? "typing…" : "online"}
-          </p>
+        <div className="gn-title">
+          <h1>GigNest AI</h1>
+          <p>{loading ? "typing…" : "online"}</p>
         </div>
 
         <button
+          className="gn-ib"
           onClick={() => {
             setShowSearch((s) => !s);
             setShowMenu(false);
             setSearch("");
           }}
-          className="flex h-10 w-10 items-center justify-center rounded-full active:bg-white/10"
           aria-label="Search messages"
         >
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke={C.text} strokeWidth="2" strokeLinecap="round">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e9edef" strokeWidth="2" strokeLinecap="round">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-4-4" />
           </svg>
         </button>
 
         <button
+          className="gn-ib"
           onClick={() => {
             setShowMenu((s) => !s);
             setShowSearch(false);
           }}
-          className="flex h-10 w-10 items-center justify-center rounded-full active:bg-white/10"
           aria-label="Menu"
         >
-          <svg viewBox="0 0 24 24" width="22" height="22" fill={C.text}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="#e9edef">
             <circle cx="12" cy="5" r="1.8" />
             <circle cx="12" cy="12" r="1.8" />
             <circle cx="12" cy="19" r="1.8" />
@@ -297,60 +324,43 @@ export default function ActivationAssistantPage() {
 
         {showMenu && (
           <>
-            <div className="fixed inset-0 z-40" onClick={() => setShowMenu(false)} />
-            <div
-              className="absolute right-2 top-[52px] z-50 w-52 overflow-hidden rounded-md py-2 shadow-2xl"
-              style={{ backgroundColor: "#233138" }}
-            >
+            <div className="gn-overlay" onClick={() => setShowMenu(false)} />
+            <div className="gn-menu">
               <button
                 onClick={() => {
                   setShowMenu(false);
                   setShowSearch(true);
                 }}
-                className="w-full px-5 py-3 text-left text-[15px] active:bg-white/10"
               >
                 Search
               </button>
-              <button
-                onClick={clearChat}
-                className="w-full px-5 py-3 text-left text-[15px] active:bg-white/10"
-              >
-                Clear chat
-              </button>
+              <button onClick={clearChat}>Clear chat</button>
             </div>
           </>
         )}
       </header>
 
       {showSearch && (
-        <div
-          className="z-20 flex shrink-0 items-center gap-2 px-3 pb-3 pt-1"
-          style={{ backgroundColor: C.header }}
-        >
-          <div
-            className="flex h-10 flex-1 items-center gap-2 rounded-full px-4"
-            style={{ backgroundColor: C.input }}
-          >
+        <div className="gn-search">
+          <div className="gn-sbox">
             <input
               autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search…"
-              className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#8696a0]"
             />
             {search && (
-              <span className="text-xs" style={{ color: C.muted }}>
+              <span style={{ fontSize: 12, color: "#8696a0" }}>
                 {visible.length}
               </span>
             )}
           </div>
           <button
+            style={{ color: "#00a884", fontSize: 15, padding: "0 4px" }}
             onClick={() => {
               setShowSearch(false);
               setSearch("");
             }}
-            className="px-1 text-[15px]"
-            style={{ color: C.green }}
           >
             Cancel
           </button>
@@ -358,24 +368,14 @@ export default function ActivationAssistantPage() {
       )}
 
       <section
-        ref={scrollRef}
+        className="gn-chat"
         onScroll={(e) => {
           const el = e.currentTarget;
           setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 80);
         }}
-        className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-[6%] pb-2 pt-3 sm:px-[8%]"
-        style={{
-          backgroundColor: C.bg,
-          backgroundImage:
-            "radial-gradient(circle at 18% 22%, rgba(255,255,255,.045) 1.2px, transparent 1.6px), radial-gradient(circle at 72% 64%, rgba(255,255,255,.035) 1.2px, transparent 1.6px), radial-gradient(circle at 46% 88%, rgba(255,255,255,.03) 1px, transparent 1.4px)",
-          backgroundSize: "44px 44px, 58px 58px, 70px 70px",
-        }}
       >
         {!search && (
-          <div
-            className="mx-auto mb-3 max-w-[86%] rounded-lg px-3 py-2 text-center text-[12.5px] leading-snug shadow"
-            style={{ backgroundColor: C.chip, color: C.notice }}
-          >
+          <div className="gn-notice">
             🔒 Your messages stay in this chat. GigNest AI can only help with
             GigNest topics.
           </div>
@@ -387,53 +387,45 @@ export default function ActivationAssistantPage() {
           const showDate =
             !!m.ts &&
             (!prev?.ts ||
-              new Date(prev.ts).toDateString() !== new Date(m.ts).toDateString());
-          const firstInGroup = !prev || prev.role !== m.role || showDate;
+              new Date(prev.ts).toDateString() !==
+                new Date(m.ts).toDateString());
+          const first = !prev || prev.role !== m.role || showDate;
 
           return (
             <Fragment key={m.i}>
               {showDate && m.ts && (
-                <div className="my-2 flex justify-center">
-                  <span
-                    className="rounded-lg px-3 py-1 text-[12.5px] shadow"
-                    style={{ backgroundColor: C.chip, color: C.muted }}
-                  >
-                    {dayLabel(m.ts)}
-                  </span>
-                </div>
+                <div className="gn-date">{dayLabel(m.ts)}</div>
               )}
 
               <div
-                className="flex w-full"
+                className="gn-row"
                 style={{
                   justifyContent: out ? "flex-end" : "flex-start",
-                  marginTop: firstInGroup ? 8 : 2,
+                  marginTop: first ? 8 : 2,
                 }}
               >
                 <div
-                  className="relative min-w-[72px] max-w-[85%] px-[9px] pb-[6px] pt-[6px] shadow-[0_1px_0.5px_rgba(11,20,26,.35)]"
+                  className={"gn-bub " + (out ? "gn-out" : "gn-in")}
                   style={{
-                    backgroundColor: out ? C.outgoing : C.incoming,
-                    borderRadius: 8,
-                    borderTopRightRadius: out && firstInGroup ? 0 : 8,
-                    borderTopLeftRadius: !out && firstInGroup ? 0 : 8,
+                    borderTopRightRadius: out && first ? 0 : 8,
+                    borderTopLeftRadius: !out && first ? 0 : 8,
                   }}
                 >
-                  {firstInGroup && <Tail out={out} />}
+                  {first && <Tail out={out} />}
 
-                  <p className="whitespace-pre-wrap break-words text-[14.2px] leading-[19px]">
+                  <p className="gn-txt">
                     <Highlight text={m.content} query={search} />
                     <span
                       aria-hidden
-                      className="inline-block"
-                      style={{ width: out ? 74 : 52, height: 1 }}
+                      style={{
+                        display: "inline-block",
+                        width: out ? 74 : 52,
+                        height: 1,
+                      }}
                     />
                   </p>
 
-                  <span
-                    className="absolute bottom-[4px] right-[8px] flex items-center gap-[3px] text-[11px] leading-none"
-                    style={{ color: "rgba(255,255,255,.6)" }}
-                  >
+                  <span className="gn-meta">
                     {m.time}
                     {out && <DoubleTick />}
                   </span>
@@ -444,26 +436,20 @@ export default function ActivationAssistantPage() {
         })}
 
         {visible.length === 0 && search && (
-          <p className="mt-10 text-center text-sm" style={{ color: C.muted }}>
-            No results found for “{search}”
-          </p>
+          <p className="gn-empty">No results found for “{search}”</p>
         )}
 
         {loading && (
-          <div className="mt-2 flex w-full justify-start">
+          <div className="gn-row" style={{ marginTop: 8 }}>
             <div
-              className="relative rounded-lg px-4 py-3"
-              style={{ backgroundColor: C.incoming, borderTopLeftRadius: 0 }}
+              className="gn-bub gn-in"
+              style={{ borderTopLeftRadius: 0, padding: "12px 16px" }}
             >
               <Tail out={false} />
-              <span className="inline-flex gap-1">
-                {[0, 120, 240].map((d) => (
-                  <span
-                    key={d}
-                    className="h-[7px] w-[7px] animate-bounce rounded-full"
-                    style={{ backgroundColor: C.muted, animationDelay: `${d}ms` }}
-                  />
-                ))}
+              <span className="gn-dots">
+                <span className="gn-dot" />
+                <span className="gn-dot" style={{ animationDelay: "120ms" }} />
+                <span className="gn-dot" style={{ animationDelay: "240ms" }} />
               </span>
             </div>
           </div>
@@ -474,23 +460,22 @@ export default function ActivationAssistantPage() {
 
       {!atBottom && (
         <button
+          className="gn-down"
+          aria-label="Scroll to latest"
           onClick={() => {
             setAtBottom(true);
             bottomRef.current?.scrollIntoView({ behavior: "smooth" });
           }}
-          className="absolute bottom-[84px] right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full shadow-lg"
-          style={{ backgroundColor: C.header }}
-          aria-label="Scroll to latest"
         >
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke={C.muted} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#8696a0" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="m6 9 6 6 6-6" />
           </svg>
         </button>
       )}
 
       {showEmojis && (
-        <div className="shrink-0 p-3" style={{ backgroundColor: C.header }}>
-          <div className="grid grid-cols-8 gap-1">
+        <div className="gn-emo">
+          <div className="gn-emo-grid">
             {emojis.map((e) => (
               <button
                 key={e}
@@ -498,7 +483,6 @@ export default function ActivationAssistantPage() {
                   setMessage((p) => p + e);
                   inputRef.current?.focus();
                 }}
-                className="flex h-11 items-center justify-center rounded-lg text-2xl active:bg-white/10"
               >
                 {e}
               </button>
@@ -507,70 +491,63 @@ export default function ActivationAssistantPage() {
         </div>
       )}
 
-      <footer className="shrink-0 px-[6px] pb-[max(8px,env(safe-area-inset-bottom))] pt-[6px]">
-        <div className="flex items-end gap-[6px]">
-          <div
-            className="flex min-h-[46px] min-w-0 flex-1 items-end rounded-[24px] px-1"
-            style={{ backgroundColor: C.input }}
-          >
-            <button
-              type="button"
-              onClick={() => setShowEmojis((s) => !s)}
-              aria-label="Emoji"
-              className="mb-[5px] flex h-9 w-9 shrink-0 items-center justify-center"
-            >
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke={C.muted} strokeWidth="1.8" strokeLinecap="round">
-                <circle cx="12" cy="12" r="9.5" />
-                <path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8" />
-                <circle cx="9" cy="10" r="1" fill={C.muted} stroke="none" />
-                <circle cx="15" cy="10" r="1" fill={C.muted} stroke="none" />
-              </svg>
-            </button>
-
-            <textarea
-              ref={inputRef}
-              value={message}
-              rows={1}
-              placeholder="Message"
-              onFocus={() => setShowEmojis(false)}
-              onChange={(e) => {
-                setMessage(e.target.value);
-                const el = inputRef.current;
-                if (el) {
-                  el.style.height = "44px";
-                  el.style.height = Math.min(el.scrollHeight, 112) + "px";
-                }
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  sendMessage();
-                }
-              }}
-              className="max-h-28 min-h-[44px] min-w-0 flex-1 resize-none bg-transparent px-1 py-[11px] text-[16px] leading-[22px] outline-none placeholder:text-[#8696a0]"
-              style={{ color: C.text }}
-            />
-          </div>
-
+      <footer className="gn-foot">
+        <div className="gn-pill">
           <button
             type="button"
-            onClick={() => hasText && sendMessage()}
-            disabled={loading}
-            aria-label={hasText ? "Send" : "Voice message"}
-            className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full text-white transition-transform active:scale-90 disabled:opacity-60"
-            style={{ backgroundColor: C.green }}
+            className="gn-emoji-btn"
+            onClick={() => setShowEmojis((s) => !s)}
+            aria-label="Emoji"
           >
-            {hasText ? (
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-                <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-                <path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a1 1 0 0 0-2 0 4 4 0 0 1-8 0 1 1 0 0 0-2 0 6 6 0 0 0 5 5.9V20H9.5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2H13v-2.6a6 6 0 0 0 5-5.9z" />
-              </svg>
-            )}
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#8696a0" strokeWidth="1.8" strokeLinecap="round">
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8" />
+              <circle cx="9" cy="10" r="1" fill="#8696a0" stroke="none" />
+              <circle cx="15" cy="10" r="1" fill="#8696a0" stroke="none" />
+            </svg>
           </button>
+
+          <textarea
+            ref={inputRef}
+            className="gn-ta"
+            value={message}
+            rows={1}
+            placeholder="Message"
+            onFocus={() => setShowEmojis(false)}
+            onChange={(e) => {
+              setMessage(e.target.value);
+              const el = inputRef.current;
+              if (el) {
+                el.style.height = "44px";
+                el.style.height = Math.min(el.scrollHeight, 112) + "px";
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+              }
+            }}
+          />
         </div>
+
+        <button
+          type="button"
+          className="gn-send"
+          onClick={() => hasText && sendMessage()}
+          disabled={loading}
+          aria-label={hasText ? "Send" : "Voice message"}
+        >
+          {hasText ? (
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+              <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                 <path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a1 1 0 0 0-2 0 4 4 0 0 1-8 0 1 1 0 0 0-2 0 6 6 0 0 0 5 5.9V20H9.5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2H13v-2.6a6 6 0 0 0 5-5.9z" />
+            </svg>
+          )}
+        </button>
       </footer>
     </main>
   );
