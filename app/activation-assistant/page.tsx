@@ -3,9 +3,28 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
-const AVATAR_SRC =
-  "data:image/jpeg;base64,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";
+const WOMEN = [1, 5, 9, 12, 16, 20, 24, 28, 32, 36, 40, 44];
+const MEN = [2, 6, 10, 13, 17, 21, 25, 29, 33, 37, 41, 45];
 
+function getDailyAvatar() {
+  const date = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Nairobi",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+
+  const [year, month, day] = date.split("-").map(Number);
+  const dayNumber = Math.floor(
+    Date.UTC(year, month - 1, day) / 86400000
+  );
+
+  const isWoman = dayNumber % 2 === 0;
+  const people = isWoman ? WOMEN : MEN;
+  const portraitId = people[Math.floor(dayNumber / 2) % people.length];
+
+  return `https://randomuser.me/api/portraits/${isWoman ? "women" : "men"}/${portraitId}.jpg`;
+}
 type Message = {
   role: "user" | "assistant";
   content: string;
@@ -151,6 +170,18 @@ function Highlight({ text, query }: { text: string; query: string }) {
 
 export default function ActivationAssistantPage() {
   const [message, setMessage] = useState("");
+  const [dailyAvatar, setDailyAvatar] = useState("");
+
+useEffect(() => {
+  const updateAvatar = () => {
+    setDailyAvatar(getDailyAvatar());
+  };
+
+  updateAvatar();
+
+  const interval = window.setInterval(updateAvatar, 60000);
+  return () => window.clearInterval(interval);
+}, []);
   const [loading, setLoading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [showEmojis, setShowEmojis] = useState(false);
@@ -284,7 +315,11 @@ export default function ActivationAssistantPage() {
             <path d="M15 5 8 12l7 7" />
           </svg>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="gn-av" src={AVATAR_SRC} alt="GigNest AI" />
+          <img
+  className="gn-av"
+  src={dailyAvatar || getDailyAvatar()}
+  alt="GigNest AI"
+/>
         </button>
 
         <div className="gn-title">
