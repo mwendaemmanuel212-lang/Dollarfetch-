@@ -1938,7 +1938,6 @@ setWithdrawCryptoNetwork("USDT TRC20");
               <div className="notice">You do not need to submit another activation payment.</div>
             </> : <>
               <div className="activation-banner"><div className="activation-rocket">🚀</div><div><h2>Activate your account</h2><p>Submit your $0.76 app KES 99 activation payment details for  verification.</p></div></div>
-              ="button"
       <h2>Pay with M-PESA</h2>
 
 <p className="muted">
