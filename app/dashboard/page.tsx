@@ -2331,9 +2331,9 @@ setWithdrawCryptoNetwork("USDT TRC20");
   </p>
 </div>
     Transaction ID
-  </p>
+      </div>
 
-    </div>
+      <div style={{
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
