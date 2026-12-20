@@ -2534,64 +2534,102 @@ setWithdrawCryptoNetwork("USDT TRC20");
     {proxyMessage && <div className="notice">{proxyMessage}</div>}
     {proxyLoading && <p>Checking active plans...</p>}
 
+
     <div style={{display:"grid",gap:16}}>
       {[
-  {amount:0.76,code:"SRP",name:"Static Residential Proxy 1.0",description:"Residential proxy access for supported research and review tasks.",region:"Selected supported countries"},
-  {amount:1,code:"DCP",name:"Data Center Proxy 1.2",description:"Data center proxy access for supported online tasks.",region:"Selected supported countries"},
-  {amount:1.5,code:"RRP",name:"Residential Research Proxy",description:"Expanded access for eligible research and testing tasks.",region:"Selected supported countries"},
-  {amount:2,code:"PRP",name:"Premium Research Proxy",description:"Premium access for eligible research and testing tasks.",region:"Selected supported countries"},
-  {amount:5,code:"RCP",name:"Recommended Career Proxy",description:"Premium opportunities for Australia and New Zealand.",region:"Australia & New Zealand",recommended:true},
-  {amount:7,code:"ELP",name:"Elite Opportunity Proxy",description:"Highest-value opportunities for Australia and New Zealand.",region:"Australia & New Zealand"}
-].map((plan)=>{        return (
-          <div key={plan.amount} style={{padding:18,borderRadius:20,background:"#fff",border:"1px solid #e2e8f0",boxShadow:"0 4px 14px rgba(0,0,0,.05)"}}>
-            <span style={{padding:"6px 12px",borderRadius:20,background:"#f1efff",fontSize:11,fontWeight:800}}>{plan.code}</span>
-                        {plan.recommended && <div style={{marginBottom:8}}><span style={{padding:"6px 12px",borderRadius:20,background:"#dcfce7",color:"#166534",fontSize:11,fontWeight:900}}>★ RECOMMENDED</span></div>}
-            
-            <h3 style={{marginTop:15}}>{plan.name}</h3>
-            <div style={{fontSize:36,fontWeight:900}}>${plan.amount.toFixed(2)}</div>
-            <p className="muted" style={{fontSize:12}}>USD · KES amount confirmed at checkout</p>
-            <p style={{fontSize:13}}>{plan.description}</p>
-            <div style={{fontSize:12,color:"#64748b"}}>🌐 {plan.region}</div>
-            <div style={{marginTop:14,color:"#16834a",fontSize:12}}>✓ Access after verified payment</div>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9,marginTop:15}}>
-  <button
-    className="primary"
-    style={{background:"#16834a"}}
-    onClick={async()=>{
-      setSelectedTaskPlan(plan.amount);
-      setProxyTasks([]);
-      setProxyTasksError("");
-      setProxyTasksLoading(true);
+        {amount:0.76,code:"SRP",name:"Static Residential Proxy 1.0",description:"Residential proxy access for supported research and review tasks.",region:"Selected supported countries"},
+        {amount:1,code:"DCP",name:"Data Center Proxy 1.2",description:"Data center proxy access for supported online tasks.",region:"Selected supported countries"},
+        {amount:1.5,code:"RRP",name:"Residential Research Proxy",description:"Expanded access for eligible research and testing tasks.",region:"Selected supported countries"},
+        {amount:2,code:"PRP",name:"Premium Research Proxy",description:"Premium access for eligible research and testing tasks.",region:"Selected supported countries"},
+        {amount:5,code:"RCP",name:"Recommended Career Proxy",description:"Premium opportunities for Australia and New Zealand.",region:"Australia & New Zealand",recommended:true},
+        {amount:7,code:"ELP",name:"Elite Opportunity Proxy",description:"Highest-value opportunities for Australia and New Zealand.",region:"Australia & New Zealand"}
+      ].map((plan)=>(
+        <div key={plan.amount} style={{
+          padding:20,
+          borderRadius:22,
+          background:"linear-gradient(155deg,#211039,#35145f 65%,#492080)",
+          border:"1px solid #7545a5",
+          boxShadow:"0 12px 28px rgba(35,12,65,.22)",
+          color:"#fff"
+        }}>
+          <span style={{
+            padding:"7px 13px",
+            borderRadius:20,
+            background:"#ffffff20",
+            color:"#e9d5ff",
+            fontSize:11,
+            fontWeight:900,
+            letterSpacing:1
+          }}>{plan.code} PROXY PLAN</span>
 
-      const {data,error}=await supabase
-        .from("survey_offers")
-        .select("id,title,description,survey_url,reward_amount,estimated_minutes,country,package_usd")
-        .eq("package_usd",plan.amount)
-        .eq("status","active")
-        .order("created_at",{ascending:false});
+          {plan.recommended && (
+            <div style={{marginTop:12}}>
+              <span style={{
+                padding:"6px 12px",
+                borderRadius:20,
+                background:"#dcfce7",
+                color:"#166534",
+                fontSize:11,
+                fontWeight:900
+              }}>★ RECOMMENDED</span>
+            </div>
+          )}
 
-      if(error) setProxyTasksError(error.message);
-      else setProxyTasks(plan.amount >= 5 ? (data||[]).filter(task => ["Australia","New Zealand"].includes(String(task.country).trim())) : (data||[]));
+          <h3 style={{marginTop:15,color:"#fff"}}>{plan.name}</h3>
 
-      setProxyTasksLoading(false);
-    }}
-  >
-    VIEW TASKS
-  </button>
+          <div style={{fontSize:38,fontWeight:900,marginTop:12}}>
+            ${plan.amount.toFixed(2)}
+            <span style={{fontSize:13,color:"#d8b4fe"}}> USD</span>
+          </div>
 
-  <button
-    className="primary"
-    style={{background:"#2349ad"}}
-disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading||activationStatus!=="active"}
-    onClick={()=>{
-  setSelectedProxy(plan.amount);
-  setProxyMessage("");
-  setShowProxyReason(true);
-}}
-  >
-  {proxyPasses.some(p=>Number(p.package_usd)===plan.amount)?"PLAN ACTIVATED":"ACTIVATE THIS PROXY"}
-  </button>
-</div>
+          <p style={{fontSize:12,color:"#d8c7ed"}}>KES amount confirmed at checkout</p>
+          <p style={{fontSize:13,color:"#eee2fa"}}>{plan.description}</p>
+          <div style={{fontSize:12,color:"#d8b4fe"}}>🌐 {plan.region}</div>
+          <div style={{marginTop:14,color:"#86efac",fontSize:12}}>✓ Access after verified payment</div>
+
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9,marginTop:15}}>
+            <button
+              className="primary"
+              style={{background:"#16834a"}}
+              onClick={async()=>{
+                setSelectedTaskPlan(plan.amount);
+                setProxyTasks([]);
+                setProxyTasksError("");
+                setProxyTasksLoading(true);
+
+                const {data,error}=await supabase
+                  .from("survey_offers")
+                  .select("id,title,description,survey_url,reward_amount,estimated_minutes,country,package_usd")
+                  .eq("package_usd",plan.amount)
+                  .eq("status","active")
+                  .order("created_at",{ascending:false});
+
+                if(error) setProxyTasksError(error.message);
+                else setProxyTasks(plan.amount >= 5 ? (data||[]).filter(task => ["Australia","New Zealand"].includes(String(task.country).trim())) : (data||[]));
+
+                setProxyTasksLoading(false);
+              }}
+            >
+              VIEW TASKS
+            </button>
+
+            <button
+              className="primary"
+              style={{background:"#2349ad"}}
+              disabled={proxyPasses.some(p=>Number(p.package_usd)===plan.amount)||proxyLoading||activationStatus!=="active"}
+              onClick={()=>{
+                setSelectedProxy(plan.amount);
+                setProxyMessage("");
+                setShowProxyReason(true);
+              }}
+            >
+              {proxyPasses.some(p=>Number(p.package_usd)===plan.amount)?"PLAN ACTIVATED":"ACTIVATE THIS PROXY"}
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+
           </div>
         );
       })}
