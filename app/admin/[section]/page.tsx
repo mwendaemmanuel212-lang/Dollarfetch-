@@ -640,7 +640,7 @@ if (section === "mpesa-prompts") {
               <p>Admin note: {row.admin_note || "None"}</p>
 
               
-              {(row.status === "pending" || row.status === "approved") && (
+                            {(row.status === "pending" || row.status === "approved") && (
                 <div style={{ display: "flex", gap: 10, marginTop: 12, flexWrap: "wrap" }}>
                   <button
                     onClick={() => markWithdrawalPaid(row.id, Number(row.amount))}
@@ -657,7 +657,6 @@ if (section === "mpesa-prompts") {
                       >
                         Approve
                       </button>
-
                       <button
                         onClick={() => reviewWithdrawal(row.id, "rejected")}
                         style={{ ...button, background: "#b83232" }}
@@ -668,14 +667,9 @@ if (section === "mpesa-prompts") {
                   )}
                 </div>
               )}
-
-                    style={{ ...button, background: "#b83232" }}
-                  >
-                    Reject
-                  </button>
-                </div>
-              )}
             </div>
+          ))}
+        </div>
           ))}
         </div>
       ) : section === "members" ? (
