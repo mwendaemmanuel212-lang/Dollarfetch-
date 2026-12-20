@@ -2512,7 +2512,6 @@ setWithdrawCryptoNetwork("USDT TRC20");
         </button>
       </section>
     </>
-  )}
 </>}
         
 {screen === "Earnings" && !proxyOnlyMode && <>
