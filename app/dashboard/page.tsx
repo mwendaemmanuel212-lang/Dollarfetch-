@@ -3699,6 +3699,8 @@ next step starts here! 🚀
         </div>
       </div>
       )}
+      </section>
+</>}
         {screen === "Settings" && <>
   <div className="pagehead"><h1>Settings</h1></div>
           <div style={{ marginTop: 18, textAlign: "center" }}>
