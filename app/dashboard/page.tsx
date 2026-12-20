@@ -2542,29 +2542,6 @@ setWithdrawCryptoNetwork("USDT TRC20");
       <strong style={{fontSize:13}}>6 Plans</strong>
     </div>
   </div>
-
-  {proxyOnlyMode && (
-    <div style={{
-      background:"linear-gradient(135deg,#32105d,#6d28d9)",
-      color:"#fff",
-      padding:20,
-      borderRadius:18,
-      marginBottom:18
-    }}>
-      <p style={{fontSize:12,opacity:.85}}>AVAILABLE USD BALANCE</p>
-      <h1 style={{fontSize:34,margin:"8px 0 16px"}}>
-        ${walletBalance.toFixed(2)}
-      </h1>
-      <button
-        className="primary"
-        style={{width:"100%",background:"#fff",color:"#32105d"}}
-        onClick={()=>openScreen("Withdraw")}
-      >
-        <Icon name="wallet" size={18}/> WITHDRAW
-      </button>
-    </div>
-  )}
-
   <section className="section">
     <div style={{
       padding:20,
