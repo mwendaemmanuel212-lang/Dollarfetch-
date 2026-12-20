@@ -2807,10 +2807,6 @@ setWithdrawCryptoNetwork("USDT TRC20");
       ))}
     </div>
 
-          </div>
-        );
-      })}
-    </div>
 {selectedTaskPlan !== null && (
   <div style={{
     marginTop:20,
