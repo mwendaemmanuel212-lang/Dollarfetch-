@@ -110,7 +110,7 @@ export default function ActivationChat({
           fontWeight: 700,
         }}
       >
-        Talk to GigNest AI
+        Talk to Assistant
       </span>
     </button>
   );
