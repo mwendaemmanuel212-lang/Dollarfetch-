@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import ActivationChat from "@/components/ActivationChat";
 import MemberNotifications from "@/components/MemberNotifications";
 import SampleWithdrawalActivity from "@/components/SampleWithdrawalActivity";
-type Screen = "Home" | "Earnings" | "Browse Tasks" | "Rewards" | "Scratch" | "Settings" | "Activation" | "Withdraw";
+type Screen = "Home" | "Earnings" | "Browse Tasks" | "Rewards" | "Scratch" | "Settings" | "Activation" | "Withdraw" | "Wallet";
 type ActivationStatus = "checking" | "active" | "pending" | "rejected" | "not_submitted" | "unknown";
 
 const paymentMethods = [
@@ -1977,11 +1977,61 @@ setWithdrawCryptoNetwork("USDT TRC20");
             </>}
           </section>
         </>}
+{screen === "Wallet" && <>
+  <div className="pagehead">
+    <h1>My Wallet</h1>
+  </div>
 
-        
+  <section style={{
+    background: "linear-gradient(145deg,#241044,#6525c5)",
+    color: "#fff",
+    borderRadius: 22,
+    padding: "25px 20px",
+    marginTop: 12,
+    boxShadow: "0 12px 30px rgba(55,20,100,.22)"
+  }}>
+    <p style={{fontSize:12,letterSpacing:1.2,opacity:.8,fontWeight:800,margin:0}}>
+      EST. TOTAL VALUE
+    </p>
 
+    <div style={{fontSize:36,fontWeight:900,marginTop:12}}>
+      ${walletBalance.toFixed(2)} <span style={{fontSize:13}}>USD</span>
+    </div>
 
+    <div style={{
+      marginTop:22,
+      paddingTop:16,
+      borderTop:"1px solid #ffffff35",
+      display:"flex",
+      justifyContent:"space-between",
+      alignItems:"center"
+    }}>
+      <div>
+        <p style={{fontSize:11,opacity:.75,margin:0}}>AVAILABLE BALANCE</p>
+        <strong style={{fontSize:20}}>${walletBalance.toFixed(2)}</strong>
+      </div>
+      <Icon name="wallet" size={30} />
+    </div>
 
+    <button
+      className="primary"
+      style={{
+        width:"100%",
+        marginTop:22,
+        background:"#fff",
+        color:"#4b1b91",
+        fontWeight:900
+      }}
+      onClick={() => openScreen("Withdraw")}
+    >
+      WITHDRAW FUNDS
+    </button>
+  </section>
+
+  <p style={{textAlign:"center",fontSize:12,marginTop:16,color:"#999"}}>
+    Your GigNest wallet balance is shown in USD.
+  </p>
+</>}
 {screen === "Withdraw" && <>
   {withdrawalCountdown > 0 ? (
   <section style={{
@@ -3521,8 +3571,8 @@ next step starts here! 🚀
   </button>
 
   <button
-    className={screen === "Withdraw" ? "active" : ""}
-    onClick={() => openScreen("Withdraw")}
+    className={screen === "Wallet" || screen === "Withdraw" ? "active" : ""}
+onClick={() => openScreen("Wallet")}
   >
     <Icon name="wallet" size={22} />
     Wallet
