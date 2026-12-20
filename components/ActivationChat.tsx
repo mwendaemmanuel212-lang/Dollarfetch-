@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { AVATAR_SRC } from "@/lib/avatar";
 
 type ActivationChatProps = {
   memberName?: string;
@@ -36,7 +37,7 @@ export default function ActivationChat({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/gignest-ai.jpg"
+        src={AVATAR_SRC}
         alt="GigNest AI"
         width={56}
         height={56}
@@ -49,7 +50,6 @@ export default function ActivationChat({
         }}
       />
 
-      {/* green "online" dot */}
       <span
         aria-hidden="true"
         style={{
