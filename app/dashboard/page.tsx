@@ -741,7 +741,34 @@ const [completedWithdrawalKES, setCompletedWithdrawalKES] = useState(0);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
   }, [user?.id]);
-  
+  useEffect(() => {
+  if (!user?.id) return;
+
+  let mounted = true;
+
+  async function loadWithdrawalActivity() {
+    setWithdrawalActivityLoading(true);
+
+    const { data, error } = await supabase
+      .from("withdrawal_requests")
+      .select("id,amount,currency,method,status,created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    if (!error && mounted) {
+      setWithdrawalActivity(data || []);
+    }
+
+    if (mounted) setWithdrawalActivityLoading(false);
+  }
+
+  loadWithdrawalActivity();
+
+  return () => {
+    mounted = false;
+  };
+}, [user?.id]);
   useEffect(() => {
     let mounted = true;
     fetch("https://open.er-api.com/v6/latest/USD")
