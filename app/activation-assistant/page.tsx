@@ -98,7 +98,9 @@ export default function ActivationAssistantPage() {
       }
 
       if (!result.reply || typeof result.reply !== "string") {
-        throw new Error("GigNest AI returned an empty reply. Please try again.");
+        throw new Error(
+          "GigNest AI returned an empty reply. Please try again."
+        );
       }
 
       setMessages((previous) => [
@@ -134,7 +136,6 @@ export default function ActivationAssistantPage() {
 
   return (
     <main className="fixed inset-0 z-[200] flex h-[100dvh] flex-col overflow-hidden bg-[#0b141a] text-white">
-
       {/* Header */}
       <header className="flex shrink-0 items-center gap-3 bg-[#202c33] px-3 py-3 shadow-md">
         <button
@@ -246,27 +247,25 @@ export default function ActivationAssistantPage() {
 
       {/* Message composer */}
       <footer className="shrink-0 bg-[#0b141a] px-2 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
-        <div className="flex items-end gap-2">
-          <div className="flex min-h-12 flex-1 items-end rounded-3xl bg-[#202c33] px-4 py-1">
-            <textarea
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  sendMessage();
-                }
-              }}
-              placeholder="Message GigNest AI"
-              rows={1}
-              className="max-h-28 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-3 text-sm text-white outline-none placeholder:text-[#8696a0]"
-            />
-          </div>
+        <div className="flex min-h-12 items-end gap-2 rounded-3xl bg-[#202c33] px-3 py-1.5">
+          <textarea
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+              }
+            }}
+            placeholder="Message GigNest AI"
+            rows={1}
+            className="max-h-28 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-3 text-sm text-white outline-none placeholder:text-[#8696a0]"
+          />
 
           <button
             onClick={sendMessage}
             disabled={loading || !message.trim()}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-2xl font-bold text-white shadow-sm disabled:opacity-40"
+            className="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-xl font-bold text-white shadow-sm disabled:opacity-40"
             aria-label="Send message"
           >
             ➤
