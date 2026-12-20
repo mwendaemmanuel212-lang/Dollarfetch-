@@ -2513,7 +2513,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
     </>
           ))}
         
-{screen === "Earnings" && !proxyOnlyMode && <>
+{screen === "Browse Tasks" && <>
   <div className="pagehead">
     <h1>Earnings</h1>
   </div>
@@ -3771,14 +3771,6 @@ next step starts here! 🚀
   >
     <Icon name="list" size={22} />
     Proxy Plans
-  </button>
-
-  <button
-    className={screen === "Home" ? "active" : ""}
-    onClick={() => openScreen("Home")}
-  >
-    <Icon name="chart" size={22} />
-    Home
   </button>
 
   <button
