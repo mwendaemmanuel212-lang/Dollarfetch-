@@ -64,7 +64,7 @@ export default function ActivationAssistantPage() {
       const token = data.session?.access_token;
 
       if (!token) {
-        throw new Error("Please log in again to use GigNest Support.");
+        throw new Error("Please log in again to use GigNest AI.");
       }
 
       const response = await fetch("/api/activation-assistant", {
@@ -133,116 +133,109 @@ export default function ActivationAssistantPage() {
   }
 
   return (
-    <main className="fixed inset-0 z-[200] flex h-[100dvh] flex-col overflow-hidden bg-[#f5f0ff] text-gray-900">
+    <main className="fixed inset-0 z-[200] flex h-[100dvh] flex-col overflow-hidden bg-[#0b141a] text-white">
 
-      <header className="flex shrink-0 items-center gap-3 bg-[#5815a8] px-3 py-3 text-white shadow-md">
+      {/* Header */}
+      <header className="flex shrink-0 items-center gap-3 bg-[#202c33] px-3 py-3 shadow-md">
         <button
           onClick={() => {
             window.location.href = "/dashboard";
           }}
-          className="flex h-10 w-9 shrink-0 items-center justify-center rounded-full text-3xl leading-none text-white"
+          className="flex h-10 w-8 shrink-0 items-center justify-center text-3xl text-white"
           aria-label="Back to dashboard"
         >
           ‹
         </button>
 
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl font-black text-[#5815a8]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#075e54] text-xl font-black text-white">
           G
         </div>
 
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-base font-bold text-white">
+          <h1 className="truncate text-base font-semibold text-white">
             GigNest AI
           </h1>
-          <p className="text-xs text-purple-100">
+          <p className="text-xs text-[#b5c4cc]">
             Online · AI assistant
           </p>
         </div>
 
-        <span className="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold tracking-wide text-white">
-          SUPPORT
+        <span className="rounded-full bg-[#075e54] px-3 py-1 text-[10px] font-bold text-white">
+          AI
         </span>
       </header>
 
+      {/* Conversation */}
       <section
-        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-4 sm:px-5"
+        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-4"
         style={{
-          backgroundColor: "#f5f0ff",
+          backgroundColor: "#0b141a",
           backgroundImage:
-            "radial-gradient(rgba(90,40,150,0.07) 0.8px, transparent 0.8px)",
-          backgroundSize: "18px 18px",
+            "radial-gradient(circle at 20% 20%, rgba(255,255,255,.035) 1px, transparent 1.5px), radial-gradient(circle at 80% 70%, rgba(255,255,255,.025) 1px, transparent 1.5px)",
+          backgroundSize: "28px 28px, 36px 36px",
         }}
       >
-        <div className="self-center rounded-lg bg-white/80 px-3 py-1.5 text-[11px] text-gray-500 shadow-sm">
-          Your private GigNest conversation
+        <div className="mb-3 self-center rounded-lg bg-[#182229] px-3 py-1.5 text-center text-[11px] text-[#c4cdd2] shadow">
+          Your conversation with GigNest AI
         </div>
 
         {messages.map((item, index) => (
           <div
             key={index}
-            className="flex w-full items-end gap-2"
+            className="flex w-full"
             style={{
               justifyContent:
                 item.role === "user" ? "flex-end" : "flex-start",
             }}
           >
-            {item.role === "assistant" && (
-              <div className="mb-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#5815a8] text-xs font-black text-white shadow-sm">
-                G
-              </div>
-            )}
-
             <div
-              className="flex w-fit flex-col rounded-2xl px-3 py-2 shadow-sm"
+              className="flex w-fit flex-col rounded-xl px-3 py-2 shadow-sm"
               style={{
-                maxWidth: "82%",
-                marginLeft: item.role === "user" ? "auto" : "0",
-                marginRight: item.role === "assistant" ? "auto" : "0",
-                alignSelf:
-                  item.role === "user" ? "flex-end" : "flex-start",
+                maxWidth: "86%",
                 backgroundColor:
-                  item.role === "user" ? "#e9d5ff" : "#ffffff",
-                color: "#333333",
-                borderBottomRightRadius:
-                  item.role === "user" ? "4px" : "16px",
-                borderBottomLeftRadius:
-                  item.role === "assistant" ? "4px" : "16px",
+                  item.role === "user" ? "#005c4b" : "#202c33",
+                color: "#f1f1f2",
+                borderTopLeftRadius:
+                  item.role === "assistant" ? "4px" : "12px",
+                borderTopRightRadius:
+                  item.role === "user" ? "4px" : "12px",
               }}
             >
               {item.role === "assistant" && (
-                <span className="mb-1 text-[10px] font-bold text-[#5815a8]">
+                <span className="mb-1 text-[10px] font-bold text-[#25d366]">
                   GigNest AI
                 </span>
               )}
 
-              <p className="whitespace-pre-wrap break-words text-[14px] leading-[1.55]">
+              <p className="whitespace-pre-wrap break-words text-[14px] leading-[1.5]">
                 {item.content}
               </p>
 
-              {item.time && (
-                <span className="mt-1 self-end text-[10px] text-gray-500">
+              <div className="mt-1 flex items-center justify-end gap-1">
+                <span className="text-[10px] text-[#b8c7c0]">
                   {item.time}
                 </span>
-              )}
+
+                {item.role === "user" && (
+                  <span className="text-[13px] font-bold text-[#53bdeb]">
+                    ✓✓
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         ))}
 
         {loading && (
-          <div
-            className="flex w-full items-end gap-2"
-            style={{ justifyContent: "flex-start" }}
-          >
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#5815a8] text-xs font-black text-white">
-              G
-            </div>
-
-            <div className="mr-auto rounded-2xl rounded-bl-sm bg-white px-4 py-3 text-sm text-gray-500 shadow-sm">
-              <span className="mr-2">GigNest AI</span>
+          <div className="flex w-full justify-start">
+            <div className="rounded-xl rounded-tl-sm bg-[#202c33] px-4 py-3 text-sm text-[#b8c7c0]">
+              <span className="mr-2 text-[#25d366]">
+                GigNest AI
+              </span>
               <span className="inline-flex gap-1 align-middle">
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-500" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-500 [animation-delay:120ms]" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-500 [animation-delay:240ms]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400 [animation-delay:120ms]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400 [animation-delay:240ms]" />
               </span>
             </div>
           </div>
@@ -251,9 +244,10 @@ export default function ActivationAssistantPage() {
         <div ref={bottomRef} />
       </section>
 
-      <footer className="shrink-0 border-t border-purple-100 bg-white px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <div className="mx-auto flex max-w-3xl items-end gap-2">
-          <div className="flex min-h-12 flex-1 items-end rounded-3xl bg-[#f5f0ff] px-4 py-1 shadow-sm">
+      {/* Message composer */}
+      <footer className="shrink-0 bg-[#0b141a] px-2 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
+        <div className="flex items-end gap-2">
+          <div className="flex min-h-12 flex-1 items-end rounded-3xl bg-[#202c33] px-4 py-1">
             <textarea
               value={message}
               onChange={(event) => setMessage(event.target.value)}
@@ -263,23 +257,23 @@ export default function ActivationAssistantPage() {
                   sendMessage();
                 }
               }}
-              placeholder="Ask GigNest AI anything..."
+              placeholder="Message GigNest AI"
               rows={1}
-              className="max-h-28 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-3 text-sm text-gray-800 outline-none"
+              className="max-h-28 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-3 text-sm text-white outline-none placeholder:text-[#8696a0]"
             />
           </div>
 
           <button
             onClick={sendMessage}
             disabled={loading || !message.trim()}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#5815a8] text-2xl font-bold text-white shadow-sm disabled:opacity-40"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-2xl font-bold text-white shadow-sm disabled:opacity-40"
             aria-label="Send message"
           >
-            ↑
+            ➤
           </button>
         </div>
 
-        <p className="mt-2 text-center text-[10px] text-gray-500">
+        <p className="mt-2 text-center text-[10px] text-[#8696a0]">
           Never share your M-PESA PIN, OTP or password.
         </p>
       </footer>
