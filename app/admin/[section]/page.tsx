@@ -670,8 +670,6 @@ if (section === "mpesa-prompts") {
             </div>
           ))}
         </div>
-          ))}
-        </div>
       ) : section === "members" ? (
         <div style={panel}>
           <h2>Registered Members ({members.length})</h2>
