@@ -3636,7 +3636,7 @@ next step starts here! 🚀
         </div>
       </div>
       )}
-      </section>
+    
 </>}
         {screen === "Settings" && <>
   <div className="pagehead"><h1>Settings</h1></div>
