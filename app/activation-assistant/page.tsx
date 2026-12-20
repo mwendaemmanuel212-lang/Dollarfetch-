@@ -45,11 +45,11 @@ function dayLabel(ts: number) {
 }
 
 const CSS = `
-.gn-root{position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;display:flex;flex-direction:column;width:100%;height:100dvh;overflow:hidden;background:#0b141a;color:#e9edef;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-.gn-root *{box-sizing:border-box}
+.gn-root{position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;display:flex;flex-direction:column;width:100%;height:100dvh;overflow:hidden;background:#0b141a;color:#e9edef;-webkit-text-size-adjust:100%}
+.gn-root,.gn-root *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Color Emoji","Apple Color Emoji",sans-serif}
 .gn-root button{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gn-root textarea,.gn-root input{font:inherit;color:inherit;background:transparent;border:0;outline:0;margin:0;padding:0;border-radius:0}
-.gn-root h1,.gn-root p{margin:0;font-family:inherit}
+.gn-root h1,.gn-root p{margin:0}
 .gn-hd{position:relative;z-index:30;display:flex;align-items:center;gap:4px;flex-shrink:0;height:60px;padding:0 4px;background:#202c33}
 .gn-back{display:flex;align-items:center;height:40px;padding:0 4px;border-radius:20px}
 .gn-back:active,.gn-ib:active{background:rgba(255,255,255,.1)}
@@ -86,13 +86,13 @@ const CSS = `
 .gn-emo-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
 .gn-emo-grid button{height:44px;border-radius:8px;font-size:24px}
 .gn-emo-grid button:active{background:rgba(255,255,255,.1)}
-.gn-foot{display:flex;align-items:flex-end;gap:6px;flex-shrink:0;padding:6px 6px max(8px,env(safe-area-inset-bottom))}
-.gn-pill{display:flex;align-items:flex-end;flex:1;min-width:0;min-height:46px;padding:0 4px;border-radius:24px;background:#2a3942}
-.gn-emoji-btn{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:36px;height:36px;margin-bottom:5px}
-.gn-ta{flex:1;min-width:0;height:44px;min-height:44px;max-height:112px;padding:11px 4px;resize:none;font-size:16px;line-height:22px;color:#e9edef}
-.gn-send{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:46px;height:46px;border-radius:50%;background:#00a884;color:#fff;transition:transform .12s}
-.gn-send:active{transform:scale(.9)}
-.gn-send:disabled{opacity:.6}
+.gn-root .gn-foot{display:flex!important;flex-direction:row!important;align-items:flex-end!important;justify-content:flex-start!important;gap:6px;flex:0 0 auto;width:100%!important;max-width:none!important;margin:0!important;padding:6px 6px max(8px,env(safe-area-inset-bottom))!important;background:#0b141a;position:static!important}
+.gn-root .gn-pill{display:flex!important;align-items:flex-end;flex:1 1 0%!important;width:auto!important;min-width:0;min-height:46px;padding:0 4px;border-radius:24px;background:#2a3942}
+.gn-root .gn-emoji-btn{display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;margin-bottom:5px}
+.gn-root .gn-ta{display:block!important;flex:1 1 0%!important;width:100%!important;min-width:0;height:44px;min-height:44px;max-height:112px;padding:11px 4px!important;resize:none;font-size:16px!important;line-height:22px!important;color:#e9edef;overflow-y:auto}
+.gn-root .gn-send{display:flex;align-items:center;justify-content:center;flex:0 0 46px!important;width:46px!important;height:46px!important;border-radius:50%;background:#00a884;color:#fff;transition:transform .12s}
+.gn-root .gn-send:active{transform:scale(.9)}
+.gn-root .gn-send:disabled{opacity:.6}
 `;
 
 const TAIL_PATH = "M5.188 1H0v11.193l6.467-8.625C7.526 2.156 6.958 1 5.188 1z";
@@ -104,11 +104,7 @@ function Tail({ out }: { out: boolean }) {
       viewBox="0 0 8 13"
       width="8"
       height="13"
-      style={
-        out
-          ? { right: -8 }
-          : { left: -8, transform: "scaleX(-1)" }
-      }
+      style={out ? { right: -8 } : { left: -8, transform: "scaleX(-1)" }}
       aria-hidden
     >
       <path d={TAIL_PATH} fill={out ? "#005c4b" : "#202c33"} />
@@ -491,7 +487,7 @@ export default function ActivationAssistantPage() {
         </div>
       )}
 
-      <footer className="gn-foot">
+      <div className="gn-foot">
         <div className="gn-pill">
           <button
             type="button"
@@ -544,11 +540,12 @@ export default function ActivationAssistantPage() {
             </svg>
           ) : (
             <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-                 <path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a1 1 0 0 0-2 0 4 4 0 0 1-8 0 1 1 0 0 0-2 0 6 6 0 0 0 5 5.9V20H9.5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2H13v-2.6a6 6 0 0 0 5-5.9z" />
+              <path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a1 1 0 0 0-2 0 4 4 0 0 1-8 0 1 1 0 0 0-2 0 6 6 0 0 0 5 5.9V20H9.5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2H13v-2.6a6 6 0 0 0 5-5.9z" />
             </svg>
           )}
         </button>
-      </footer>
+      </div>
     </main>
   );
 }
+          
