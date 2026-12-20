@@ -2188,6 +2188,8 @@ setWithdrawCryptoNetwork("USDT TRC20");
       </div>
     )}
   </section>
+    </>}
+{screen === "Withdraw" && (withdrawalCountdown > 0 ? (
   <section style={{
     background: "#ffffff",
     color: "#111111",
