@@ -1978,59 +1978,118 @@ setWithdrawCryptoNetwork("USDT TRC20");
           </section>
         </>}
 {screen === "Wallet" && <>
-  <div className="pagehead">
-    <h1>My Wallet</h1>
+  <div style={{
+    padding:"8px 0 18px",
+    display:"flex",
+    justifyContent:"space-between",
+    alignItems:"center"
+  }}>
+    <div>
+      <p style={{fontSize:11,fontWeight:900,letterSpacing:2,color:"#a78bfa",margin:0}}>
+        GIGNEST ACCOUNT
+      </p>
+      <h1 style={{fontSize:27,fontWeight:900,margin:"7px 0"}}>
+        My Wallet
+      </h1>
+      <p className="muted" style={{fontSize:12,margin:0}}>
+        Your earnings and available funds
+      </p>
+    </div>
+    <div style={{
+      width:48,height:48,borderRadius:16,
+      background:"#54218b",color:"#fff",
+      display:"flex",alignItems:"center",justifyContent:"center"
+    }}>
+      <Icon name="wallet" size={25}/>
+    </div>
   </div>
 
   <section style={{
-    background: "linear-gradient(145deg,#241044,#6525c5)",
-    color: "#fff",
-    borderRadius: 22,
-    padding: "25px 20px",
-    marginTop: 12,
-    boxShadow: "0 12px 30px rgba(55,20,100,.22)"
+    background:"linear-gradient(145deg,#1b0b30,#35145f 55%,#702bd1)",
+    color:"#fff",
+    borderRadius:25,
+    padding:"25px 21px",
+    boxShadow:"0 14px 35px rgba(55,20,100,.28)",
+    border:"1px solid #7545a5",
+    position:"relative",
+    overflow:"hidden"
   }}>
-    <p style={{fontSize:12,letterSpacing:1.2,opacity:.8,fontWeight:800,margin:0}}>
+    <p style={{fontSize:11,letterSpacing:1.8,opacity:.8,fontWeight:900,margin:0}}>
       EST. TOTAL VALUE
     </p>
 
-    <div style={{fontSize:36,fontWeight:900,marginTop:12}}>
-      ${walletBalance.toFixed(2)} <span style={{fontSize:13}}>USD</span>
+    <div style={{fontSize:39,fontWeight:900,marginTop:13}}>
+      ${walletBalance.toFixed(2)}
+      <span style={{fontSize:13,color:"#e9d5ff"}}> USD</span>
     </div>
 
     <div style={{
-      marginTop:22,
-      paddingTop:16,
+      marginTop:24,
+      paddingTop:17,
       borderTop:"1px solid #ffffff35",
       display:"flex",
       justifyContent:"space-between",
       alignItems:"center"
     }}>
       <div>
-        <p style={{fontSize:11,opacity:.75,margin:0}}>AVAILABLE BALANCE</p>
-        <strong style={{fontSize:20}}>${walletBalance.toFixed(2)}</strong>
+        <p style={{fontSize:11,opacity:.75,margin:0,letterSpacing:1}}>
+          AVAILABLE BALANCE
+        </p>
+        <strong style={{fontSize:22}}>
+          ${walletBalance.toFixed(2)}
+        </strong>
       </div>
-      <Icon name="wallet" size={30} />
+      <div style={{
+        background:"#ffffff20",
+        padding:12,
+        borderRadius:15
+      }}>
+        <Icon name="wallet" size={27}/>
+      </div>
     </div>
 
     <button
       className="primary"
       style={{
         width:"100%",
-        marginTop:22,
+        marginTop:23,
+        padding:16,
+        borderRadius:14,
         background:"#fff",
-        color:"#4b1b91",
-        fontWeight:900
+        color:"#54218b",
+        fontWeight:900,
+        fontSize:14
       }}
       onClick={() => openScreen("Withdraw")}
     >
-      WITHDRAW FUNDS
+      WITHDRAW FUNDS →
     </button>
   </section>
 
-  <p style={{textAlign:"center",fontSize:12,marginTop:16,color:"#999"}}>
-    Your GigNest wallet balance is shown in USD.
-  </p>
+  <section style={{
+    marginTop:20,
+    padding:19,
+    borderRadius:20,
+    background:"linear-gradient(145deg,#211039,#35145f)",
+    border:"1px solid #7545a5",
+    color:"#fff"
+  }}>
+    <div style={{display:"flex",alignItems:"center",gap:12}}>
+      <div style={{
+        width:42,height:42,borderRadius:13,
+        background:"#ffffff20",
+        display:"flex",alignItems:"center",justifyContent:"center"
+      }}>
+        <Icon name="shield-check" size={22}/>
+      </div>
+      <div>
+        <strong style={{fontSize:14}}>Your wallet is protected</strong>
+        <p style={{fontSize:11,color:"#d8b4fe",margin:"4px 0 0"}}>
+          Your available balance is shown in USD.
+        </p>
+      </div>
+    </div>
+  </section>
 </>}
 {screen === "Withdraw" && <>
   {withdrawalCountdown > 0 ? (
