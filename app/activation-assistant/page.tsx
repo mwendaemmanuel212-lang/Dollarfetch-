@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { AVATAR_SRC } from "@/lib/avatar";
 
 type Message = {
   role: "user" | "assistant";
@@ -281,7 +282,7 @@ export default function ActivationAssistantPage() {
             <path d="M15 5 8 12l7 7" />
           </svg>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="gn-av" src="/gignest-ai.jpg" alt="GigNest AI" />
+          <img className="gn-av" src={AVATAR_SRC} alt="GigNest AI" />
         </button>
 
         <div className="gn-title">
@@ -528,7 +529,7 @@ export default function ActivationAssistantPage() {
           />
         </div>
 
-          <button
+        <button
           type="button"
           className="gn-send"
           onClick={() => hasText && sendMessage()}
