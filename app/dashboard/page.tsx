@@ -2111,74 +2111,83 @@ setWithdrawCryptoNetwork("USDT TRC20");
       }}>
         <Icon name="shield-check" size={22}/>
       </div>
-<section style={{
-  marginTop:20,
-  padding:19,
-  borderRadius:20,
-  background:"#211039",
-  border:"1px solid #7545a5",
-  color:"#fff"
-}}>
-  <h3 style={{margin:"0 0 5px",fontSize:17}}>
-    Withdrawal Activity
-  </h3>
-  <p style={{fontSize:11,color:"#d8b4fe",margin:"0 0 16px"}}>
-    Your latest withdrawal records
-  </p>
-
-  {withdrawalActivityLoading ? (
-    <p style={{fontSize:12,color:"#d8b4fe"}}>Loading activity...</p>
-  ) : withdrawalActivity.length === 0 ? (
-    <p style={{fontSize:12,color:"#d8b4fe"}}>
-      No withdrawal activity yet.
-    </p>
-  ) : (
-    <div style={{display:"grid",gap:12}}>
-      {withdrawalActivity.map((item) => (
-        <div key={item.id} style={{
-          padding:13,
-          borderRadius:14,
-          background:"#ffffff12",
-          border:"1px solid #ffffff20"
-        }}>
-          <div style={{
-            display:"flex",
-            justifyContent:"space-between",
-            gap:8
-          }}>
-            <strong style={{fontSize:14}}>Withdrawal</strong>
-            <strong style={{
-              fontSize:11,
-              color:item.status === "approved"
-                ? "#86efac"
-                : item.status === "rejected"
-                  ? "#fca5a5"
-                  : "#fcd34d"
-            }}>
-              {String(item.status).toUpperCase()}
-            </strong>
-          </div>
-
-          <div style={{fontSize:19,fontWeight:900,marginTop:9}}>
-            ${Number(item.amount).toFixed(2)} USD
-          </div>
-
-          <p style={{fontSize:11,color:"#d8b4fe",margin:"6px 0"}}>
-            Method: {item.method}
-          </p>
-
-          <p style={{fontSize:10,color:"#bda6d8",margin:0}}>
-            {new Date(item.created_at).toLocaleString()}
-          </p>
-
-          <p style={{fontSize:9,color:"#a78bfa",margin:"6px 0 0"}}>
-            Reference: {item.id}
-          </p>
-        </div>
-      ))}
+      <div>
+        <strong style={{fontSize:14}}>Your wallet is protected</strong>
+        <p style={{fontSize:11,color:"#d8b4fe",margin:"4px 0 0"}}>
+          Your available balance is shown in USD.
+        </p>
+      </div>
     </div>
-  )}
-</section>
+  </section>
+
+  <section style={{
+    marginTop:20,
+    padding:19,
+    borderRadius:20,
+    background:"#211039",
+    border:"1px solid #7545a5",
+    color:"#fff"
+  }}>
+    <h3 style={{margin:"0 0 5px",fontSize:17}}>
+      Withdrawal Activity
+    </h3>
+    <p style={{fontSize:11,color:"#d8b4fe",margin:"0 0 16px"}}>
+      Your latest withdrawal records
+    </p>
+
+    {withdrawalActivityLoading ? (
+      <p style={{fontSize:12,color:"#d8b4fe"}}>Loading activity...</p>
+    ) : withdrawalActivity.length === 0 ? (
+      <p style={{fontSize:12,color:"#d8b4fe"}}>
+        No withdrawal activity yet.
+      </p>
+    ) : (
+      <div style={{display:"grid",gap:12}}>
+        {withdrawalActivity.map((item) => (
+          <div key={item.id} style={{
+            padding:13,
+            borderRadius:14,
+            background:"#ffffff12",
+            border:"1px solid #ffffff20"
+          }}>
+            <div style={{
+              display:"flex",
+              justifyContent:"space-between",
+              gap:8
+            }}>
+              <strong style={{fontSize:14}}>Withdrawal</strong>
+              <strong style={{
+                fontSize:11,
+                color:item.status === "approved"
+                  ? "#86efac"
+                  : item.status === "rejected"
+                    ? "#fca5a5"
+                    : "#fcd34d"
+              }}>
+                {String(item.status).toUpperCase()}
+              </strong>
+            </div>
+
+            <div style={{fontSize:19,fontWeight:900,marginTop:9}}>
+              ${Number(item.amount).toFixed(2)} USD
+            </div>
+
+            <p style={{fontSize:11,color:"#d8b4fe",margin:"6px 0"}}>
+              Method: {item.method}
+            </p>
+
+            <p style={{fontSize:10,color:"#bda6d8",margin:0}}>
+              {new Date(item.created_at).toLocaleString()}
+            </p>
+
+            <p style={{fontSize:9,color:"#a78bfa",margin:"6px 0 0"}}>
+              Reference: {item.id}
+            </p>
+          </div>
+        ))}
+      </div>
+    )}
+  </section>
   <section style={{
     background: "#ffffff",
     color: "#111111",
