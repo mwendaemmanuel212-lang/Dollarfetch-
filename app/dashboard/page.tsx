@@ -2422,66 +2422,126 @@ setWithdrawCryptoNetwork("USDT TRC20");
     <p className="muted" style={{ marginTop: 15 }}>
       Rewards are credited after the offer provider confirms completion.
     </p>
-  </section>
-</>}
-   
-{screen === "Browse Tasks" && <>
-  <div className="pagehead">
-    <h1>GigNest Proxy Plans</h1>
-    <p className="muted">Choose your plan and activate task access.</p>
-  </div>
-{proxyOnlyMode && (
+
   <div style={{
-    background:"linear-gradient(135deg,#32105d,#6d28d9)",
+    padding:"22px 18px",
+    borderRadius:22,
+    background:"linear-gradient(135deg,#211039,#54218b,#762bd1)",
     color:"#fff",
-    padding:20,
-    borderRadius:18,
-    marginBottom:18
+    marginBottom:20,
+    boxShadow:"0 12px 28px rgba(35,12,65,.2)"
   }}>
-    <p style={{fontSize:12,opacity:.85}}>AVAILABLE USD BALANCE</p>
-    <h1 style={{fontSize:34,margin:"8px 0 16px"}}>
-      ${walletBalance.toFixed(2)}
+    <p style={{fontSize:11,fontWeight:900,letterSpacing:2,color:"#d8b4fe"}}>
+      GIGNEST MEMBERSHIP
+    </p>
+    <h1 style={{fontSize:27,fontWeight:900,margin:"8px 0"}}>
+      Proxy Plans
     </h1>
-
-    <button
-      className="primary"
-      style={{width:"100%",background:"#fff",color:"#32105d"}}
-      onClick={()=>openScreen("Withdraw")}
-    >
-      <Icon name="wallet" size={18}/> WITHDRAW
-    </button>
-
+    <p style={{fontSize:13,color:"#eee2fa",lineHeight:1.6}}>
+      Choose your access plan and unlock eligible earning opportunities.
+    </p>
     <div style={{
-      display:"grid",
-      gridTemplateColumns:"repeat(2,1fr)",
-      gap:10,
-      marginTop:15,
-      textAlign:"center"
+      display:"flex",
+      justifyContent:"space-between",
+      marginTop:18,
+      paddingTop:15,
+      borderTop:"1px solid #ffffff35"
     }}>
-      <div style={{background:"#ffffff20",padding:12,borderRadius:10}}>
-        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/M-PESA_LOGO-01.svg" alt="M-PESA" style={{width:75,height:35,objectFit:"contain"}} />
-        <p style={{fontSize:12,margin:4}}>M-PESA</p>
-        <p style={{fontSize:10,margin:4}}>Available</p>
-      </div>
-      <div style={{background:"#ffffff20",padding:12,borderRadius:10}}>
-        <img src="https://cdn.simpleicons.org/paypal/003087" alt="PayPal" style={{width:75,height:35,objectFit:"contain"}} />
-        <p style={{fontSize:12,margin:4}}>PayPal</p>
-        <p style={{fontSize:10,margin:4}}>Available</p>
-      </div>
-      <div style={{background:"#ffffff20",padding:12,borderRadius:10}}>
-        <img src="https://cdn.simpleicons.org/bitcoin/F7931A" alt="Crypto" style={{width:75,height:35,objectFit:"contain"}} />
-        <p style={{fontSize:12,margin:4}}>Crypto</p>
-        <p style={{fontSize:10,margin:4}}>Available</p>
-      </div>
-      <div style={{background:"#ffffff20",padding:12,borderRadius:10}}>
-        <img src="https://cdn.simpleicons.org/binance/F0B90B" alt="Binance" style={{width:75,height:35,objectFit:"contain"}} />
-        <p style={{fontSize:12,margin:4}}>Binance</p>
-        <p style={{fontSize:10,margin:4}}>Available</p>
-                    </div>
-        </div>
-      </div>
-)}
+      <span style={{fontSize:12,color:"#e9d5ff"}}>Available plans</span>
+      <strong style={{fontSize:13}}>6 Plans</strong>
+    </div>
+  </div>
+
+  {proxyOnlyMode && (
+    <div style={{
+      background:"linear-gradient(135deg,#32105d,#6d28d9)",
+      color:"#fff",
+      padding:20,
+      borderRadius:18,
+      marginBottom:18
+    }}>
+      <p style={{fontSize:12,opacity:.85}}>AVAILABLE USD BALANCE</p>
+      <h1 style={{fontSize:34,margin:"8px 0 16px"}}>
+        ${walletBalance.toFixed(2)}
+      </h1>
+      <button
+        className="primary"
+        style={{width:"100%",background:"#fff",color:"#32105d"}}
+        onClick={()=>openScreen("Withdraw")}
+      >
+        <Icon name="wallet" size={18}/> WITHDRAW
+      </button>
+    </div>
+  )}
+
   <section className="section">
+    <div style={{
+      padding:20,
+      borderRadius:20,
+      background:"linear-gradient(145deg,#211039,#35145f)",
+      border:"1px solid #7545a5",
+      color:"#fff",
+      marginBottom:20
+    }}>
+      <h3 style={{color:"#fff",marginTop:0}}>🌍 Your Location</h3>
+      <p style={{fontSize:13,color:"#e9d5ff"}}>
+        Select the country you are paying from. Local currency prices are estimates.
+      </p>
+      <select
+        defaultValue="Kenya (+254) · KES"
+        style={{
+          width:"100%",
+          padding:14,
+          borderRadius:12,
+          border:"1px solid #a78bfa",
+          background:"#fff",
+          color:"#211039",
+          fontWeight:700
+        }}
+      >
+        <option>Kenya (+254) · KES</option>
+        <option>Nigeria (+234) · NGN</option>
+        <option>United States · USD</option>
+        <option>United Kingdom · GBP</option>
+        <option>Canada · CAD</option>
+        <option>Australia · AUD</option>
+        <option>New Zealand · NZD</option>
+        <option>India · INR</option>
+        <option>Pakistan · PKR</option>
+        <option>United Arab Emirates · AED</option>
+        <option>Saudi Arabia · SAR</option>
+        <option>Qatar · QAR</option>
+        <option>Germany · EUR</option>
+        <option>France · EUR</option>
+        <option>Netherlands · EUR</option>
+        <option>Spain · EUR</option>
+        <option>Italy · EUR</option>
+        <option>Turkey · TRY</option>
+        <option>China · CNY</option>
+        <option>Japan · JPY</option>
+        <option>Singapore · SGD</option>
+        <option>Malaysia · MYR</option>
+        <option>Brazil · BRL</option>
+        <option>Other country · USD</option>
+      </select>
+      <button
+        type="button"
+        onClick={()=>setProxyMessage("Invalid location. Please select your current country.")}
+        style={{
+          width:"100%",
+          marginTop:12,
+          padding:14,
+          borderRadius:12,
+          border:"1px solid #a78bfa",
+          background:"#fff",
+          color:"#54218b",
+          fontWeight:900
+        }}
+      >
+        🇺🇸 USA / 🇳🇿 New Zealand — CONTINUE WITH FREE PLAN
+      </button>
+    </div>
+
     {proxyOnlyLoaded && !proxyOnlyMode && (
       <div style={{padding:18,borderRadius:16,background:"#310052",color:"#fff",marginBottom:18}}>
         <h2 style={{color:"#fff"}}>Partner Tasks</h2>
@@ -2493,9 +2553,6 @@ setWithdrawCryptoNetwork("USDT TRC20");
       </div>
     )}
 
-    <div style={{padding:18,borderRadius:18,background:"#fff",border:"1px solid #e2e8f0",marginBottom:18}}>
-      <h3>Where are you paying from?</h3>
-      <p className="muted">Local currency prices are estimates. M-Pesa payments are charged in KES.</p>
       <select defaultValue="Kenya (+254) · KES" style={{width:"100%",padding:14,borderRadius:12,border:"1px solid #ddd",background:"#fff"}}>
   <option>Kenya (+254) · KES</option>
         <option>Nigeria (+234) · NGN</option>
