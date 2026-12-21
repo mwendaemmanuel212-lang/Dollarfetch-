@@ -55,23 +55,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json() as {
-  messages?: ChatMessage[];
-  assistantName?: string;
-};
-
-const allowedNames = [
-  "Melissa", "Grace", "Aisha", "Faith", "Lydia", "Sharon",
-  "Naomi", "Brenda", "Diana", "Angela", "Ruth", "Joy",
-  "Daniel", "Brian", "Kevin", "Samuel", "David", "Michael",
-  "Peter", "James", "Eric", "Victor", "Joseph", "Mark"
-];
-
-const assistantName = allowedNames.includes(body.assistantName || "")
-  ? body.assistantName!
-  : "GigNest Assistant";
+        const body = await request.json() as {
       messages?: ChatMessage[];
+      assistantName?: string;
     };
+
+    const allowedNames = [
+      "Melissa", "Grace", "Aisha", "Faith", "Lydia", "Sharon",
+      "Naomi", "Brenda", "Diana", "Angela", "Ruth", "Joy",
+      "Daniel", "Brian", "Kevin", "Samuel", "David", "Michael",
+      "Peter", "James", "Eric", "Victor", "Joseph", "Mark"
+    ];
+
+    const assistantName = allowedNames.includes(body.assistantName || "")
+      ? body.assistantName!
+      : "GigNest Assistant";
 
     if (!Array.isArray(body.messages) || body.messages.length === 0) {
       return Response.json(
