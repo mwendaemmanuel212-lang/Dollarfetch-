@@ -541,7 +541,9 @@ export default function ActivationAssistantPage() {
               >
                 {e}
               </button>
-            )            ))}
+            
+            ))}
+            
           </div>
         </div>
       )}
