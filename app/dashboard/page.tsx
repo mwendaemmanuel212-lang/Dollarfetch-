@@ -2539,7 +2539,7 @@ setWithdrawCryptoNetwork("USDT TRC20");
       borderTop:"1px solid #ffffff35"
     }}>
       <span style={{fontSize:12,color:"#e9d5ff"}}>Available plans</span>
-      <strong style={{fontSize:13}}>6 Plans</strong>
+      <strong style={{fontSize:13}}>10 Plans</strong>
     </div>
   </div>
   <section className="section">
@@ -2627,12 +2627,17 @@ setWithdrawCryptoNetwork("USDT TRC20");
 
     <div style={{display:"grid",gap:16}}>
       {[
+              {[
         {amount:0.76,code:"SRP",name:"Static Residential Proxy 1.0",description:"Residential proxy access for supported research and review tasks.",region:"Selected supported countries"},
         {amount:1,code:"DCP",name:"Data Center Proxy 1.2",description:"Data center proxy access for supported online tasks.",region:"Selected supported countries"},
         {amount:1.5,code:"RRP",name:"Residential Research Proxy",description:"Expanded access for eligible research and testing tasks.",region:"Selected supported countries"},
         {amount:2,code:"PRP",name:"Premium Research Proxy",description:"Premium access for eligible research and testing tasks.",region:"Selected supported countries"},
         {amount:5,code:"RCP",name:"Recommended Career Proxy",description:"Premium opportunities for Australia and New Zealand.",region:"Australia & New Zealand",recommended:true},
-        {amount:7,code:"ELP",name:"Elite Opportunity Proxy",description:"Highest-value opportunities for Australia and New Zealand.",region:"Australia & New Zealand"}
+        {amount:7,code:"ELP",name:"Elite Opportunity Proxy",description:"Higher-value opportunities for Australia and New Zealand.",region:"Australia & New Zealand"},
+        {amount:8,code:"SRP+",name:"Signature Research Proxy",description:"Access to eligible tasks published specifically for this plan.",region:"Australia & New Zealand",image:"https://images.unsplash.com/photo-1775519520461-6b6e068d9250?auto=format&fit=crop&w=1200&q=85"},
+        {amount:9,code:"AEP",name:"Advanced Elite Proxy",description:"Access to eligible advanced tasks published specifically for this plan.",region:"Australia & New Zealand",image:"https://images.unsplash.com/photo-1748261759887-faa2a9d76471?auto=format&fit=crop&w=1200&q=85"},
+        {amount:10,code:"PXP",name:"Premium Xperience Proxy",description:"Access to eligible premium tasks published specifically for this plan.",region:"Australia & New Zealand",image:"https://images.unsplash.com/photo-1662242723207-13ad21d3816f?auto=format&fit=crop&w=1200&q=85"},
+        {amount:15,code:"VIP",name:"Ultimate VIP Proxy",description:"Access to eligible VIP tasks published specifically for this plan.",region:"Australia & New Zealand",image:"https://images.unsplash.com/photo-1753715613382-dc3e8456dbc9?auto=format&fit=crop&w=1200&q=85"}
       ].map((plan)=>(
         <div key={plan.amount} style={{
           padding:20,
