@@ -262,7 +262,10 @@ export default function ActivationAssistantPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ messages: updated }),
+        body: JSON.stringify({
+  messages: updated,
+  assistantName: dailyAssistant.name,
+}),
       });
 
       const raw = await response.text();
@@ -431,8 +434,7 @@ export default function ActivationAssistantPage() {
       >
         {!search && (
           <div className="gn-notice">
-            🔒 Your messages stay in this chat. GigNest AI can only help with
-            GigNest topics.
+        🔒 You're chatting with {dailyAssistant.name}, your GigNest assistant. I can help with GigNest topics.
           </div>
         )}
 
