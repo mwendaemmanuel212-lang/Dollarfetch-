@@ -125,7 +125,7 @@ export async function POST(request: NextRequest) {
     if (purpose === "task_access") {
       packageUsd = Number(body.package_usd);
 
-      const allowedPackages = [0.76, 1, 1.5, 2, 5, 7];
+      const allowedPackages = [0.76, 1, 1.5, 2, 5, 7, 8, 9, 10, 15];
 
       if (!allowedPackages.includes(packageUsd)) {
         return NextResponse.json(
