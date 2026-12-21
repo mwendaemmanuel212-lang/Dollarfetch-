@@ -15,7 +15,7 @@ const CONTRACTS = {
   BEP20: "0x55d398326f99059ff775485246999027b3197955",
 };
 
-const PACKAGES = [0.76, 1, 1.5, 2, 5, 7];
+const PACKAGES = [0.76, 1, 1.5, 2, 5, 7, 8, 9, 10, 15];
 
 const TRANSFER_TOPIC =
   "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
