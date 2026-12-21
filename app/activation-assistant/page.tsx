@@ -150,11 +150,16 @@ const getWelcome = (name: string) =>
 const clock = (d = new Date()) =>
   d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-const stamp = (role: Message["role"], content: string): Message => ({
+const stamp = (
+  role: Message["role"],
+  content: string,
+  tutorial = false
+): Message => ({
   role,
   content,
   time: clock(),
   ts: Date.now(),
+  ...(tutorial ? { tutorial: true } : {}),
 });
 
 function dayLabel(ts: number) {
@@ -355,7 +360,7 @@ export default function ActivationAssistantPage() {
       });
 
       const raw = await response.text();
-      let result: { reply?: string; error?: string };
+      let result: { reply?: string; error?: string; tutorial?: boolean };
       try {
         result = JSON.parse(raw);
       } catch {
@@ -374,7 +379,10 @@ export default function ActivationAssistantPage() {
       }
 
       const reply = result.reply;
-      setMessages((prev) => [...prev, stamp("assistant", reply)]);
+setMessages((prev) => [
+  ...prev,
+  stamp("assistant", reply, result.tutorial === true),
+]);
     } catch (error) {
       setMessages((prev) => [
         ...prev,
@@ -567,7 +575,7 @@ export default function ActivationAssistantPage() {
                       }}
                     />
                   </p>
-
+{m.tutorial && !search && <ProxyTutorial />}
                   <span className="gn-meta">
                     {m.time}
                     {out && <DoubleTick />}
