@@ -2642,7 +2642,9 @@ setWithdrawCryptoNetwork("USDT TRC20");
         <div key={plan.amount} style={{
           padding:20,
           borderRadius:22,
-          background:"linear-gradient(155deg,#211039,#35145f 65%,#492080)",
+          background: plan.image
+  ? `linear-gradient(rgba(20,8,35,.62),rgba(20,8,35,.78)), url("${plan.image}") center/cover no-repeat`
+  : "linear-gradient(155deg,#211039,#35145f 65%,#492080)",
           border:"1px solid #7545a5",
           boxShadow:"0 12px 28px rgba(35,12,65,.22)",
           color:"#fff"
