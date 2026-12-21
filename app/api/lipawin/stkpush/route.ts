@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
 
     if (purpose === "task_access") {
       const packageUsd = Number(body.package_usd);
-      const allowed = [0.76, 1, 1.5, 2, 5, 7];
+      const allowed = [0.76, 1, 1.5, 2, 5, 7, 8, 9, 10, 15];
 
       if (!allowed.includes(packageUsd)) {
         return NextResponse.json({ error: "Invalid access package." }, { status: 400 });
