@@ -9,7 +9,6 @@ type ActivationChatProps = {
 };
 
 const WOMEN = [1, 5, 9, 12, 16, 20, 24, 28, 32, 36, 40, 44];
-const WOMEN = [1, 5, 9, 12, 16, 20, 24, 28, 32, 36, 40, 44];
 const MEN = [2, 6, 10, 13, 17, 21, 25, 29, 33, 37, 41, 45];
 
 const WOMEN_NAMES = [
@@ -31,30 +30,41 @@ function getDailyAssistant() {
   }).format(new Date());
 
   const [year, month, day] = date.split("-").map(Number);
-  const dayNumber = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+  const dayNumber = Math.floor(
+    Date.UTC(year, month - 1, day) / 86400000
+  );
+
   const isWoman = dayNumber % 2 === 0;
   const index = Math.floor(dayNumber / 2) % WOMEN.length;
+
   const portraitId = (isWoman ? WOMEN : MEN)[index];
   const name = (isWoman ? WOMEN_NAMES : MEN_NAMES)[index];
 
   return {
     name,
-    avatar: "https://randomuser.me/api/portraits/" +
-      (isWoman ? "women" : "men") + "/" + portraitId + ".jpg",
+    avatar:
+      "https://randomuser.me/api/portraits/" +
+      (isWoman ? "women" : "men") +
+      "/" +
+      portraitId +
+      ".jpg",
   };
-}
 }
 
 export default function ActivationChat({
   memberName,
 }: ActivationChatProps) {
   const router = useRouter();
-  const [avatar, setAvatar] = useState(getDailyAvatar);
+  const [assistant, setAssistant] = useState(getDailyAssistant);
 
   useEffect(() => {
-    const updateAvatar = () => setAvatar(getDailyAvatar());
+    const updateAssistant = () => {
+      setAssistant(getDailyAssistant());
+    };
 
-    const interval = window.setInterval(updateAvatar, 60000);
+    updateAssistant();
+
+    const interval = window.setInterval(updateAssistant, 60000);
     return () => window.clearInterval(interval);
   }, []);
 
@@ -62,8 +72,12 @@ export default function ActivationChat({
     <button
       type="button"
       onClick={() => router.push("/activation-assistant")}
-      aria-label="Open GigNest AI support"
-      title={memberName ? "Chat with GigNest AI" : "GigNest AI"}
+      aria-label={"Chat with " + assistant.name}
+      title={
+        memberName
+          ? "Chat with " + assistant.name
+          : assistant.name
+      }
       style={{
         position: "fixed",
         right: 18,
@@ -76,14 +90,15 @@ export default function ActivationChat({
         border: "3px solid #00d68f",
         background: "#071b25",
         display: "block",
-        boxShadow: "0 0 0 4px rgba(0,214,143,.16), 0 5px 22px rgba(0,0,0,.4)",
+        boxShadow:
+          "0 0 0 4px rgba(0,214,143,.16), 0 5px 22px rgba(0,0,0,.4)",
         cursor: "pointer",
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={avatar}
-        alt="GigNest AI assistant"
+        src={assistant.avatar}
+        alt={assistant.name + ", your GigNest assistant"}
         width={64}
         height={64}
         style={{
