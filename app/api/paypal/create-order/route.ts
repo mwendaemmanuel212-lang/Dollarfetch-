@@ -6,7 +6,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const allowedPackages = [0.76, 1, 1.5, 2, 5, 7];
+const allowedPackages = [0.76, 1, 1.5, 2, 5, 7, 8, 9, 10, 15];
 
 async function getPayPalToken(clientId: string, secret: string) {
   const response = await fetch(
