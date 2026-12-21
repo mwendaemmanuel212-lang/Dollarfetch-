@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -6,7 +7,17 @@ import { supabase } from "@/lib/supabase";
 const WOMEN = [1, 5, 9, 12, 16, 20, 24, 28, 32, 36, 40, 44];
 const MEN = [2, 6, 10, 13, 17, 21, 25, 29, 33, 37, 41, 45];
 
-function getDailyAvatar() {
+const WOMEN_NAMES = [
+  "Melissa", "Grace", "Aisha", "Faith", "Lydia", "Sharon",
+  "Naomi", "Brenda", "Diana", "Angela", "Ruth", "Joy"
+];
+
+const MEN_NAMES = [
+  "Daniel", "Brian", "Kevin", "Samuel", "David", "Michael",
+  "Peter", "James", "Eric", "Victor", "Joseph", "Mark"
+];
+
+function getDailyAssistant() {
   const date = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Nairobi",
     year: "numeric",
@@ -20,11 +31,19 @@ function getDailyAvatar() {
   );
 
   const isWoman = dayNumber % 2 === 0;
-  const people = isWoman ? WOMEN : MEN;
-  const portraitId = people[Math.floor(dayNumber / 2) % people.length];
+  const index = Math.floor(dayNumber / 2) % WOMEN.length;
 
-  return `https://randomuser.me/api/portraits/${isWoman ? "women" : "men"}/${portraitId}.jpg`;
+  return {
+    name: (isWoman ? WOMEN_NAMES : MEN_NAMES)[index],
+    avatar:
+      "https://randomuser.me/api/portraits/" +
+      (isWoman ? "women" : "men") +
+      "/" +
+      (isWoman ? WOMEN : MEN)[index] +
+      ".jpg",
+  };
 }
+
 type Message = {
   role: "user" | "assistant";
   content: string;
@@ -39,8 +58,8 @@ const emojis = [
   "💯", "🤝", "💰", "💵", "🚀", "✅",
 ];
 
-const WELCOME =
-  "Hello! 👋 Welcome to GigNest AI. I'm your GigNest assistant. I can help you with Proxy Plans, Proxy Tasks, activation, payments, Wallet, withdrawals, referrals and Scratch & Win. What would you like help with today?";
+const getWelcome = (name: string) =>
+  `Hello! 👋 I'm ${name}, your GigNest assistant for today. I can help you with Proxy Plans, Proxy Tasks, activation, payments, Wallet, withdrawals, referrals and Scratch & Win. What would you like help with today?`;
 
 const clock = (d = new Date()) =>
   d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -170,18 +189,19 @@ function Highlight({ text, query }: { text: string; query: string }) {
 
 export default function ActivationAssistantPage() {
   const [message, setMessage] = useState("");
-  const [dailyAvatar, setDailyAvatar] = useState("");
+  const [dailyAssistant, setDailyAssistant] = useState(getDailyAssistant);
 
-useEffect(() => {
-  const updateAvatar = () => {
-    setDailyAvatar(getDailyAvatar());
-  };
+  useEffect(() => {
+    const updateAssistant = () => {
+      setDailyAssistant(getDailyAssistant());
+    };
 
-  updateAvatar();
+    updateAssistant();
 
-  const interval = window.setInterval(updateAvatar, 60000);
-  return () => window.clearInterval(interval);
-}, []);
+    const interval = window.setInterval(updateAssistant, 60000);
+    return () => window.clearInterval(interval);
+  }, []);
+
   const [loading, setLoading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [showEmojis, setShowEmojis] = useState(false);
@@ -201,10 +221,10 @@ useEffect(() => {
       if (Array.isArray(parsed) && parsed.length > 0) {
         setMessages(parsed);
       } else {
-        setMessages([stamp("assistant", WELCOME)]);
+        setMessages([stamp("assistant", getWelcome(dailyAssistant.name))]);
       }
     } catch {
-      setMessages([stamp("assistant", WELCOME)]);
+      setMessages([stamp("assistant", getWelcome(dailyAssistant.name))]);
     }
     setHydrated(true);
   }, []);
@@ -286,7 +306,7 @@ useEffect(() => {
     setMessages([
       stamp(
         "assistant",
-        "Hello! 👋 Welcome back to GigNest AI. How can I help you today?"
+        getWelcome(dailyAssistant.name)
       ),
     ]);
     setShowMenu(false);
@@ -316,14 +336,14 @@ useEffect(() => {
           </svg>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-  className="gn-av"
-  src={dailyAvatar || getDailyAvatar()}
-  alt="GigNest AI"
-/>
+            className="gn-av"
+            src={dailyAssistant.avatar}
+            alt={dailyAssistant.name}
+          />
         </button>
 
         <div className="gn-title">
-          <h1>GigNest AI</h1>
+          <h1>{dailyAssistant.name}</h1>
           <p>{loading ? "typing…" : "online"}</p>
         </div>
 
@@ -521,7 +541,7 @@ useEffect(() => {
               >
                 {e}
               </button>
-            ))}
+            )            ))}
           </div>
         </div>
       )}
