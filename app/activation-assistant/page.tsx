@@ -44,12 +44,98 @@ function getDailyAssistant() {
   };
 }
 
+
 type Message = {
   role: "user" | "assistant";
   content: string;
   time?: string;
   ts?: number;
+  tutorial?: boolean;
 };
+
+function ProxyTutorial() {
+  const steps = [
+    {
+      title: "1. Open Proxy Plans",
+      detail: "Open Proxy Plans from your GigNest dashboard.",
+      screen: "PROXY PLANS",
+      items: ["SRP 1.0 — $0.76", "DCP 1.2 — $1.00", "RRP — $1.50", "PRP — $2.00", "RCP — $5.00", "ELP — $7.00"],
+    },
+    {
+      title: "2. Select your plan",
+      detail: "Choose the plan you want and check its price.",
+      screen: "SELECT YOUR PLAN",
+      items: ["Review plan details", "Check country eligibility", "Tap ACTIVATE THIS PROXY"],
+    },
+    {
+      title: "3. Review checkout",
+      detail: "Confirm the plan and amount before continuing.",
+      screen: "PROXY CHECKOUT",
+      items: ["Selected plan", "Exact USD amount", "CONTINUE TO PAYMENT"],
+    },
+    {
+      title: "4. Choose payment",
+      detail: "Select a payment method displayed in your checkout.",
+      screen: "PAYMENT METHOD",
+      items: ["M-PESA", "BluPay", "PayPal", "Spenda · USDT"],
+    },
+    {
+      title: "5. Follow payment instructions",
+      detail: "Follow the instructions shown for your chosen method. For Spenda, verify the amount, address and TRON (TRC20) network in your own checkout.",
+      screen: "PAYMENT INSTRUCTIONS",
+      items: ["Check the exact amount", "Check the receiving details", "Submit the requested reference or transaction hash"],
+    },
+    {
+      title: "6. Verify activation",
+      detail: "Wait for GigNest to verify payment and confirm that your Proxy Plan is active.",
+      screen: "ACTIVATION STATUS",
+      items: ["Payment verification", "Plan status confirmation"],
+    },
+  ];
+
+  return (
+    <div style={{ width: "min(100%, 340px)", margin: "10px 0 20px", display: "grid", gap: 12 }}>
+      <div style={{ padding: 12, borderRadius: 10, background: "#142b35" }}>
+        <strong style={{ display: "block", color: "#53bdeb", fontSize: 11 }}>
+          GIGNEST VISUAL WALKTHROUGH
+        </strong>
+        <strong style={{ display: "block", marginTop: 5, fontSize: 15 }}>
+          How to activate a Proxy Plan
+        </strong>
+        <small style={{ display: "block", marginTop: 5, color: "#bdcbd1", lineHeight: 1.4 }}>
+          Illustrated demonstrations based on the GigNest plan and checkout flow. These are not actual app screenshots.
+        </small>
+      </div>
+
+      {steps.map((step, index) => (
+        <div key={step.screen} style={{ overflow: "hidden", borderRadius: 10, background: "#18262d", border: "1px solid #34454d" }}>
+          <div style={{ padding: 12, background: "#f7f8fa", color: "#18232b" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", color: "#6935b5", fontSize: 11, fontWeight: 800 }}>
+              <span>GigNest</span>
+              <span>{step.screen}</span>
+            </div>
+            <div style={{ height: 1, background: "#e0e4e8", margin: "9px 0" }} />
+            {step.items.map((item) => (
+              <div key={item} style={{ padding: "9px 8px", marginTop: 5, border: "1px solid #e1e5e9", borderRadius: 6, background: "#fff", fontSize: 11, fontWeight: 650 }}>
+                {item}
+              </div>
+            ))}
+            {index === 3 && (
+              <div style={{ marginTop: 8, color: "#75551b", fontSize: 10 }}>
+                Only use payment methods shown in your own checkout.
+              </div>
+            )}
+          </div>
+          <div style={{ padding: 11 }}>
+            <strong style={{ fontSize: 12 }}>{step.title}</strong>
+            <p style={{ marginTop: 5, fontSize: 11, lineHeight: 1.5, color: "#c4d0d5" }}>{step.detail}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 
 const STORAGE_KEY = "gignest-ai-chat-history";
 
