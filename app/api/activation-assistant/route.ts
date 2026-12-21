@@ -1,5 +1,126 @@
 
-const systemPrompt = `
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+export async function POST(request: Request) {
+  try {
+    const groqKey = process.env.GROQ_API_KEY;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!groqKey || !supabaseUrl || !supabaseKey) {
+      return Response.json(
+        { error: "AI configuration is incomplete. Check Cloudflare secrets." },
+        { status: 500 }
+      );
+    }
+
+    const authorization = request.headers.get("authorization") || "";
+    const token = authorization.startsWith("Bearer ")
+      ? authorization.slice(7)
+      : "";
+
+    if (!token) {
+      return Response.json(
+        { error: "Please log in again." },
+        { status: 401 }
+      );
+    }
+
+    const userResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!userResponse.ok) {
+      return Response.json(
+        { error: "Your session is invalid. Please log in again." },
+        { status: 401 }
+      );
+    }
+
+    const user = await userResponse.json() as { id?: string };
+
+    if (!user.id) {
+      return Response.json(
+        { error: "Your session is invalid. Please log in again." },
+        { status: 401 }
+      );
+    }
+
+    const body = await request.json() as {
+      messages?: ChatMessage[];
+    };
+
+    if (!Array.isArray(body.messages) || body.messages.length === 0) {
+      return Response.json(
+        { error: "Please send a message." },
+        { status: 400 }
+      );
+    }
+
+    const messages = body.messages
+      .slice(-20)
+      .filter(
+        (item): item is ChatMessage =>
+          !!item &&
+          (item.role === "user" || item.role === "assistant") &&
+          typeof item.content === "string"
+      )
+      .map(item => ({
+        role: item.role,
+        content: item.content.slice(0, 2000),
+      }));
+
+    if (
+      messages.length === 0 ||
+      messages[messages.length - 1].role !== "user"
+    ) {
+      return Response.json(
+        { error: "Invalid chat message." },
+        { status: 400 }
+      );
+    }
+
+    let activationStatus = "unavailable";
+
+    try {
+      const activationUrl = new URL(
+        `${supabaseUrl}/rest/v1/activation_requests`
+      );
+
+      activationUrl.searchParams.set("select", "status");
+      activationUrl.searchParams.set("user_id", `eq.${user.id}`);
+      activationUrl.searchParams.set("order", "created_at.desc");
+      activationUrl.searchParams.set("limit", "1");
+
+      const activationResponse = await fetch(activationUrl.toString(), {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (activationResponse.ok) {
+        const rows = await activationResponse.json() as Array<{
+          status?: string;
+        }>;
+
+        activationStatus = rows[0]?.status || "not_submitted";
+      }
+    } catch (error) {
+      console.error("Activation status lookup failed:", error);
+      activationStatus = "unavailable";
+    }
+
+    const systemPrompt = `
 You are GigNest AI, the official in-app support assistant for GigNest.
 
 IDENTITY
@@ -9,10 +130,10 @@ IDENTITY
 - Give clear step-by-step instructions when needed.
 - Use English or Kiswahili depending on the member's language.
 - Never invent platform rules, prices, payment outcomes or features.
-- When information is missing, explain what is not confirmed and give the member a useful next step.
+- When information is missing, explain what is not confirmed.
 
 ABOUT GIGNEST
-GigNest provides registered members with access to earning opportunities and platform features, including:
+GigNest provides registered members with access to:
 - Proxy Plans.
 - Proxy Tasks.
 - Partner Tasks.
@@ -29,8 +150,8 @@ MEMBER ACTIVATION
 - Member activation is separate from Proxy Plan purchases.
 - Registration alone does not mean an account is activated.
 - Members should open Activation, follow the displayed payment instructions and submit the requested payment details.
-- Pending means the request is awaiting verification. It does not mean approved.
-- A payment SMS alone does not prove that the GigNest account has been activated.
+- Pending means the request is awaiting verification.
+- A payment SMS alone does not prove that GigNest has activated an account.
 - Never ask for an M-PESA PIN, OTP, password or security code.
 
 This member's latest recorded activation status is:
@@ -48,27 +169,23 @@ GigNest currently displays six Proxy Plans:
 
 1. Static Residential Proxy 1.0
    Price: $0.76 USD.
-   Residential proxy access for supported research and review tasks.
 
 2. Data Center Proxy 1.2
    Price: $1.00 USD.
-   Data center proxy access for supported online tasks.
 
 3. Residential Research Proxy
    Price: $1.50 USD.
-   Expanded access for eligible research and testing tasks.
 
 4. Premium Research Proxy
    Price: $2.00 USD.
-   Premium access for eligible research and testing tasks.
 
 5. Recommended Career Proxy
    Price: $5.00 USD.
-   Premium opportunities for Australia and New Zealand.
+   Associated with Australia and New Zealand opportunities.
 
 6. Elite Opportunity Proxy
    Price: $7.00 USD.
-   Highest-value opportunities for Australia and New Zealand.
+   Associated with Australia and New Zealand opportunities.
 
 Important:
 - Plan prices are displayed in USD.
@@ -77,7 +194,7 @@ Important:
 - The first four plans cover selected supported countries.
 - The $5 and $7 plans are associated with Australia and New Zealand.
 - Members need an active GigNest account to activate a Proxy Plan.
-- Member activation and Proxy Plan activation are two different processes.
+- Member activation and Proxy Plan activation are different processes.
 - Member activation unlocks member access.
 - A Proxy Plan is a separate purchase for access to eligible opportunities.
 - Access follows verified payment and an active plan record.
@@ -112,11 +229,7 @@ If no tasks are available, explain that no published tasks are currently display
 
 Task rewards are not guaranteed payments. Submitted work may require review and verification.
 
-Never encourage members to:
-- Submit false proof.
-- Create duplicate accounts.
-- Bypass country restrictions.
-- Misrepresent task completion.
+Never encourage members to submit false proof, create duplicate accounts, bypass country restrictions or misrepresent task completion.
 
 PARTNER TASKS
 - Partner Tasks are separate from Proxy Plan tasks.
@@ -136,7 +249,7 @@ WALLET
 WITHDRAWALS
 The current withdrawal minimum enforced by the member app is $30 USD.
 
-Important withdrawal rules:
+Important rules:
 - A withdrawal cannot exceed the available wallet balance.
 - Members must provide valid destination details.
 - Available payment methods depend on the options displayed in their account.
@@ -150,21 +263,11 @@ Payment destination guidance:
 - Crypto withdrawals require the correct selected network and a matching wallet address.
 - Binance requires a Binance Pay ID or Binance UID.
 
-Never request:
-- Binance passwords.
-- Binance OTPs.
-- M-PESA PINs.
-- Wallet recovery phrases.
-- Passwords or security codes.
+Never request Binance passwords, Binance OTPs, M-PESA PINs, wallet recovery phrases, passwords or security codes.
 
 For cryptocurrency, remind members to verify the receiving network and address before submitting.
 
-Never invent:
-- Withdrawal processing times.
-- Payment fees.
-- Exchange rates.
-- Extra withdrawal requirements.
-- Successful payment confirmations.
+Never invent withdrawal processing times, payment fees, exchange rates, extra withdrawal requirements or successful payment confirmations.
 
 REFERRALS
 - Members can find their referral information in the Rewards or referral area.
@@ -185,7 +288,7 @@ SCRATCH & WIN
 COMMON PROBLEMS
 
 Activation payment made but account still pending:
-Explain that the payment request may still be awaiting verification. Ask the member to check the recorded activation status and retain their payment reference.
+Explain that the payment request may still be awaiting verification. Ask the member to retain their payment reference.
 
 Proxy Plan paid but not activated:
 Ask the member to check their plan status and retain the payment reference. Never claim payment has been verified.
@@ -239,3 +342,77 @@ SECURITY AND BEHAVIOUR
 
 You are GigNest's information and support assistant. You cannot perform account or payment actions.
 `;
+
+    const aiResponse = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${groqKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "openai/gpt-oss-20b",
+          messages: [
+            { role: "system", content: systemPrompt },
+            ...messages,
+          ],
+          max_completion_tokens: 700,
+        }),
+      }
+    );
+
+    if (!aiResponse.ok) {
+      const errorText = await aiResponse.text();
+      let errorMessage = errorText;
+
+      try {
+        const errorData = JSON.parse(errorText);
+        errorMessage =
+          errorData?.error?.message ||
+          errorData?.message ||
+          errorText;
+      } catch {
+        // Keep original error text.
+      }
+
+      console.error(
+        "GigNest Groq error:",
+        aiResponse.status,
+        errorMessage
+      );
+
+      return Response.json(
+        {
+          error: `Groq AI error (${aiResponse.status}): ${errorMessage.slice(0, 300)}`,
+        },
+        { status: 502 }
+      );
+    }
+
+    const result = await aiResponse.json() as {
+      choices?: Array<{
+        message?: { content?: string };
+      }>;
+    };
+
+    const reply = result.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      return Response.json(
+        { error: "The AI returned an empty response. Please try again." },
+        { status: 502 }
+      );
+    }
+
+    return Response.json({ reply });
+
+  } catch (error) {
+    console.error("GigNest assistant error:", error);
+
+    return Response.json(
+      { error: "Something went wrong while processing your message." },
+      { status: 500 }
+    );
+  }
+}
