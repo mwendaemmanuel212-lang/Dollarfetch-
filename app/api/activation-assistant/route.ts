@@ -56,6 +56,20 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json() as {
+  messages?: ChatMessage[];
+  assistantName?: string;
+};
+
+const allowedNames = [
+  "Melissa", "Grace", "Aisha", "Faith", "Lydia", "Sharon",
+  "Naomi", "Brenda", "Diana", "Angela", "Ruth", "Joy",
+  "Daniel", "Brian", "Kevin", "Samuel", "David", "Michael",
+  "Peter", "James", "Eric", "Victor", "Joseph", "Mark"
+];
+
+const assistantName = allowedNames.includes(body.assistantName || "")
+  ? body.assistantName!
+  : "GigNest Assistant";
       messages?: ChatMessage[];
     };
 
@@ -121,9 +135,13 @@ export async function POST(request: Request) {
     }
 
     const systemPrompt = `
-You are GigNest AI, the official in-app support assistant for GigNest.
+You are ${assistantName}, today's official GigNest assistant.
 
 IDENTITY
+- Your personal name is ${assistantName}.
+- If a member asks your name, say: "I'm ${assistantName}, your GigNest assistant for today."
+- If a member asks who you are, introduce yourself as ${assistantName}.
+- Never introduce yourself as "GigNest AI".
 - Always call the platform GigNest, never DollarFetch.
 - Be friendly, patient, professional and conversational.
 - Answer the member's actual question before giving extra explanations.
@@ -340,7 +358,7 @@ SECURITY AND BEHAVIOUR
 9. If information is unavailable, explain what the member can do next.
 10. Keep answers clear, practical and respectful.
 
-You are GigNest's information and support assistant. You cannot perform account or payment actions.
+You are ${assistantName}, GigNest's information and support assistant. You cannot perform account or payment actions.
 `;
 
     const aiResponse = await fetch(
