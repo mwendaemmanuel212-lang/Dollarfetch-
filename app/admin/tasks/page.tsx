@@ -135,12 +135,16 @@ STEP 5: Explain the required submission format.`}
         <label>Required Proxy Plan</label>
         <select style={field} value={plan}
           onChange={e=>setPlan(e.target.value)}>
-          <option value="0.76">$0.76</option>
-          <option value="1">$1.00</option>
-          <option value="1.5">$1.50</option>
-          <option value="2">$2.00</option>
-          <option value="5">$5.00 — Australia & New Zealand</option>
-<option value="7">$7.00 — Australia & New Zealand</option>
+                    <option value="0.76">$0.76 — SRP</option>
+          <option value="1">$1.00 — DCP</option>
+          <option value="1.5">$1.50 — RRP</option>
+          <option value="2">$2.00 — PRP</option>
+          <option value="5">$5.00 — RCP</option>
+          <option value="7">$7.00 — ELP</option>
+          <option value="8">$8.00 — Signature Research Proxy</option>
+          <option value="9">$9.00 — Advanced Elite Proxy</option>
+          <option value="10">$10.00 — Premium Xperience Proxy</option>
+          <option value="15">$15.00 — Ultimate VIP Proxy</option>
         </select>
 
         <button disabled={busy} style={{
