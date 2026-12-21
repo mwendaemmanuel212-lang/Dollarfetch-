@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       );
     }
 
-        const body = await request.json() as {
+    const body = await request.json() as {
       messages?: ChatMessage[];
       assistantName?: string;
     };
@@ -179,7 +179,6 @@ Explain the status honestly:
 - rejected: the request was not approved.
 - not_submitted: no activation request was found.
 - unavailable: the system could not retrieve the status.
-
 
 PROXY PLANS
 GigNest currently displays these six Proxy Plans:
@@ -462,7 +461,19 @@ You are ${assistantName}, GigNest's information and support assistant. You canno
       );
     }
 
-    return Response.json({ reply });
+    const lastUserMessage =
+      messages[messages.length - 1].content.toLowerCase();
+
+    const showProxyTutorial =
+      /proxy/.test(lastUserMessage) &&
+      /(activat|purchase|buy|payment|pay for|checkout|how do i|how to)/.test(
+        lastUserMessage
+      );
+
+    return Response.json({
+      reply,
+      tutorial: showProxyTutorial,
+    });
 
   } catch (error) {
     console.error("GigNest assistant error:", error);
